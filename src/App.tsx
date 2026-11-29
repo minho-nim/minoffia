@@ -230,6 +230,11 @@ export function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   // 대시보드(v0.8.6): 팝업으로 연다(사무실 '…'·휴대폰 '…'·/대시보드)
   const [dashOpen, setDashOpen] = useState(false);
+  /** 결과물 팝업(v0.8.21, 휴대폰에서도 결과물 보기) */
+  const [resultsOpen, setResultsOpen] = useState(false);
+  /** 지운 대화 되돌리기(v0.8.21): 5초 안에 누르면 지우지 않는다 */
+  const undoRemove = useRef<{ commit: () => void; undo: () => void } | null>(null);
+  const [undoTitle, setUndoTitle] = useState<string | null>(null);
   // PC 사무실 자리 탭(v0.8.6): 사무실 · 대시보드 · 결과물(휴대폰은 늘 사무실, 대시보드는 팝업)
   const [stageView, setStageView] = useState<'office' | 'dash' | 'results'>('office');
   const [threadList, setThreadList] = useState<ChatThreadInfo[] | null>(null);
@@ -336,6 +341,8 @@ export function App() {
         return go('settings');
       case 'dash':
         return setDashOpen(true);
+      case 'results':
+        return setResultsOpen(true);
       case 'notes':
         go('settings');
         return void brainRef.current();
@@ -2394,6 +2401,25 @@ export function App() {
           {dashEl(() => setDashOpen(false))}
         </FormPopup>
       )}
+      {undoTitle !== null && (
+        <div className="undo-bar" role="status">
+          <span>‘{undoTitle.length > 24 ? `${undoTitle.slice(0, 23)}…` : undoTitle}’ 대화를 지웠어요</span>
+          <button type="button" onClick={() => undoRemove.current?.undo()}>
+            되돌리기
+          </button>
+        </div>
+      )}
+      {resultsOpen && (
+        <FormPopup wide title="결과물" onClose={() => setResultsOpen(false)}>
+          <ResultsPane
+            snap={snap}
+            onTask={(id) => {
+              setResultsOpen(false);
+              showTask(id);
+            }}
+          />
+        </FormPopup>
+      )}
       {officePop && (
         <FormPopup wide title={officePop === 'role' ? '역할 지도' : '클라우드 관계도'} onClose={() => setOfficePop(null)}>
           {renderOffice(officePop)}
@@ -2416,6 +2442,9 @@ export function App() {
             <>
           <button type="button" className="office-dock-btn" onClick={() => { setDashOpen(true); setDockOpen(false); }}>
             대시보드
+          </button>
+          <button type="button" className="office-dock-btn" onClick={() => { setResultsOpen(true); setDockOpen(false); }}>
+            결과물
           </button>
           <button type="button" className="office-dock-btn" onClick={() => { setOfficePop('role'); setDockOpen(false); }}>
             역할
@@ -2563,13 +2592,36 @@ export function App() {
               onPick={(sel) => (sel.kind === 'work' ? openWork(sel.projectId) : openBot(sel.threadId, sel.projectId))}
               threads={threadList}
               onRemove={(id) => {
-                void store.chatThreads?.remove(id).then(() => {
-                  setThreadList((xs) => (xs ?? []).filter((x) => x.id !== id));
-                  if (chatMode === 'bot' && botCurrent.id === id) openBot(null, botCurrent.projectId);
-                }, (e) => say('error', `대화를 지우지 못했어요: ${(e as Error).message}`));
+                // v0.8.21 소유자 "화면도 ㄱ"(5): 바로 지우지 않고 5초 동안 [되돌리기]를 띄운 뒤 지운다
+                const gone = (threadList ?? []).find((x) => x.id === id);
+                if (!gone) return;
+                setThreadList((xs) => (xs ?? []).filter((x) => x.id !== id));
+                if (chatMode === 'bot' && botCurrent.id === id) openBot(null, botCurrent.projectId);
+                if (undoRemove.current) undoRemove.current.commit();
+                const timer = window.setTimeout(() => commit(), 5000);
+                const commit = () => {
+                  window.clearTimeout(timer);
+                  undoRemove.current = null;
+                  setUndoTitle(null);
+                  void store.chatThreads?.remove(id).catch((e) => {
+                    setThreadList((xs) => [gone, ...(xs ?? [])]);
+                    say('error', `대화를 지우지 못했어요: ${(e as Error).message}`);
+                  });
+                };
+                undoRemove.current = {
+                  commit,
+                  undo: () => {
+                    window.clearTimeout(timer);
+                    undoRemove.current = null;
+                    setUndoTitle(null);
+                    setThreadList((xs) => [gone, ...(xs ?? [])].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
+                  },
+                };
+                setUndoTitle(gone.title);
               }}
               projects={ordered}
               tasks={snap.tasks}
+              assignments={snap.workflow.assignments}
               turnsByProject={turnsByProject}
               hasLegacy
             />

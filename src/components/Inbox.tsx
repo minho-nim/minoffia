@@ -437,7 +437,7 @@ export function Inbox({ snap, canAskGemini, demoResearch, geminiAway, gptAway, o
             }}
           />
         )}
-        <span className="inbox-choices" role="group" aria-label="이 업무에 답하기">
+        <span className={`inbox-choices${gate ? ' is-gate' : ''}`} role="group" aria-label="이 업무에 답하기">
           {m.actions
             .filter((a) => a !== 'open' && onApprove)
             .map((a) => (
