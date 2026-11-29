@@ -3,10 +3,11 @@
 import { svgSrc } from './DesignDrafts';
 import { useEffect, useState } from 'react';
 import { afterApprove, changeLines, fileBars, prChips, resultChips, skippedNotes, type Chip } from '../domain/approvalSummary';
+import { fileHeat, heatScore, type FileHeat } from '../domain/fileHeat';
 import { DRAW_STYLE_LABEL, pickedDraft, type DesignDraft } from '../domain/designDraft';
 import type { WorkflowView } from '../domain/workflow';
 import type { Task } from '../domain/types';
-import type { PrCheck, ResultReview } from '../domain/workflow-types';
+import type { PrCheck, ResultPackage, ResultReview } from '../domain/workflow-types';
 import type { DesignPick } from '../domain/designDraft';
 
 
@@ -23,13 +24,18 @@ export function Chips({ chips }: { chips: Chip[] }) {
   );
 }
 
-export function FileBars({ diff }: { diff: string }) {
-  const f = fileBars(diff);
+/** 바뀐 파일 막대. heat가 있으면(v0.8.17) 다시 고친 파일·다른 업무와 겹친 파일을 '먼저 볼 곳'으로 위에 올린다 */
+export function FileBars({ diff, heat }: { diff: string; heat?: Map<string, FileHeat> }) {
+  const all = fileBars(diff, 1000);
+  const hotFirst = heat ? [...all.bars].sort((a, b) => heatScore(heat.get(b.path)) - heatScore(heat.get(a.path))) : all.bars;
+  const f = { ...all, bars: hotFirst.slice(0, 6), more: Math.max(0, all.files - 6) };
   if (!f.files) return null;
+  const hot = heat ? f.bars.filter((b) => heatScore(heat.get(b.path)) > 0).length : 0;
   return (
     <div className="appr-files">
       <p className="small muted">
         파일 {f.files}개 · <span className="appr-add">+{f.add}</span> <span className="appr-del">−{f.del}</span>줄
+        {hot > 0 && ` · 먼저 볼 곳 ${hot}`}
       </p>
       <ul aria-label="바뀐 파일">
         {f.bars.map((b) => (
@@ -44,6 +50,11 @@ export function FileBars({ diff }: { diff: string }) {
             <span className="appr-n mono">
               +{b.add} −{b.del}
             </span>
+            {heat && heatScore(heat.get(b.path)) > 0 && (
+              <span className="appr-heat" title={heat.get(b.path)!.others.join(', ')}>
+                {[heat.get(b.path)!.redo ? `다시 고침 ×${heat.get(b.path)!.redo}` : '', heat.get(b.path)!.others.length ? `다른 업무 ${heat.get(b.path)!.others.length}` : ''].filter(Boolean).join(' · ')}
+              </span>
+            )}
           </li>
         ))}
       </ul>
@@ -64,7 +75,7 @@ interface Props {
   task: Task;
   view: WorkflowView;
   /** 이 업무의 시안·고른 시안·평가와 최신 PR 확인 */
-  data: { designDrafts?: DesignDraft[]; designPicks?: DesignPick[]; reviews?: ResultReview[]; prCheck: PrCheck | null };
+  data: { designDrafts?: DesignDraft[]; designPicks?: DesignPick[]; reviews?: ResultReview[]; prCheck: PrCheck | null; results?: ResultPackage[]; tasks?: Task[] };
   gate: 'A' | 'B' | 'C';
   repo?: boolean;
   /** 결과 승인 때 바뀐 파일 막대를 펼침 */
@@ -209,7 +220,7 @@ export function ApprovalSummary({ task, view, data, gate, repo, showFiles, onPic
           </ul>
         )}
         <p className="appr-after">{afterApprove('B')}</p>
-        {showFiles && <FileBars diff={view.result.diff} />}
+        {showFiles && <FileBars diff={view.result.diff} heat={fileHeat(view.result, data.results ?? [view.result], data.tasks)} />}
       </div>
     );
   }

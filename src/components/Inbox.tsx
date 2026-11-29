@@ -413,7 +413,7 @@ export function Inbox({ snap, canAskGemini, demoResearch, geminiAway, gptAway, o
           <ApprovalSummary
             task={task}
             view={view}
-            data={{ ...snap.workflow, prCheck: latestPrCheck(task, snap.workflow) }}
+            data={{ ...snap.workflow, tasks: snap.tasks, prCheck: latestPrCheck(task, snap.workflow) }}
             gate={gate}
             repo={repo}
             showFiles={filesFor === m.id}
