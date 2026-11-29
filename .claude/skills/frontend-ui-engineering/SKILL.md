@@ -1,6 +1,6 @@
 ---
 name: frontend-ui-engineering
-description: "화면 만들기. 화면·컴포넌트·레이아웃을 만들거나 고칠 때 쓴다. 휴대폰 폭부터 맞추고 접근성(키보드·글자 크기·대비)과 불러오는 중·빈 상태·오류 상태까지 챙겨 실제 서비스 수준으로 만든다."
+description: "화면 만들기. 화면·컴포넌트·레이아웃을 만들거나 고칠 때 쓴다. 휴대폰 폭부터 맞추고 접근성(키보드·글자 크기·대비)과 불러오는 중·빈 상태·오류 상태까지 챙겨 실제 서비스 수준으로 만든다. (새 화면의 첫 디자인 방향은 hallmark·frontend-design, 다 만든 화면 다듬기는 impeccable)"
 metadata:
   minoffia-category: 화면·디자인
   minoffia-default: "true"

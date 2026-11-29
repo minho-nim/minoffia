@@ -2,7 +2,7 @@
 name: repo-map
 description: "저장소 지도. 코드를 고치기 전에 한 번, 이미 있는 함수·컴포넌트 목록을 먼저 본다(있는 것은 다시 만들지 않고, 파일은 필요한 것만 연다). 토큰을 아끼려고 처음에 쓴다."
 metadata:
-  minoffia-category: 기타
+  minoffia-category: 시작·구조
   minoffia-default: "true"
   minoffia-related: code-graph
 ---

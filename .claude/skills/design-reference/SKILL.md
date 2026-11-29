@@ -1,6 +1,6 @@
 ---
 name: design-reference
-description: "유명 서비스 디자인 참고. 새 프로젝트의 디자인 기준(DESIGN.md)을 정하거나 화면 분위기를 잡을 때, 84개 서비스(Linear·Vercel·Stripe·Notion·Apple 같은 개발·제품 브랜드)의 디자인 규칙(색 역할·글자 크기 단계·간격·모서리·버튼 규격·말투)을 참고 자료로 읽고, 흉내가 아니라 우리 프로젝트만의 기준으로 섞어 만든다."
+description: "유명 서비스 디자인 참고. 새 프로젝트의 디자인 기준(DESIGN.md)을 정하거나 화면 분위기를 잡을 때, 84개 서비스(Linear·Vercel·Stripe·Notion·Apple 같은 개발·제품 브랜드)의 디자인 규칙(색 역할·글자 크기 단계·간격·모서리·버튼 규격·말투)을 참고 자료로 읽고, 흉내가 아니라 우리 프로젝트만의 기준으로 섞어 만든다. (DESIGN.md를 정할 때만. 화면을 직접 만들 때는 frontend-ui-engineering)"
 license: MIT
 metadata:
   minoffia-category: 화면·디자인

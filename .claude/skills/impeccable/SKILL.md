@@ -1,6 +1,6 @@
 ---
 name: impeccable
-description: "화면 디자인 다듬기. 웹·앱 화면, 랜딩, 대시보드, 컴포넌트를 디자인·재디자인·평가·다듬기·애니메이션할 때 쓴다. 흔한 AI 같은 디자인을 피하고 완성도 높은 화면을 만든다."
+description: "화면 디자인 다듬기. 웹·앱 화면, 랜딩, 대시보드, 컴포넌트를 디자인·재디자인·평가·다듬기·애니메이션할 때 쓴다. 흔한 AI 같은 디자인을 피하고 완성도 높은 화면을 만든다. (새 화면의 첫 디자인은 hallmark, 뻔한 AI 화면을 순서대로 뜯어고치기는 unslop, 움직임만은 emil-design-eng)"
 version: 4.9.2
 user-invocable: true
 argument-hint: "[shape · audit|critique · animate|bolder|colorize|delight|layout|overdrive|quieter|typeset · adapt|clarify|distill · harden|onboard|optimize|polish · init|document|extract|live|generate] [target]"
