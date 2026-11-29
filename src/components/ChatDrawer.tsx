@@ -4,6 +4,8 @@
 import { useEffect, useState } from 'react';
 import type { ChatThreadInfo } from '../data/store';
 import type { Project, Task } from '../domain/types';
+import type { AgentAssignment } from '../domain/workflow-types';
+import { workingNow } from '../domain/workingNow';
 
 export type ChatSel = { kind: 'bot'; threadId: string | null; projectId: string | null } | { kind: 'work'; projectId: string | null };
 
@@ -24,6 +26,7 @@ export function ChatDrawer({
   tasks,
   turnsByProject,
   hasLegacy,
+  assignments = [],
 }: {
   open: boolean;
   onClose: () => void;
@@ -36,6 +39,8 @@ export function ChatDrawer({
   turnsByProject: Map<string, number>;
   /** 예전 '기본' 대화창을 보일지 */
   hasLegacy: boolean;
+  /** 일하는 중 한 줄(v0.8.21) */
+  assignments?: AgentAssignment[];
 }) {
   // 펼친 프로젝트: 고른 대화의 프로젝트는 늘 펼친다
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -114,6 +119,11 @@ export function ChatDrawer({
                   {working > 0 && <span className="cd-busy" title={`일하는 중 ${working}`} aria-label={`일하는 중 ${working}`} />}
                   {turn > 0 && <span className="cd-turn" title={`내 차례 ${turn}`}>{turn}</span>}
                 </button>
+                {workingNow(p.id, tasks, assignments).slice(0, 2).map((w) => (
+                  <small key={w.taskId + w.text} className="cd-working">
+                    {w.text}
+                  </small>
+                ))}
                 {on && (
                   <ul className="cd-sub">
                     <li className={`cd-item${workOn ? ' is-on' : ''}`}>

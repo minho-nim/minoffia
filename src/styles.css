@@ -8352,7 +8352,7 @@ html.popup-open .project-sections > details[open] * {
 .chat-menu .num { position: absolute; top: -6px; right: -6px; }
 .chat-head-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
 .chat-head .btn { flex: none; }
-.cd-wrap { position: fixed; inset: 0; z-index: 60; pointer-events: none; visibility: hidden; transition: visibility 0s linear 0.22s; }
+.cd-wrap { position: fixed; inset: 0; z-index: 62; pointer-events: none; visibility: hidden; transition: visibility 0s linear 0.22s; }
 .cd-wrap.is-open { pointer-events: auto; visibility: visible; transition: none; }
 .cd-scrim { position: absolute; inset: 0; border: 0; padding: 0; background: rgba(20, 12, 6, 0.42); opacity: 0; transition: opacity 0.22s ease; cursor: default; }
 .cd-wrap.is-open .cd-scrim { opacity: 1; }
@@ -8573,3 +8573,26 @@ html.popup-open .project-sections > details[open] * {
 .wf-insights li { font-size: 13px; line-height: 1.5; padding: 7px 10px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, var(--surface)); overflow-wrap: anywhere; }
 .wf-insights b { color: var(--warn); margin-right: 4px; }
 .wf-insights .btn { margin-top: 4px; }
+
+/* 휴대폰 승인 버튼 고정(v0.8.21 소유자 "화면도 ㄱ"(3)): 긴 승인 카드를 읽는 동안 승인·수정 버튼이 입력창 바로 위에 붙어 있다 */
+@media (max-width: 699px) {
+  .inbox-choices.is-gate {
+    position: sticky;
+    bottom: calc(var(--inbox-form-h, 110px) + 14px);
+    z-index: 3;
+    padding: 6px;
+    margin-inline: -6px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    box-shadow: 0 -2px 10px rgb(0 0 0 / 0.08);
+    backdrop-filter: blur(6px);
+  }
+}
+/* 대화 서랍: 일하는 중 한 줄(v0.8.21) */
+.cd-working { display: block; margin: -2px 0 4px 12px; font-size: 11.5px; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cd-working::before { content: '● '; font-size: 9px; vertical-align: 1px; }
+/* 지운 대화 되돌리기(v0.8.21) */
+.undo-bar { position: fixed; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 12px); transform: translateX(-50%); z-index: 70; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); padding: 10px 12px 10px 16px; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: 14px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.25); }
+.undo-bar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.undo-bar button { flex: none; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; padding: 4px 6px; min-height: 32px; }
+
