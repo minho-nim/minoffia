@@ -6,10 +6,11 @@ import { changeLines } from '../domain/approvalSummary';
 import { deriveWorkflow } from '../domain/workflow';
 import { ago } from '../domain/dashboard';
 import { appsOf, byApp } from '../domain/resultGroups';
+import { afterDeploy } from '../domain/fileHeat';
 
 type Result = Snapshot['workflow']['results'][number];
 type Task = Snapshot['tasks'][number];
-type Row = { r: Result; t: Task; turn: boolean; state: string };
+type Row = { r: Result; t: Task; turn: boolean; state: string; after: { title: string; files: string[] }[] | null };
 
 /** 프로젝트 하나에서 보일 결과 수 */
 const PER_PROJECT = 8;
@@ -26,7 +27,14 @@ export function ResultsPane({ snap, onTask }: { snap: Snapshot; onTask: (id: str
     .sort((a, b) => b.r.createdAt.localeCompare(a.r.createdAt))
     .map(({ r, t }) => {
       const v = deriveWorkflow(t, snap.workflow);
-      return { r, t, turn: !v.cApproved, state: v.cApproved ? '배포 승인됨' : v.bApproved ? '배포 승인 차례' : '올리기 승인 차례' };
+      return {
+        r,
+        t,
+        turn: !v.cApproved,
+        state: v.cApproved ? '배포 승인됨' : v.bApproved ? '배포 승인 차례' : '올리기 승인 차례',
+        // 배포 뒤 7일 일지(v0.8.17, Whaatcher 'PR 일지'): 같은 파일을 곧 다시 고쳤으면 알린다
+        after: v.cApproved ? afterDeploy(t, snap.workflow.deployments, snap.workflow.results, snap.tasks) : null,
+      };
     });
   if (!rows.length) return <p className="muted small dash-empty">아직 받은 결과가 없어요.</p>;
 
@@ -41,7 +49,7 @@ export function ResultsPane({ snap, onTask }: { snap: Snapshot; onTask: (id: str
     .map(([id, items]) => ({ id, project: snap.projects.find((p) => p.id === id) ?? null, items, turns: items.filter((x) => x.turn).length }))
     .sort((a, b) => Number(b.turns > 0) - Number(a.turns > 0) || b.items[0].r.createdAt.localeCompare(a.items[0].r.createdAt));
 
-  const card = ({ r, t, turn, state }: Row) => (
+  const card = ({ r, t, turn, state, after }: Row) => (
     <li key={r.id} className="dash-card">
       <button type="button" onClick={() => onTask(t.id)}>
         <span className="results-head">
@@ -52,6 +60,11 @@ export function ResultsPane({ snap, onTask }: { snap: Snapshot; onTask: (id: str
           결과 {r.revision} · {ago(r.createdAt)}
           {t.prUrl ? ' · PR 있음' : ''}
         </small>
+        {after && (
+          <small className={after.length ? 'results-after is-warn' : 'results-after'} title={after.map((a) => `${a.title}: ${a.files.join(', ')}`).join('\n')}>
+            {after.length ? `배포 뒤 7일: 같은 파일을 다른 업무 ${after.length}건이 다시 고침` : '배포 뒤 7일: 같은 파일 다시 고친 업무 없음'}
+          </small>
+        )}
         <ul className="appr-changes">
           {changeLines(r.summary).map((l) => (
             <li key={l}>{l}</li>
