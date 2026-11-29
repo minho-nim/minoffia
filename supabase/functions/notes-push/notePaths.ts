@@ -13,6 +13,8 @@ export function okPath(p: string): boolean {
   const parts = p.split('/');
   if (parts.some((s) => !SEG.test(s) || s.startsWith('.') || s.trim() !== s || s === '..')) return false;
   if (parts[0] === '내 메모') return false;
+  // v0.8.20: 앱은 논리 경로만 보낸다. 새 구조의 맨 위 폴더(00 받은편지함·20 영역 같은 내 자리)를 직접 가리키면 거절
+  if (/^\d\d /.test(parts[0])) return false;
   // 허락한 자리: 채팅/·데일리/·자료/ 아래, 또는 <프로젝트>/업무/·<프로젝트>/채팅/·<프로젝트>/위키.md
   if (['채팅', '데일리', '자료', '대시보드', '결정', '주간', '아이디어', '대화', '스킬'].includes(parts[0]) && parts.length === 2) return true;
   if (parts[0] === '스킬' && parts[1] === '분류' && parts.length === 3) return true;

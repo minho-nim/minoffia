@@ -1,0 +1,42 @@
+// 옵시디언 보관함 구조(v0.8.20, 소유자 "옵시디언은 내 모든 지식저장소이자 깃허브 저장소, 구조 다시 짜자"):
+// 앱·Actions는 예전처럼 '논리 경로'(프로젝트/업무/…, 채팅/…)로 노트를 만들고, 쓰기 직전에 여기서 실제 폴더로 바꾼다.
+// 🤖 앱 자리(10 프로젝트/*/업무·대화·채팅, 30 자료/웹·유튜브·아이디어, 40 지식/스킬·AI·MCP, 50 기록, 90 대시보드)만 쓰고,
+// ✍️ 내 자리(00 받은편지함, 20 영역, 10 프로젝트/*/메모, 40 지식의 그 밖, 99 보관)는 절대 건드리지 않는다.
+// supabase/functions/notes-push/vault.ts와 같은 내용(같은지는 시험이 확인).
+export const INBOX = '00 받은편지함';
+export const PROJECTS = '10 프로젝트';
+export const AREAS = '20 영역';
+export const SOURCES = '30 자료';
+export const KNOWLEDGE = '40 지식';
+export const LOGS = '50 기록';
+export const BOARDS = '90 대시보드';
+export const ARCHIVE = '99 보관';
+/** 다른 프로젝트 아래에 두는 프로젝트(소유자 "미니어리는 미니허브 하위") */
+export const SUB_PROJECTS = { '미니어리 (Minially)': '미니허브 (MiniHub)/미니어리' };
+/** 모든 프로젝트가 같이 쓰는 공용 노트 폴더 */
+export const SHARED_DIRS = { 스킬: `${KNOWLEDGE}/스킬`, AI: `${KNOWLEDGE}/AI`, MCP: `${KNOWLEDGE}/MCP` };
+
+export const projectDir = (name) => `${PROJECTS}/${SUB_PROJECTS[name] ?? name}`;
+
+const TOP = { 채팅: `${LOGS}/채팅`, 데일리: `${LOGS}/데일리`, 주간: `${LOGS}/주간`, 대화: `${LOGS}/대화`, 아이디어: `${SOURCES}/아이디어`, 결정: `${PROJECTS}/미노피아/결정`, 대시보드: BOARDS, 스킬: SHARED_DIRS.스킬, AI: SHARED_DIRS.AI, MCP: SHARED_DIRS.MCP, '내 메모': INBOX };
+const NEW_TOPS = [INBOX, PROJECTS, AREAS, SOURCES, KNOWLEDGE, LOGS, BOARDS, ARCHIVE];
+
+/** 논리 경로 → 실제 경로. 이미 새 구조면 그대로 */
+export function vaultPath(logical) {
+  const parts = String(logical).split('/');
+  if (NEW_TOPS.includes(parts[0]) || parts.length === 1) return logical;
+  const [head, ...rest] = parts;
+  if (head === '자료') return `${SOURCES}/${/^유튜브 /.test(rest[0] ?? '') ? '유튜브' : '웹'}/${rest.join('/')}`;
+  if (TOP[head]) return [TOP[head], ...rest].join('/');
+  return [projectDir(head), ...rest].join('/');
+}
+
+/** 노트 안의 경로 링크([[프로젝트/업무 목록|…]])도 실제 경로로. 이름만 쓴 링크([[미노피아]])는 그대로 둔다 */
+export function mapLinks(text) {
+  return String(text).replace(/(!?\[\[)([^\]|#]+?)(\\?)([#|][^\]]*)?\]\]/g, (all, open, target, esc, tail = '') => {
+    if (!target.includes('/')) return all;
+    const ext = /\.[a-z0-9]{2,5}$/i.test(target) ? '' : '.md';
+    const mapped = vaultPath(`${target}${ext}`);
+    return `${open}${ext ? mapped.slice(0, -ext.length) : mapped}${esc}${tail}]]`;
+  });
+}

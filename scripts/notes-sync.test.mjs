@@ -122,7 +122,7 @@ describe('구조·사무실 그림판(v0.6.94)', () => {
     const ids = new Set(c.nodes.map((n) => n.id));
     expect(ids.size).toBe(c.nodes.length);
     for (const e of c.edges) expect(ids.has(e.fromNode) && ids.has(e.toNode)).toBe(true);
-    expect(c.nodes.filter((n) => n.type === 'file').map((n) => n.file)).toEqual(['미노피아/미노피아.md', 'MINOVA/MINOVA(앱 지도).md']);
+    expect(c.nodes.filter((n) => n.type === 'file').map((n) => n.file)).toEqual(['10 프로젝트/미노피아/미노피아.md', '10 프로젝트/MINOVA/MINOVA(앱 지도).md']);
     const app = fs.readFileSync(new URL('../src/components/OfficeMap.tsx', import.meta.url), 'utf8');
     for (const [, label] of OFFICE_CLOUD.nodes) expect(app).toContain(`'${label}'`);
     for (const [, label] of [...OFFICE_FLOW, ...OFFICE_WHO]) expect(app).toContain(`'${label}'`);

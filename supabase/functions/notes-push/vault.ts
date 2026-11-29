@@ -1,0 +1,35 @@
+// 옵시디언 보관함 구조(v0.8.20). scripts/vaultLayout.mjs와 같은 내용(같은지는 시험이 확인).
+// 앱이 보낸 '논리 경로'를 실제 폴더로 바꾸고, 노트 안의 경로 링크도 함께 바꾼다.
+export const INBOX = '00 받은편지함';
+export const PROJECTS = '10 프로젝트';
+export const AREAS = '20 영역';
+export const SOURCES = '30 자료';
+export const KNOWLEDGE = '40 지식';
+export const LOGS = '50 기록';
+export const BOARDS = '90 대시보드';
+export const ARCHIVE = '99 보관';
+export const SUB_PROJECTS: Record<string, string> = { '미니어리 (Minially)': '미니허브 (MiniHub)/미니어리' };
+export const SHARED_DIRS = { 스킬: `${KNOWLEDGE}/스킬`, AI: `${KNOWLEDGE}/AI`, MCP: `${KNOWLEDGE}/MCP` };
+
+export const projectDir = (name: string) => `${PROJECTS}/${SUB_PROJECTS[name] ?? name}`;
+
+const TOP: Record<string, string> = { 채팅: `${LOGS}/채팅`, 데일리: `${LOGS}/데일리`, 주간: `${LOGS}/주간`, 대화: `${LOGS}/대화`, 아이디어: `${SOURCES}/아이디어`, 결정: `${PROJECTS}/미노피아/결정`, 대시보드: BOARDS, 스킬: SHARED_DIRS.스킬, AI: SHARED_DIRS.AI, MCP: SHARED_DIRS.MCP, '내 메모': INBOX };
+const NEW_TOPS = [INBOX, PROJECTS, AREAS, SOURCES, KNOWLEDGE, LOGS, BOARDS, ARCHIVE];
+
+export function vaultPath(logical: string): string {
+  const parts = String(logical).split('/');
+  if (NEW_TOPS.includes(parts[0]) || parts.length === 1) return logical;
+  const [head, ...rest] = parts;
+  if (head === '자료') return `${SOURCES}/${/^유튜브 /.test(rest[0] ?? '') ? '유튜브' : '웹'}/${rest.join('/')}`;
+  if (TOP[head]) return [TOP[head], ...rest].join('/');
+  return [projectDir(head), ...rest].join('/');
+}
+
+export function mapLinks(text: string): string {
+  return String(text).replace(/(!?\[\[)([^\]|#]+?)(\\?)([#|][^\]]*)?\]\]/g, (all: string, open: string, target: string, esc: string, tail = '') => {
+    if (!target.includes('/')) return all;
+    const ext = /\.[a-z0-9]{2,5}$/i.test(target) ? '' : '.md';
+    const mapped = vaultPath(`${target}${ext}`);
+    return `${open}${ext ? mapped.slice(0, -ext.length) : mapped}${esc}${tail}]]`;
+  });
+}
