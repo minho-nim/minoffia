@@ -8,6 +8,7 @@ import { skillPickRule } from './skillPick.ts';
 import { loadRules, previewUrl } from './projectRules.ts';
 import { SLIM_MARKER_SKILL } from './devHabits.ts';
 import { appMapSection } from './appMap.ts';
+import { relatedFiles, relatedSection } from './relatedFiles.ts';
 
 /** v0.7.98 소유자 "하루 상한 삭제": 기본은 상한 없음. 서버 설정 CLAUDE_DAILY_CAP을 주면 그 값으로 다시 막는다 */
 const NO_DAILY_CAP = 1_000_000;
@@ -195,7 +196,9 @@ Deno.serve(async (req) => {
   const { data: wikiRow } = await userClient.from('project_wiki').select('body').eq('project_id', task.project_id).maybeSingle();
   const wikiBody = String(wikiRow?.body ?? '').trim();
   const wiki = wikiBody ? `\n\n## 프로젝트 위키(참고 자료, 지난 업무를 AI가 정리한 것 — 저장소를 뒤지기 전에 먼저 본다)\n${wikiBody.slice(0, 4000)}` : '';
-  const text = `${appMap ? `${textBase}\n\n${appMap}` : textBase}${wiki}`;
+  // v0.8.19 먼저 볼 파일: 비슷한 지난 업무가 고친 파일(참고 자료). 실패해도 지시는 그대로 보낸다
+  const related = await loadRelated(userClient, a.task_id).catch(() => '');
+  const text = `${appMap ? `${textBase}\n\n${appMap}` : textBase}${wiki}${related}`;
 
   const fail = async (message: string, status: number) => {
     await admin.from('agent_assignments').update({ dispatch_status: 'failed', actual_provider_status: message.slice(0, 300) }).eq('id', a.id);
@@ -237,3 +240,16 @@ Deno.serve(async (req) => {
 
   return reply(200, { ok: true, sessionUrl });
 });
+
+/** 비슷한 지난 업무(최대 3개)의 마지막 결과에서 고친 파일 → 지시서 칸 */
+// deno-lint-ignore no-explicit-any
+async function loadRelated(client: any, taskId: string): Promise<string> {
+  const { data: sim } = await client.rpc('similar_tasks', { p_task: taskId, p_limit: 3 });
+  const rows = (sim ?? []) as { id: string; title: string }[];
+  if (!rows.length) return '';
+  const { data: results } = await client.from('result_packages').select('task_id, revision, diff').in('task_id', rows.map((r) => r.id)).order('revision', { ascending: false });
+  const past = rows
+    .map((r) => ({ title: r.title, diff: String(((results ?? []) as { task_id: string; diff: string }[]).find((x) => x.task_id === r.id)?.diff ?? '') }))
+    .filter((p) => p.diff);
+  return relatedSection(relatedFiles(past));
+}
