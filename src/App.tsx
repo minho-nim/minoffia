@@ -3079,7 +3079,7 @@ export function App() {
               {store.pushNotes && (
                 <div className="settings-box">
                   <h3>옵시디언 노트</h3>
-                  <p className="muted small">업무(원문·기획서·결과·결정), 채팅, 위키를 노트 보관함(minoffia-notes)에 모아요. 하루 한 번 앱을 열 때 저절로, 바뀐 노트만. '내 메모'는 건드리지 않아요.</p>
+                  <p className="muted small">업무(원문·기획서·결과·결정), 채팅, 위키를 노트 보관함(minoffia-notes)에 모아요. 하루 한 번 앱을 열 때 저절로, 바뀐 노트만. 받은편지함·영역·보관 같은 내 자리는 건드리지 않아요.</p>
                   <button type="button" className="btn btn-small" disabled={brainBusy} onClick={() => void brainRef.current()}>
                     {brainBusy ? '보내는 중…' : '지금 보내기'}
                   </button>

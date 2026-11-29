@@ -3,6 +3,7 @@
 // 자동 노트 자리(업무·채팅·위키·데일리)만 쓰고 '내 메모/'와 다른 파일은 건드리지 않는다(notePaths.ts). 같은 내용이면 커밋하지 않는다.
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { checkFiles } from './notePaths.ts';
+import { mapLinks, vaultPath } from './vault.ts';
 
 const env = (key: string) => (Deno.env.get(key) ?? '').trim();
 const cors = {
@@ -60,7 +61,7 @@ Deno.serve(async (req) => {
   const commitRes = await gh(`/git/commits/${head}`);
   if (!commitRes.ok) return fail('commit', commitRes);
   const baseTree = String(((await commitRes.json()) as { tree?: { sha?: string } }).tree?.sha ?? '');
-  const treeRes = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: baseTree, tree: files.map((f) => ({ path: f.path, mode: '100644', type: 'blob', content: f.content })) }) });
+  const treeRes = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: baseTree, tree: files.map((f) => ({ path: vaultPath(f.path), mode: '100644', type: 'blob', content: f.path.endsWith('.md') ? mapLinks(f.content) : f.content })) }) });
   if (!treeRes.ok) return fail('tree', treeRes);
   const tree = String(((await treeRes.json()) as { sha?: string }).sha ?? '');
   if (tree === baseTree) return reply(200, { ok: true, changed: 0, files: files.length });

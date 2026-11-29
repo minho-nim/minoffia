@@ -10,9 +10,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ARCHIVE, AREAS, BOARDS, INBOX, KNOWLEDGE, LOGS, PROJECTS, SHARED_DIRS, SOURCES, SUB_PROJECTS, mapLinks, projectDir } from './vaultLayout.mjs';
+/** 다른 프로젝트 아래 둔 프로젝트의 윗 폴더 이름(지우지 않게) */
+const SUB_PROJECTS_DIRS = Object.fromEntries(Object.entries(SUB_PROJECTS).map(([k, v]) => [k, v.split('/')[0]]));
 
 export const APP_URL = 'https://minlab-ai-office.pages.dev/';
-export const MY_NOTES = '내 메모';
+/** 내가 쓰는 자리(v0.8.20부터 '00 받은편지함'). 자동으로 바꾸거나 지우지 않는다 */
+export const MY_NOTES = INBOX;
 /** 앱 지도 노트 이름(v0.6.98 소유자 "프로젝트(앱 지도)처럼 해야 분류가"): '<프로젝트>(앱 지도)' */
 export const mapName = (project) => `${project}(앱 지도)`;
 
@@ -152,8 +156,19 @@ export function scopeCanvas(text, prefix) {
 /** 홈 노트: 프로젝트 목록과 각 노트로 가는 링크 */
 export function homeNote(projects) {
   return [
-    '# minoffia', '',
-    '> [!info] 프로젝트마다 앱 지도와 버전 노트를 자동으로 만들어요. 직접 쓰는 메모는 **내 메모** 폴더에 두세요(자동으로 건드리지 않아요).', '',
+    '# 홈', '',
+    // v0.8.20 보관함 구조(소유자 "옵시디언은 내 모든 지식저장소이자 깃허브 저장소")
+    '| 폴더 | 무엇 | 누가 |', '|---|---|---|',
+    `| ${INBOX} | 일단 던져 넣기 | 나 |`,
+    `| ${PROJECTS} | 프로젝트(업무·대화·버전·앱 지도는 자동, 메모/는 나) | 둘 다 |`,
+    `| ${AREAS} | 계속 돌보는 분야 | 나 |`,
+    `| ${SOURCES} | 웹 조사·유튜브 요약·아이디어(자동), 읽은 글 | 둘 다 |`,
+    `| ${KNOWLEDGE} | 개념 노트(나), AI·MCP·스킬(자동) | 둘 다 |`,
+    `| ${LOGS} | 데일리·주간·채팅·업무 대화 | 자동 |`,
+    `| ${BOARDS} | 표·그림판 | 자동 |`,
+    `| ${ARCHIVE} | 끝난 것 | 나 |`, '',
+    '> [!info] 자동 자리 밖(받은편지함·영역·보관, 프로젝트의 메모/)은 미노피아가 절대 바꾸거나 지우지 않아요.', '',
+    '## 프로젝트',
     // 홈 → 프로젝트만(앱 지도는 프로젝트 노트에서 이어진다)
     ...projects.map((p) => (p.note ? `- [[${p.name}]]` : `- ${p.name}`)),
     '', '사무실 그림: [[미노피아 사무실.canvas|미노피아 사무실]]', '', `[미노피아 열기](${APP_URL})`, '',
@@ -167,16 +182,18 @@ export const OLD_AUTO = ['점검.md', '업무', '코드 그래프', '앱 지도.
 function migrateMap(dir, project) {
   const md = path.join(dir, `${mapName(project)}.md`);
   const oldMd = path.join(dir, '앱 지도.md');
-  if (fs.existsSync(oldMd) && !fs.existsSync(md)) fs.writeFileSync(md, read(oldMd).replaceAll(`![[${project}/앱 지도.png]]`, `![[${project}/${mapName(project)}.png]]`));
+  if (fs.existsSync(oldMd) && !fs.existsSync(md)) writeOut(md, read(oldMd).replaceAll(`![[${project}/앱 지도.png]]`, `![[${project}/${mapName(project)}.png]]`));
   fs.rmSync(oldMd, { force: true });
   const oldPng = path.join(dir, '앱 지도.png');
   if (fs.existsSync(oldPng)) fs.renameSync(oldPng, path.join(dir, `${mapName(project)}.png`));
 }
 function scanProjects(notes) {
-  return fs.readdirSync(notes, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && !d.name.startsWith('.') && d.name !== MY_NOTES && !SHARED.includes(d.name))
+  const root = path.join(notes, PROJECTS);
+  if (!fs.existsSync(root)) return [];
+  return fs.readdirSync(root, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && !d.name.startsWith('.'))
     .map((d) => {
-      const dir = path.join(notes, d.name);
+      const dir = path.join(root, d.name);
       for (const old of OLD_AUTO) fs.rmSync(path.join(dir, old), { recursive: true, force: true });
       migrateMap(dir, d.name);
       return { name: d.name, map: fs.existsSync(path.join(dir, `${mapName(d.name)}.md`)), note: fs.existsSync(path.join(dir, `${d.name}.md`)) };
@@ -224,26 +241,27 @@ export function officeCanvas(projects) {
   // 3) 프로젝트(노트로 바로 열림)
   const px = 1040;
   nodes.push({ id: 'grp-proj', type: 'group', label: '프로젝트 — 누르면 프로젝트 노트', x: px - 40, y: -80, width: 560, height: Math.max(300, Math.ceil(projects.length / 2) * 110 + 80) });
-  projects.forEach((p, i) => nodes.push({ id: `p-${i}`, type: 'file', file: p.note ? `${p.name}/${p.name}.md` : `${p.name}/${mapName(p.name)}.md`, x: px + (i % 2) * 250, y: (Math.floor(i / 2)) * 110, width: 230, height: 90 }));
+  projects.forEach((p, i) => nodes.push({ id: `p-${i}`, type: 'file', file: p.note ? `${projectDir(p.name)}/${p.name}.md` : `${projectDir(p.name)}/${mapName(p.name)}.md`, x: px + (i % 2) * 250, y: (Math.floor(i / 2)) * 110, width: 230, height: 90 }));
   return JSON.stringify({ nodes: nodes.map((n) => Object.fromEntries(Object.entries(n).filter(([, v]) => v !== undefined))), edges }, null, 1);
 }
 
 function finish(notes) {
   fs.mkdirSync(path.join(notes, MY_NOTES), { recursive: true });
   const keep = path.join(notes, MY_NOTES, '여기에 메모하세요.md');
-  if (!fs.existsSync(keep)) fs.writeFileSync(keep, '# 내 메모\n\n이 폴더는 자동으로 바꾸거나 지우지 않아요.\n');
+  if (!fs.existsSync(keep)) writeOut(keep, '# 내 메모\n\n이 폴더는 자동으로 바꾸거나 지우지 않아요.\n');
   const graphCfg = path.join(notes, '.obsidian', 'graph.json');
   if (!fs.existsSync(graphCfg)) {
     fs.mkdirSync(path.dirname(graphCfg), { recursive: true });
     const color = (hex) => ({ a: 1, rgb: parseInt(hex, 16) });
-    fs.writeFileSync(graphCfg, JSON.stringify({ colorGroups: [
+    writeOut(graphCfg, JSON.stringify({ colorGroups: [
       { query: 'tag:#minoffia/앱지도', color: color('4cb87a') },
       { query: `path:"${MY_NOTES}"`, color: color('b06bd6') },
     ] }, null, 1));
   }
   const projects = scanProjects(notes);
-  fs.writeFileSync(path.join(notes, '홈.md'), homeNote(projects));
-  fs.writeFileSync(path.join(notes, '미노피아 사무실.canvas'), officeCanvas(projects.filter((p) => p.note || p.map)));
+  writeOut(path.join(notes, '홈.md'), homeNote(projects));
+  fs.mkdirSync(path.join(notes, BOARDS), { recursive: true });
+  writeOut(path.join(notes, BOARDS, '미노피아 사무실.canvas'), officeCanvas(projects.filter((p) => p.note || p.map)));
 }
 
 // ── 버전 노트(v0.6.89, 소유자 "버전마다 쓴 스킬·만든 AI로 이어지게, 너무 복잡하지 않게") ──
@@ -344,8 +362,8 @@ function writeHubs(dir, project, vdir) {
     for (const e of readEntries(read(path.join(vdir, f)))) groups[g] = addEntry(groups[g] ?? [], { ...e, v: e.v ?? (small ? name : undefined) });
     if (small || !f.startsWith(pre)) fs.rmSync(path.join(vdir, f));
   }
-  for (const [g, list] of Object.entries(groups)) fs.writeFileSync(path.join(vdir, `${pre}${g}.md`), versionNote(project, g, list));
-  for (const [f, text] of Object.entries(hubNotes(project, groups))) fs.writeFileSync(path.join(dir, f), text);
+  for (const [g, list] of Object.entries(groups)) writeOut(path.join(vdir, `${pre}${g}.md`), versionNote(project, g, list));
+  for (const [f, text] of Object.entries(hubNotes(project, groups))) writeOut(path.join(dir, f), text);
 }
 const AI_DESC = {
   Codex: '주 개발. Linear로 업무를 받아 Codex 클라우드에서 개발하고, 결과를 미노피아로 보낸다.',
@@ -368,9 +386,13 @@ export function skillNote(s, projects) {
 const AUTO_FILES = /^(앱 지도|.*\(앱 지도\))\.(md|png|html)$|^점검\.md$/;
 /** 지금 프로젝트 목록에 없는 예전 폴더(이름이 바뀐 프로젝트 등)는 자동 파일만 있을 때 지운다(직접 쓴 파일이 있으면 그대로) */
 function removeOrphans(notes, names) {
-  for (const d of fs.readdirSync(notes, { withFileTypes: true })) {
-    if (!d.isDirectory() || d.name.startsWith('.') || d.name === MY_NOTES || SHARED.includes(d.name) || names.has(d.name)) continue;
-    const dir = path.join(notes, d.name);
+  // v0.8.20: '10 프로젝트' 안만 본다(받은편지함·영역·지식 같은 내 자리는 절대 보지 않는다)
+  const root = path.join(notes, PROJECTS);
+  if (!fs.existsSync(root)) return;
+  const nested = new Set(Object.values(SUB_PROJECTS_DIRS));
+  for (const d of fs.readdirSync(root, { withFileTypes: true })) {
+    if (!d.isDirectory() || d.name.startsWith('.') || names.has(d.name) || nested.has(d.name)) continue;
+    const dir = path.join(root, d.name);
     const files = fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile());
     const own = files.filter((f) => {
       const rel = path.relative(dir, path.join(f.parentPath ?? f.path, f.name));
@@ -383,7 +405,7 @@ function writeBackfill(notes, data) {
   removeOrphans(notes, new Set((data.projects ?? []).map((p) => safeName(p.name))));
   for (const p of data.projects ?? []) {
     const project = safeName(p.name);
-    const dir = path.join(notes, project);
+    const dir = path.join(notes, projectDir(project));
     const vdir = path.join(dir, '버전');
     fs.mkdirSync(vdir, { recursive: true });
     // 다시 채울 때: 배포 때 만든 업무(PR 있음)만 남기고 나머지는 이번 기록으로 다시 쓴다
@@ -394,72 +416,76 @@ function writeBackfill(notes, data) {
       const g = f.slice(project.length + 1, -3);
       const kept = readEntries(read(path.join(vdir, f))).filter((e) => e.pr);
       if (!kept.length && !fresh[g]) fs.rmSync(path.join(vdir, f));
-      else if (!fresh[g]) fs.writeFileSync(path.join(vdir, f), versionNote(project, g, kept));
+      else if (!fresh[g]) writeOut(path.join(vdir, f), versionNote(project, g, kept));
     }
     for (const [g, list] of Object.entries(fresh)) {
       const file = path.join(vdir, `${project} ${g}.md`);
       const kept = readEntries(read(file)).filter((e) => e.pr);
-      fs.writeFileSync(file, versionNote(project, g, list.reduce((acc, e) => (acc.some((k) => k.v === e.v && k.task === e.task) ? acc : [...acc, e]), kept)));
+      writeOut(file, versionNote(project, g, list.reduce((acc, e) => (acc.some((k) => k.v === e.v && k.task === e.task) ? acc : [...acc, e]), kept)));
     }
     writeHubs(dir, project, vdir);
     const am = path.join(dir, `${mapName(project)}.md`);
     migrateMap(dir, project);
     // 모든 프로젝트에 구조를(v0.6.95 소유자 "전체적으로"): 앱 지도가 아직 없으면 폴더 구조만 있는 앱 지도를 만든다(기능 표는 점검 때)
     const base = fs.existsSync(am) ? read(am) : ['---', `프로젝트: "${project}"`, 'tags: [minoffia/앱지도]', '---', `# ${project} 앱 지도`, '', '> [!info] 기능 표와 흐름 그림은 미노피아 앱에서 이 프로젝트를 점검하면 생겨요.', ''].join('\n');
-    if (Array.isArray(p.files) && p.files.length) fs.writeFileSync(am, upgradeAppMap(base, p.files));
+    if (Array.isArray(p.files) && p.files.length) writeOut(am, upgradeAppMap(base, p.files));
   }
-  const SKILLS = path.join(notes, '스킬');
+  const SKILLS = path.join(notes, SHARED_DIRS.스킬);
   fs.mkdirSync(SKILLS, { recursive: true });
   for (const s of data.skills ?? []) {
     if (!SKILL_RE.test(s.name)) continue;
     const users = (data.projects ?? []).filter((p) => (p.skills ?? []).includes(s.name)).map((p) => safeName(p.name));
-    fs.writeFileSync(path.join(SKILLS, `${s.name}.md`), skillNote(s, users));
+    writeOut(path.join(SKILLS, `${s.name}.md`), skillNote(s, users));
   }
   for (const n of new Set((data.projects ?? []).flatMap((p) => (p.versions ?? []).flatMap((v) => v.mcp ?? [])))) {
     if (!MCP_RE.test(n)) continue;
-    const f = path.join(notes, 'MCP', `${mcpNote(n)}.md`);
-    if (!fs.existsSync(f)) (fs.mkdirSync(path.dirname(f), { recursive: true }), fs.writeFileSync(f, mcpStub(n)));
+    const f = path.join(notes, SHARED_DIRS.MCP, `${mcpNote(n)}.md`);
+    if (!fs.existsSync(f)) (fs.mkdirSync(path.dirname(f), { recursive: true }), writeOut(f, mcpStub(n)));
   }
-  fs.mkdirSync(path.join(notes, 'AI'), { recursive: true });
-  for (const n of AGENTS) fs.writeFileSync(path.join(notes, 'AI', `${n}.md`), aiNote(n));
-  fs.rmSync(path.join(notes, 'AI', '직접.md'), { force: true });
+  fs.mkdirSync(path.join(notes, SHARED_DIRS.AI), { recursive: true });
+  for (const n of AGENTS) writeOut(path.join(notes, SHARED_DIRS.AI, `${n}.md`), aiNote(n));
+  fs.rmSync(path.join(notes, SHARED_DIRS.AI, '직접.md'), { force: true });
 }
 
 function writeVersion(notes, project, entry) {
-  const dir = path.join(notes, project);
+  const dir = path.join(notes, projectDir(project));
   const vdir = path.join(dir, '버전');
   fs.mkdirSync(vdir, { recursive: true });
   writeHubs(dir, project, vdir);
   const e = addEntry([], entry)[0];
   const file = path.join(vdir, `${project} ${groupName(e.v)}.md`);
   const list = addEntry(readEntries(read(file)), e);
-  fs.writeFileSync(file, versionNote(project, groupName(e.v), list));
+  writeOut(file, versionNote(project, groupName(e.v), list));
   writeHubs(dir, project, vdir);
   const last = e;
   for (const n of last.skills) {
-    const f = path.join(notes, '스킬', `${n}.md`);
-    if (!fs.existsSync(f)) (fs.mkdirSync(path.dirname(f), { recursive: true }), fs.writeFileSync(f, skillStub(n)));
+    const f = path.join(notes, SHARED_DIRS.스킬, `${n}.md`);
+    if (!fs.existsSync(f)) (fs.mkdirSync(path.dirname(f), { recursive: true }), writeOut(f, skillStub(n)));
   }
   for (const n of last.mcp ?? []) {
-    const f = path.join(notes, 'MCP', `${mcpNote(n)}.md`);
-    if (!fs.existsSync(f)) (fs.mkdirSync(path.dirname(f), { recursive: true }), fs.writeFileSync(f, mcpStub(n)));
+    const f = path.join(notes, SHARED_DIRS.MCP, `${mcpNote(n)}.md`);
+    if (!fs.existsSync(f)) (fs.mkdirSync(path.dirname(f), { recursive: true }), writeOut(f, mcpStub(n)));
   }
-  const a = path.join(notes, 'AI', `${last.agent}.md`);
-  if (!fs.existsSync(a)) (fs.mkdirSync(path.dirname(a), { recursive: true }), fs.writeFileSync(a, aiNote(last.agent)));
+  const a = path.join(notes, SHARED_DIRS.AI, `${last.agent}.md`);
+  if (!fs.existsSync(a)) (fs.mkdirSync(path.dirname(a), { recursive: true }), writeOut(a, aiNote(last.agent)));
 }
 
+/** 노트를 쓸 때 경로 링크를 새 구조로(v0.8.20) */
+function writeOut(file, text) {
+  fs.writeFileSync(file, typeof text === 'string' && String(file).endsWith('.md') ? mapLinks(text) : text);
+}
 const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '');
 const copyIf = (from, to) => from && fs.existsSync(from) && fs.copyFileSync(from, to);
 
 function main([cmd, notes, projectRaw, ...rest]) {
   if (!notes || !fs.existsSync(notes) || !projectRaw) throw new Error('사용법을 확인하세요');
   const project = safeName(projectRaw);
-  const dir = path.join(notes, project);
+  const dir = path.join(notes, projectDir(project));
   if (cmd === 'health') {
     const [reportFile, png, html] = rest;
     fs.mkdirSync(dir, { recursive: true });
     void html; // 원본 지도(HTML)는 옵시디언에 올리지 않는다(v0.5.94)
-    fs.writeFileSync(path.join(dir, `${mapName(project)}.md`), appMapNote(project, JSON.parse(fs.readFileSync(reportFile, 'utf8'))));
+    writeOut(path.join(dir, `${mapName(project)}.md`), appMapNote(project, JSON.parse(fs.readFileSync(reportFile, 'utf8'))));
     copyIf(png, path.join(dir, `${mapName(project)}.png`));
     fs.rmSync(path.join(dir, '앱 지도.md'), { force: true });
   } else if (cmd === 'archify') {
@@ -471,7 +497,7 @@ function main([cmd, notes, projectRaw, ...rest]) {
     copyIf(png, path.join(tdir, image));
     copyIf(html, path.join(tdir, `${task}-r${Number(revision) || 1}.html`));
     const note = path.join(tdir, `${task}.md`);
-    fs.writeFileSync(note, archifyNote(project, task, Number(revision) || 1, image, read(summaryFile), read(note)));
+    writeOut(note, archifyNote(project, task, Number(revision) || 1, image, read(summaryFile), read(note)));
   } else if (cmd === 'graph') {
     const [vault] = rest;
     const out = path.join(dir, '코드 그래프');
@@ -479,12 +505,12 @@ function main([cmd, notes, projectRaw, ...rest]) {
     fs.mkdirSync(out, { recursive: true });
     const files = fs.readdirSync(vault).filter((f) => !f.startsWith('.'));
     const names = new Set(files.filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3)));
-    const prefix = `${project}/코드 그래프`;
+    const prefix = `${projectDir(project)}/코드 그래프`;
     for (const f of files) {
       const src = path.join(vault, f);
       if (!fs.statSync(src).isFile()) continue;
-      if (f.endsWith('.md')) fs.writeFileSync(path.join(out, f), scopeLinks(fs.readFileSync(src, 'utf8'), prefix, names));
-      else if (f.endsWith('.canvas')) fs.writeFileSync(path.join(out, f), scopeCanvas(fs.readFileSync(src, 'utf8'), prefix));
+      if (f.endsWith('.md')) writeOut(path.join(out, f), scopeLinks(fs.readFileSync(src, 'utf8'), prefix, names));
+      else if (f.endsWith('.canvas')) writeOut(path.join(out, f), scopeCanvas(fs.readFileSync(src, 'utf8'), prefix));
       else fs.copyFileSync(src, path.join(out, f));
     }
   } else if (cmd === 'version') {

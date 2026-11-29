@@ -4,6 +4,9 @@ import { checkFiles, okPath } from './notePaths';
 describe('노트 경로 검사(v0.8.5)', () => {
   it('자동 노트 자리만', () => {
     expect(okPath('미노피아/업무/2026-11-20 로그인.md')).toBe(true);
+    // v0.8.20 내 자리(새 구조 맨 위 폴더)를 직접 가리키면 거절
+    expect(okPath('00 받은편지함/위키.md')).toBe(false);
+    expect(okPath('20 영역/업무/x.md')).toBe(false);
     expect(okPath('미노피아/채팅/2026-11-20 질문 abc123.md')).toBe(true);
     expect(okPath('미노피아/위키.md')).toBe(true);
     expect(okPath('채팅/2026-11-20 질문.md')).toBe(true);
