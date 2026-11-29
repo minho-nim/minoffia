@@ -299,7 +299,10 @@ export function ChatBot({
       });
       if (myTurn !== turnNo.current) return;
       if (got.weather && where && 'lat' in where) saveHereSeen(got.weather.place);
-      const helpers = got.weather ? [`${got.engine ?? 'Open-Meteo'} 날씨`] : got.video ? ['YouTube 영상'] : got.engine ? [`${got.engine} 검색`, ...(got.pages ? [`Firecrawl 본문 ${got.pages}`] : [])] : undefined;
+      const helperBase = got.weather ? [`${got.engine ?? 'Open-Meteo'} 날씨`] : got.video ? ['YouTube 영상'] : got.engine ? [`${got.engine} 검색`, ...(got.pages ? [`Firecrawl 본문 ${got.pages}`] : [])] : [];
+      // v0.8.22 LLM 위키: 참고한 내 옵시디언 노트
+      const noteChip = got.notes?.length ? [`내 노트 ${got.notes.length}: ${got.notes.map((n) => n.title).join(', ')}`.slice(0, 80)] : [];
+      const helpers = helperBase.length || noteChip.length ? [...helperBase, ...noteChip] : undefined;
       const answer: ChatTurn = {
         role: 'model',
         text: got.answer,

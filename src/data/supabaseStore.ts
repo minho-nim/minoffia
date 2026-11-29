@@ -315,6 +315,15 @@ function parseSkillMap(raw: unknown): import('../domain/skills').SkillMapData {
   return out;
 }
 
+/** 답에 참고한 옵시디언 노트(v0.8.22): 제목·경로만, 많아야 3개 */
+function cleanNotes(v: unknown): { title: string; path: string }[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter((n): n is { title: string; path: string } => !!n && typeof (n as { title?: unknown }).title === 'string' && typeof (n as { path?: unknown }).path === 'string')
+    .slice(0, 3)
+    .map((n) => ({ title: n.title.slice(0, 120), path: n.path.slice(0, 300) }));
+}
+
 export function createSupabaseStore(client: SupabaseClient): OfficeStore {
   let lastGeminiWarm = 0;
   const userId = async () => {
@@ -732,6 +741,10 @@ export function createSupabaseStore(client: SupabaseClient): OfficeStore {
       const data = await invoke('notes-push', { files });
       return { changed: Number(data.changed) || 0 };
     },
+    async indexVault() {
+      const data = await invoke('notes-push', { action: 'index' });
+      return { notes: Number(data.notes) || 0, digested: Number(data.digested) || 0, ...(typeof data.digestError === 'string' ? { digestError: data.digestError } : {}) };
+    },
     weatherPlace: {
       async get() {
         const { data, error } = await client.from('owner_settings').select('weather_place').maybeSingle();
@@ -1103,7 +1116,7 @@ export function createSupabaseStore(client: SupabaseClient): OfficeStore {
           const b = await res.json().catch(() => ({}));
           if (res.ok && b?.ok && b.answer) {
             onDelta(b.answer);
-            return { answer: b.answer as string, keySlot: b.keySlot as number, model: typeof b.model === 'string' ? (b.model as string) : undefined, video: b.video === true, sources: cleanSources(b.sources), engine: typeof b.engine === 'string' ? (b.engine as string) : undefined, pages: Number(b.pages) || 0, weather: cleanWeather(b.weather) ?? undefined };
+            return { answer: b.answer as string, keySlot: b.keySlot as number, model: typeof b.model === 'string' ? (b.model as string) : undefined, video: b.video === true, sources: cleanSources(b.sources), engine: typeof b.engine === 'string' ? (b.engine as string) : undefined, pages: Number(b.pages) || 0, weather: cleanWeather(b.weather) ?? undefined, notes: cleanNotes(b.notes) };
           }
           throw new Error(b?.error ?? `Gemini가 답하지 못했습니다(HTTP ${res.status}).`);
         }
@@ -1115,6 +1128,7 @@ export function createSupabaseStore(client: SupabaseClient): OfficeStore {
         let video = false;
         let engine: string | undefined;
         let pages = 0;
+        let notes: { title: string; path: string }[] = [];
         let sources: Source[] = [];
         for (;;) {
           const { value, done } = await reader.read();
@@ -1125,7 +1139,7 @@ export function createSupabaseStore(client: SupabaseClient): OfficeStore {
             const line = buf.slice(0, nl).trim();
             buf = buf.slice(nl + 1);
             if (!line) continue;
-            const m = JSON.parse(line) as { d?: string; done?: boolean; keySlot?: number; model?: unknown; video?: unknown; error?: string; sources?: unknown; engine?: unknown; pages?: unknown };
+            const m = JSON.parse(line) as { d?: string; done?: boolean; keySlot?: number; model?: unknown; video?: unknown; error?: string; sources?: unknown; engine?: unknown; pages?: unknown; notes?: unknown };
             if (m.error) throw new Error(answer ? `${m.error} (받은 데까지 보여 드렸어요)` : m.error);
             if (m.d) {
               answer += m.d;
@@ -1138,11 +1152,12 @@ export function createSupabaseStore(client: SupabaseClient): OfficeStore {
               sources = cleanSources(m.sources);
               if (typeof m.engine === 'string') engine = m.engine;
               pages = Number(m.pages) || 0;
+              notes = cleanNotes(m.notes);
             }
           }
         }
         if (!answer.trim()) throw new Error('Gemini가 답하지 못했습니다.');
-        return { answer: answer.trim(), keySlot, model, video, sources, engine, pages };
+        return { answer: answer.trim(), keySlot, model, video, sources, engine, pages, notes };
       }
       const { data, error } = await client.functions.invoke('ask-gemini', { body: { question, history, images, ...opts } });
       if (error) {
