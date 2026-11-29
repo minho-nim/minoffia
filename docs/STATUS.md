@@ -1,6 +1,6 @@
 # 현재 상태 · 2026-11-18
 
-소스 버전은 package.json(지금 v0.8.21). 운영 사이트 minlab-ai-office.pages.dev는 v0.8.21까지 배포(2026-11-29). /portfolio = 포트폴리오, /demo = 데모판(예시 데이터·이 기기만·클라우드·AI 안 씀, '체험 업무 시작'으로 승인 3번 흐름 체험), / = 소유자 앱(로그인). 운영 Supabase에는 마이그레이션 0070까지 적용, 바꾼 서버 함수는 '서버 함수 배포'로 반영했다. 흐름은 [FLOW](FLOW.md), 변경 이력은 [CHANGELOG](../CHANGELOG.md).
+소스 버전은 package.json(지금 v0.8.22). 운영 사이트 minlab-ai-office.pages.dev는 v0.8.21까지 배포(2026-11-29). /portfolio = 포트폴리오, /demo = 데모판(예시 데이터·이 기기만·클라우드·AI 안 씀, '체험 업무 시작'으로 승인 3번 흐름 체험), / = 소유자 앱(로그인). 운영 Supabase에는 마이그레이션 0070까지 적용, 바꾼 서버 함수는 '서버 함수 배포'로 반영했다. 흐름은 [FLOW](FLOW.md), 변경 이력은 [CHANGELOG](../CHANGELOG.md).
 
 ## 소유자 결정(현재 기준)
 
@@ -22,6 +22,7 @@
 - 새 저장소는 Codex 레거시 클라우드 환경에 손으로 추가한다(생성 API 없음, 프로젝트 '준비'에 안내).
 
 ## 미검증(실제 업무로 아직 안 해 봄)
+- LLM 위키(v0.8.22): 운영 첫 읽기(보관함 → vault_notes), 채팅 "내 노트" 칩, 자료 정리(40 지식/정리) 품질, 세션 기록 Actions(보관함 main으로 옮기기)는 실제로 아직 안 돌려 봄. 마이그레이션 0071 적용·notes-push·ask-gemini 배포가 필요하다.
 
 - Flash(v0.8.0~0.8.1): 무료 등급에서 gemini-3.5-flash가 실제로 답하는지(챗봇 답 옆 'Flash', 사용 기록 model), 429·예비 모델 내려감이 늘지 않는지. 업무 쪽도 Flash라 무료 한도가 빨리 찰 수 있음.
 - 옵시디언 노트(v0.8.5): 서버 함수 notes-push가 쓰는 토큰(NOTES_REPO_TOKEN, 없으면 GITHUB_REPO_TOKEN)에 minoffia-notes 쓰기 권한이 있는지 배포 뒤 '지금 보내기'로 확인. 없으면 소유자가 Supabase 비밀값에 NOTES_REPO_TOKEN(이 저장소 Contents 읽기·쓰기만)을 넣는다.
