@@ -31,6 +31,7 @@ import { DEVELOPMENT_MODE_LABEL, DISPATCH_STATUS_LABEL, GATE_LABEL, INTENT_LABEL
 import { addDesignWord, DESIGN_WORDS } from '../domain/designWords';
 import { DesignCheckView } from './DesignCheckView';
 import { SiteCheckView } from './SiteCheckView';
+import { WorkInsights } from './WorkInsights';
 import { canCompare, COMPARE_WHY, compareTarget, PREF_LABEL, quotaHit, reassignTargets, staleStart } from '../domain/reassign';
 
 const AGENT_NAME: Record<string, string> = { claude: 'Claude', codex: 'Codex', gemini: 'Gemini' };
@@ -77,6 +78,8 @@ export interface WorkflowActions {
   dispatchPm: (task: Task, acknowledgeRetry: boolean) => Promise<void>;
   /** 작은 일로 바로 배정한 것을 PM에게 다시 나눠 맡기기(v0.5.20). Claude가 안 되면 Gemini가 대신 */
   replanByPm?: (task: Task) => Promise<void>;
+  /** 지켜야 할 것에 규칙 넣기(v0.8.18 복붙 줄이기) */
+  addRule?: (projectId: string, rule: string) => Promise<void>;
   /** Claude 보조 개발: 실행 승인한 Claude 작업을 서버가 두 번째 루틴으로 시작(Supabase 모드만) */
   startClaudeDev?: (assignment: AgentAssignment, acknowledgeRetry: boolean) => Promise<boolean>;
   /** Codex를 Linear로 맡기기(v0.5.2): 지시서는 패널이 만들어 넘긴다 */
@@ -167,6 +170,8 @@ interface Props {
   timeline?: import('../domain/timeline').TimelineEvent[];
   /** 이 업무의 모든 결과(두 AI 비교, v0.6.54) */
   results?: import('../domain/workflow-types').ResultPackage[];
+  /** '복붙 줄이기' 규칙을 넣은 때(v0.8.18) */
+  copyRuleAt?: string | null;
 }
 
 const CI_LABEL: Record<PrCheck['ciState'], string> = { success: '성공', failure: '실패', pending: '진행 중', none: '없음' };
@@ -304,7 +309,7 @@ function FollowupBox({ followups, busy, canRedo, onAdd, onRedo }: { followups: i
 /** 같은 AI로 다시(담당 그대로 새 계획 버전) */
 const samePref = (assignee: string): AssigneePreference => (assignee === 'claude' ? 'claude_support' : 'codex_primary');
 
-export function WorkflowPanel({ jump, task, project, view, attachments, analyses, allAssignments, agentLimits, prCheck, deployment, links, clarifications, projectRules = [], reviews = [], followups = [], designDrafts = [], designPicks = [], canReadLinks, dispatchBlocker, actions, timeline, results = [] }: Props) {
+export function WorkflowPanel({ jump, task, project, view, attachments, analyses, allAssignments, agentLimits, prCheck, deployment, links, clarifications, projectRules = [], reviews = [], followups = [], designDrafts = [], designPicks = [], canReadLinks, dispatchBlocker, actions, timeline, results = [], copyRuleAt = null }: Props) {
   const current = stepIndex(view);
   // 지금 결과의 3중 평가 채점자(점수 칸, v0.7.19). 결과 승인 전까지만
   const nowPanel = view.result && !view.bApproved ? (reviews.find((r) => r.resultRevision === view.result!.revision)?.panel ?? []) : [];
@@ -493,6 +498,9 @@ export function WorkflowPanel({ jump, task, project, view, attachments, analyses
           const gate = approvalGate(view);
           return gate ? <ApprovalSummary task={task} view={view} data={{ designDrafts, designPicks, reviews, prCheck: prCheck ?? null, results }} hideDrafts gate={gate} repo={!!project?.repo || task.title.startsWith('[체험]')} showFiles={gate === 'B'} /> : null;
         })()}
+        {view.result && !view.cApproved && (
+          <WorkInsights result={view.result} results={results} plan={view.plan} copyRuleAt={copyRuleAt} onAddRule={actions.addRule && task.projectId ? (rule) => actions.addRule!(task.projectId!, rule) : undefined} />
+        )}
         {(now.primary || now.secondary) && (
           <p className="wf-now-actions">
             {now.primary && (
