@@ -1,8 +1,8 @@
 ---
 name: ui-check
-description: "화면 확인. 화면·버튼·레이아웃·디자인을 바꾼 일에 쓴다. 데스크톱 1400px·휴대폰 400px에서 직접 열어 콘솔 오류·가로 넘침을 보고, 상태(불러오는 중·빈 화면·오류)와 긴 글자까지 확인한다."
+description: "화면 확인. 화면·버튼·레이아웃·디자인을 바꾼 일에 쓴다. 데스크톱 1400px·휴대폰 400px에서 직접 열어 콘솔 오류·가로 넘침을 보고, 상태(불러오는 중·빈 화면·오류)와 긴 글자까지 확인한다. (코드만 보고 규칙 위반을 찾을 때는 web-design-guidelines, 누르기·입력 자동화는 agent-browser)"
 metadata:
-  minoffia-category: 화면·디자인
+  minoffia-category: 시험·점검
   minoffia-default: "true"
   minoffia-related: frontend-ui-engineering, impeccable
 ---

@@ -12,7 +12,7 @@ allowed-tools:
   - Bash(node ${CLAUDE_SKILL_DIR}/scripts/scan.mjs *)
   - Bash(node ${CLAUDE_SKILL_DIR}/scripts/status.mjs *)
 metadata:
-  minoffia-category: 문서
+  minoffia-category: 시작·구조
 ---
 
 # 앱 지도 그리기

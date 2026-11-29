@@ -2,7 +2,7 @@
 name: session-log
 description: "세션 기록 남기기. 일을 마치고 결과를 보고하기 직전에 반드시 쓴다(소유자 규칙). 이번 세션에서 한 일·정한 것·남은 일을 짧은 노트로 써서 옵시디언 보관함(minoffia-notes)의 '50 기록/세션/'에 올린다. '기록 남겨', '세션 정리'라고 할 때도 쓴다."
 metadata:
-  minoffia-category: 기타
+  minoffia-category: 문서
   minoffia-default: "true"
   minoffia-related: humanize-korean
 ---
