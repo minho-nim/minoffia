@@ -85,6 +85,7 @@ import { ChatBot } from './components/ChatBot';
 import { ChatDrawer } from './components/ChatDrawer';
 import { Dashboard } from './components/Dashboard';
 import { ResultsPane } from './components/ResultsPane';
+import { COPY_RULE_MARK } from './domain/workInsights';
 import type { ChatThreadInfo } from './data/store';
 import type { Parsed } from './domain/quickCommands';
 import { repeatedWork, skillRequest } from './domain/repeatWork';
@@ -1691,6 +1692,7 @@ export function App() {
       await dispatch(task, ack);
     },
     replanByPm: (task) => planTask(task, false, { skipSmall: true }),
+    addRule: (projectId, rule) => mutate(() => store.addProjectRule(projectId, rule), '지켜야 할 것에 적었어요. 다음 지시서부터 함께 들어가요.').then(() => undefined),
     importPlan: (task, text) => importPlanText(task, text, task.dispatch.sessionUrl ? 'routine_session_manual_import' : 'manual', snap),
     recordStart: (a, url) =>
       step(
@@ -2876,6 +2878,7 @@ export function App() {
                         agentLimits={snap.agentLimits}
                         links={snap.workflow.links}
                         clarifications={snap.workflow.clarifications}
+                        copyRuleAt={(snap.projectRules ?? []).find((r) => r.projectId === t.projectId && r.rule.startsWith(COPY_RULE_MARK))?.createdAt ?? null}
                         projectRules={[...withBaseRules((snap.projectRules ?? []).filter((r) => r.projectId === t.projectId).map((r) => r.rule)), ...skillPickRule(t.skills)]}
                         reviews={(snap.workflow.reviews ?? []).filter((r) => r.taskId === t.id)}
                         followups={(snap.workflow.followups ?? []).filter((f) => f.taskId === t.id)}
