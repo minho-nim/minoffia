@@ -90,6 +90,7 @@ import type { ChatThreadInfo } from './data/store';
 import type { Parsed } from './domain/quickCommands';
 import { repeatedWork, skillRequest } from './domain/repeatWork';
 import { brainNotes, noteHash } from './domain/brainNotes';
+import { RoleMatrix, WorkSplit } from './components/AgentRoles';
 import { ciFixDone, ciFixWhy, nextAgent, PREF_LABEL, prefOf, quotaHit, reassignPlanText } from './domain/reassign';
 import { trustCredits, type Credits } from './domain/searchCredits';
 
@@ -3070,6 +3071,8 @@ export function App() {
           {tab === 'projects' && <DevlogPanel snap={snap} loadChat={(f, t) => store.loadChat(f, t)} deleteChat={(f, t, p) => store.deleteChat(f, t, p)} onCopy={workflowActions.copy} />}
 
           {tab === 'agent' && <ReviewLog reviews={snap.workflow.reviews ?? []} tasks={snap.tasks} onOpenTask={(t) => showTask(t.id)} />}
+          {tab === 'agent' && <WorkSplit tasks={snap.tasks} assignments={snap.workflow.assignments} onOpenTask={(t) => showTask(t.id)} />}
+          {tab === 'agent' && <RoleMatrix />}
           {tab === 'agent' && (
             <AgentRoster
               snap={snap}

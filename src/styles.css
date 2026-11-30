@@ -8616,3 +8616,30 @@ html.popup-open .project-sections > details[open] * {
   .memo-head { position: relative; }
   .memo-head::after { content: ''; position: absolute; inset: -10px -4px; }
 }
+
+/* 역할별 권한·AI가 나눈 일(v0.8.31, 에이전트 탭) */
+.role-matrix table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.role-matrix th, .role-matrix td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+.role-matrix tbody th { text-align: left; font-weight: 600; }
+.role-matrix thead th { color: var(--muted); font-weight: 500; }
+.role-matrix .rm-on span { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--accent-soft, #a9b5a6); color: #fff; font-size: 12px; }
+.role-matrix .rm-off::before { content: ''; display: inline-block; width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid var(--line); vertical-align: middle; }
+.work-split .ws-task { border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin-top: 10px; background: var(--surface); }
+.work-split .ws-parent { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 4px; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; font: inherit; min-height: 40px; }
+.work-split .ws-parent b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.work-split .ws-kind { color: #4a5bd4; font-size: 12px; }
+.work-split .ws-count { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.work-split .ws-group-title { margin: 8px 0 4px; font-size: 13px; font-weight: 600; }
+.work-split ul { list-style: none; margin: 0; padding: 0; }
+.work-split .ws-item { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; padding: 8px; border-radius: 10px; background: var(--surface-2); margin-bottom: 6px; }
+.work-split .ws-item .small { grid-column: 2; }
+.work-split .ws-arrow { color: #7a5bd4; }
+.work-split .ws-title { overflow-wrap: anywhere; }
+.role-matrix { min-width: 0; max-width: 100%; }
+.role-matrix .table-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+.role-matrix tbody th { position: sticky; left: 0; background: var(--surface); }
+.role-matrix thead th { white-space: normal; word-break: keep-all; font-size: 12px; min-width: 44px; }
+.role-matrix th, .role-matrix td { padding: 7px 4px; }
+.role-matrix .rm-why summary { cursor: pointer; font-size: 13px; padding: 6px 0; min-height: 32px; }
+.role-matrix .rm-why ul { margin: 4px 0 0; padding-left: 18px; }
+.role-matrix .rm-why li { margin-bottom: 4px; }
