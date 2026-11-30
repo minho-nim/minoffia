@@ -1,0 +1,45 @@
+# LLM 위키 채우기(v0.8.25, 소유자 "llm 위키 전체 한번 실행"): 손으로만 시작한다. 앱을 열지 않아도 보관함 → 검색 표 · 위키 점검 · 자료 정리를 한 번에.
+# 서버 함수 notes-push(action index)와 같은 규칙(wiki.ts)을 쓴다. 정리(Gemini)는 무료 키만, 새 자료가 있을 때만.
+# 비밀값: SUPABASE_ACCESS_TOKEN(DB에 쓰기), NOTES_REPO_TOKEN(보관함), GEMINI_API_KEY·2. 값은 로그에 남기지 않는다.
+name: LLM 위키 채우기
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: vault-index
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: 보관함 받기
+        env:
+          NOTES_REPO: ${{ vars.NOTES_REPO || 'minho-nim/minoffia-notes' }}
+          NOTES_TOKEN: ${{ secrets.NOTES_REPO_TOKEN || secrets.TARGET_REPO_TOKEN }}
+        run: |
+          [ -n "$NOTES_TOKEN" ] || { echo "::error::NOTES_REPO_TOKEN이 없습니다"; exit 1; }
+          git clone -q --depth 1 "https://x-access-token:${NOTES_TOKEN}@github.com/${NOTES_REPO}.git" /tmp/notes
+      - name: 검색 표 · 점검 · 정리
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_REF: kmmicksimbredbyvdmvx
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY2: ${{ secrets.GEMINI_API_KEY2 }}
+        run: |
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::SUPABASE_ACCESS_TOKEN이 없습니다"; exit 1; }
+          node scripts/vault-index.mjs /tmp/notes
+      - name: 노트 올리기
+        run: |
+          cd /tmp/notes
+          git add -- '90 대시보드/위키 점검.md' '40 지식/정리' 2>/dev/null || git add -- '90 대시보드/위키 점검.md'
+          if git diff --cached --quiet; then echo "바뀐 노트 없음"; exit 0; fi
+          git -c user.name=minoffia -c user.email=minoffia@users.noreply.github.com commit -q -m "LLM 위키: 점검·정리"
+          for i in 1 2 3; do git push -q origin HEAD && break; git pull -q --rebase origin HEAD; done
