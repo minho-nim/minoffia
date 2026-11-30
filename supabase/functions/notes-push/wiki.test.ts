@@ -39,6 +39,8 @@ describe('LLM 위키 도우미', () => {
     // 그림 파일이 있으면 그림 링크는 끊긴 게 아니다
     const withImg = lintVault([{ path: '40 지식/a.md', title: 'A', body: '', links: ['그림.png'] }], now, 30, ['40 지식/a.md', '40 지식/그림.png']);
     expect(withImg).toContain('## 끊긴 링크 0개');
+    // 주간 회고 '여기에 쓰기' 자리는 비워 둔 것이라 세지 않는다
+    expect(lintVault([{ path: '50 기록/주간/2026-W47.md', title: 'W47', body: '', links: ['00 받은편지함/주간 회고/2026-W47'] }], now)).toContain('## 끊긴 링크 0개');
   });
 
   it('정리: 자료는 참고 자료로 넣고, 답은 정리 폴더에만 쓴다', () => {

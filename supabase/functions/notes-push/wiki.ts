@@ -28,6 +28,8 @@ export function resolves(link: string, paths: string[]): boolean {
 const LOG = /^(50 기록|90 대시보드)\//;
 /** 사람이 쓰는 자리: 오래 손대지 않았으면 알려 준다 */
 const MINE = /^(00 받은편지함|20 영역|40 지식)\//;
+/** 주간 회고의 '여기에 쓰기'처럼 일부러 비워 둔 자리(누르면 만들어짐)는 끊긴 링크로 안 센다 */
+const WRITE_HERE = /^00 받은편지함\/주간 회고\//;
 
 /** 위키 점검(규칙, 모델 0): 끊긴 링크·이어지지 않은 노트·오래 묵은 받은편지함 */
 /** allPaths: 보관함의 모든 파일(그림 포함). 없으면 노트만 본다(그림 링크가 끊긴 것으로 잘못 나올 수 있음) */
@@ -39,7 +41,7 @@ export function lintVault(notes: IndexedNote[], now = Date.now(), staleDays = 30
     for (const l of n.links) {
       const hit = notes.find((m) => resolves(l, [m.path]));
       if (hit) inbound.set(hit.path, (inbound.get(hit.path) ?? 0) + 1);
-      else if (!resolves(l, paths)) broken.set(l, [...(broken.get(l) ?? []), n.title]);
+      else if (!WRITE_HERE.test(l) && !resolves(l, paths)) broken.set(l, [...(broken.get(l) ?? []), n.title]);
     }
   const orphans = notes.filter((n) => n.path.endsWith('.md') && !LOG.test(n.path) && !inbound.get(n.path) && !n.links.length && !/안내\.md$/.test(n.path));
   const stale = notes.filter((n) => /^00 받은편지함\//.test(n.path) && n.updatedAt && now - Date.parse(n.updatedAt) > staleDays * 86_400_000 && !/안내\.md$|여기에 메모하세요\.md$/.test(n.path));
