@@ -3,7 +3,7 @@
 // 자동 노트 자리(업무·채팅·위키·데일리)만 쓰고 '내 메모/'와 다른 파일은 건드리지 않는다(notePaths.ts). 같은 내용이면 커밋하지 않는다.
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { checkFiles } from './notePaths.ts';
-import { mapLinks, vaultPath } from './vault.ts';
+import { mapLinks, skipPath, vaultPath } from './vault.ts';
 import { DIGEST_DIR, DIGEST_SYSTEM, GONE_WARN, MAX_DIGEST_SOURCES, tocVault, digestNotes, digestPrompt, lintVault, parseNote, type IndexedNote } from './wiki.ts';
 
 const env = (key: string) => (Deno.env.get(key) ?? '').trim();
@@ -83,12 +83,15 @@ Deno.serve(async (req) => {
 
   if (action === 'index') return await indexVault({ gh, fail, commit, branch, ownerId: user.id });
 
+  // 위키에 보내지 않는 프로젝트(시험용·아카이브에 없는 것)는 건너뛴다(v0.8.37)
+  const keep = files.filter((f) => !skipPath(f.path));
+  if (!keep.length) return reply(200, { ok: true, changed: 0, files: 0, skipped: files.length });
   const done = await commit(
-    files.map((f) => ({ path: vaultPath(f.path), content: f.path.endsWith('.md') ? mapLinks(f.content) : f.content })),
-    `세컨드 브레인: 노트 ${files.length}개`,
+    keep.map((f) => ({ path: vaultPath(f.path), content: f.path.endsWith('.md') ? mapLinks(f.content) : f.content })),
+    `세컨드 브레인: 노트 ${keep.length}개`,
   );
   if (done instanceof Response) return done;
-  return reply(200, { ok: true, changed: done.changed, files: files.length, commit: done.sha.slice(0, 7) });
+  return reply(200, { ok: true, changed: done.changed, files: keep.length, skipped: files.length - keep.length, commit: done.sha.slice(0, 7) });
 });
 
 type Gh = (path: string, init?: RequestInit) => Promise<Response>;

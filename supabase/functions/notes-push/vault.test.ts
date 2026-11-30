@@ -58,5 +58,14 @@ describe('보관함 구조', () => {
     const text = '[[미노피아/업무 목록|a]] [[자료/유튜브 x|b]] [[미니어리 (Minially)/미니어리 (Minially)]]';
     expect(js.mapLinks(text)).toBe(ts.mapLinks(text));
     expect(js.SUB_PROJECTS).toEqual(ts.SUB_PROJECTS);
+    expect(js.WIKI_SKIP).toEqual(ts.WIKI_SKIP);
+  });
+
+  it('위키에 보내지 않는 프로젝트(시험용·아카이브에 없는 것)', () => {
+    expect(ts.skipPath('테스트Repo/채팅/ㅎㅇ 381f0d.md')).toBe(true);
+    expect(ts.skipPath('2048 Puzzle Billiards/버전/v1.md')).toBe(true);
+    expect(ts.skipPath('미노피아/업무/a.md')).toBe(false);
+    expect(ts.skipPath('채팅/ㅎㅇ 381f0d.md')).toBe(false);
+    expect(js.skipPath('TestRepo/위키.md')).toBe(true);
   });
 });
