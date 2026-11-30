@@ -658,11 +658,13 @@ export function Inbox({ snap, canAskGemini, demoResearch, geminiAway, gptAway, o
     // v0.5.93(소유자 "켜진 채로 스크롤 시 여전히 흔들"): 스크롤 중 따라 움직이는 값은 한 박자 늦어 늘 흔들린다.
     // v0.5.99(소유자 "키보드에 안 붙음"): 스크롤을 아예 안 재니, 아이폰이 키보드를 띄운 뒤 화면을 한 번 더 옮기는 걸 놓쳤다.
     // 이제 스크롤 중에는 그대로 두고 멈춘 뒤(0.16초) 한 번 재며, 키보드가 열리고 닫힌 직후에도 몇 번 다시 잰다.
+    const isTyping = () => !!(document.activeElement as HTMLElement | null)?.closest?.('.inbox-form textarea, .inbox-form input');
     let last = -1;
     let frame = 0;
     const measure = () => {
       frame = 0;
-      const typing = document.activeElement === inputRef.current;
+      // 업무 대화뿐 아니라 채팅(무엇이든 물어보기) 입력창도(v0.8.35 소유자 사진 "채팅 누를 때 키보드에 붙여줘"): 둘 다 .inbox-form 안
+      const typing = isTyping();
       const raw = typing ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
       const kb = raw > 40 ? raw : 0;
       if (last >= 0 && Math.abs(kb - last) < 6 && kb !== 0 && last !== 0) return;
@@ -690,15 +692,15 @@ export function Inbox({ snap, canAskGemini, demoResearch, geminiAway, gptAway, o
     // (메시지 앱처럼). 스크롤 중에는 키보드가 없으니 입력창이 흔들릴 일이 없다. 입력창 안에서 끄는 것은 그대로 둔다.
     let touchY: number | null = null;
     const onTouchStart = (e: TouchEvent) => {
-      const inForm = formRef.current?.contains(e.target as Node);
-      touchY = !inForm && document.activeElement === inputRef.current ? e.touches[0]?.clientY ?? null : null;
+      const inForm = !!(e.target as Element | null)?.closest?.('.inbox-form');
+      touchY = !inForm && isTyping() ? e.touches[0]?.clientY ?? null : null;
     };
     const onTouchMove = (e: TouchEvent) => {
       if (touchY === null) return;
       const y = e.touches[0]?.clientY ?? touchY;
       if (Math.abs(y - touchY) > 24) {
         touchY = null;
-        inputRef.current?.blur();
+        (document.activeElement as HTMLElement | null)?.blur();
       }
     };
     document.addEventListener('touchstart', onTouchStart, { passive: true });
