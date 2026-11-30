@@ -8643,3 +8643,7 @@ html.popup-open .project-sections > details[open] * {
 .role-matrix .rm-why summary { cursor: pointer; font-size: 13px; padding: 6px 0; min-height: 32px; }
 .role-matrix .rm-why ul { margin: 4px 0 0; padding-left: 18px; }
 .role-matrix .rm-why li { margin-bottom: 4px; }
+
+/* 별자리 보기(v0.8.32): 어두운 하늘, 확대 버튼도 어둡게 */
+.rel-net.rel-star { background: #07080d; border-color: #1c1f2a; }
+.rel-net.rel-star .rel-zoom button { background: rgba(20, 22, 30, 0.85); color: #ffe2b3; border-color: #2c3040; }
