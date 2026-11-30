@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brainNotes, chatNote, noteHash, safeName, taskNote } from './brainNotes';
+import { brainNotes, chatNote, homeHub, noteHash, safeName, stalledChats, taskNote } from './brainNotes';
 import { EMPTY_WORKFLOW } from './workflow-types';
 import type { Project, Task } from './types';
 import type { ChatThread } from '../data/store';
@@ -103,3 +103,27 @@ describe('스킬 노트(v0.8.10)', () => {
     expect(out.find((f) => f.path === '스킬/impeccable.md')!.content).toContain('`references/a.md`');
   });
 });
+
+describe('멈춘 대화(v0.8.30)', () => {
+  it('7~60일 손대지 않은 채팅만, 오래 안 된 순으로 10개까지', () => {
+    const now = Date.parse('2026-11-30T00:00:00Z');
+    const ago = (d: number) => new Date(now - d * 86_400_000).toISOString();
+    const name = (id: string | null) => (id === 'p1' ? '미노피아' : null);
+    const s = stalledChats(
+      [
+        { id: 'aaaaaa1', title: '어제 대화', updatedAt: ago(1), projectId: null },
+        { id: 'bbbbbb2', title: '열흘 전', updatedAt: ago(10), projectId: 'p1' },
+        { id: 'cccccc3', title: '여드레 전', updatedAt: ago(8), projectId: null },
+        { id: 'dddddd4', title: '아주 오래', updatedAt: ago(90), projectId: null },
+        { id: 'eeeeee5', title: '  ', updatedAt: ago(9), projectId: null },
+      ],
+      name,
+      now,
+    );
+    expect(s.map((x) => x.days)).toEqual([8, 10]);
+    expect(s[1].link).toBe('[[미노피아/채팅/열흘 전 bbbbbb|열흘 전]]');
+    expect(homeHub([], [], [], [], s)).toContain('## 멈춘 대화');
+    expect(homeHub([], [])).not.toContain('멈춘 대화');
+  });
+});
+

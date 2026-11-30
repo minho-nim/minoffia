@@ -4,7 +4,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { checkFiles } from './notePaths.ts';
 import { mapLinks, vaultPath } from './vault.ts';
-import { DIGEST_DIR, DIGEST_SYSTEM, GONE_WARN, MAX_DIGEST_SOURCES, digestNotes, digestPrompt, lintVault, parseNote, type IndexedNote } from './wiki.ts';
+import { DIGEST_DIR, DIGEST_SYSTEM, GONE_WARN, MAX_DIGEST_SOURCES, tocVault, digestNotes, digestPrompt, lintVault, parseNote, type IndexedNote } from './wiki.ts';
 
 const env = (key: string) => (Deno.env.get(key) ?? '').trim();
 const cors = {
@@ -140,7 +140,7 @@ async function indexVault({ gh, fail, commit, branch, ownerId }: Ctx): Promise<R
 
   const { data: all } = await admin.from('vault_notes').select('path, title, body, links, updated_at').eq('owner_id', ownerId).limit(5000);
   const notes: IndexedNote[] = (all ?? []).map((r: { path: string; title: string; body: string; links: string[]; updated_at: string }) => ({ path: r.path, title: r.title, body: r.body, links: r.links ?? [], updatedAt: r.updated_at }));
-  const out: { path: string; content: string }[] = [{ path: '90 대시보드/위키 점검.md', content: lintVault(notes, Date.now(), 30, allPaths, gone) }];
+  const out: { path: string; content: string }[] = [{ path: '90 대시보드/위키 점검.md', content: lintVault(notes, Date.now(), 30, allPaths, gone) }, { path: '90 대시보드/목차.md', content: tocVault(allPaths) }];
 
   // ③ 자료 → 지식 정리: 하루 한 번, 아직 정리 안 한 자료만
   const { data: state } = await admin.from('vault_state').select('digested_at, digested').eq('owner_id', ownerId).maybeSingle();

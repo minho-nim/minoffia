@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { DIGEST_DIR, DIGEST_SYSTEM, MAX_DIGEST_SOURCES, digestNotes, digestPrompt, lintVault, parseNote } from '../supabase/functions/notes-push/wiki.ts';
+import { DIGEST_DIR, DIGEST_SYSTEM, MAX_DIGEST_SOURCES, digestNotes, digestPrompt, lintVault, parseNote, tocVault } from '../supabase/functions/notes-push/wiki.ts';
 
 const TAG = '$vlt$';
 const OWNER = '(select owner_id from public.managed_repos order by created_at limit 1)';
@@ -90,7 +90,7 @@ async function main(dir) {
   console.log(`노트 ${rows.length}개 · 새로 담음 ${changed.length} · 지움 ${gone.length}`);
 
   const allPaths = execFileSync('git', ['-C', dir, '-c', 'core.quotepath=false', 'ls-files'], { encoding: 'utf8' }).trim().split('\n').filter((p) => p && !p.startsWith('.'));
-  const write = [['90 대시보드/위키 점검.md', lintVault(rows.map((r) => ({ ...r, updatedAt: new Date().toISOString() })), Date.now(), 30, allPaths, gone)]];
+  const write = [['90 대시보드/위키 점검.md', lintVault(rows.map((r) => ({ ...r, updatedAt: new Date().toISOString() })), Date.now(), 30, allPaths, gone)], ['90 대시보드/목차.md', tocVault(allPaths)]];
 
   const state = (await sql(`select digested_at, digested from public.vault_state where owner_id = ${OWNER}`))[0] ?? null;
   const done = new Set(state?.digested ?? []);

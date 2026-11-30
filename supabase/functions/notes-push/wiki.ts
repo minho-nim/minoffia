@@ -85,6 +85,49 @@ export function lintVault(notes: IndexedNote[], now = Date.now(), staleDays = 30
 }
 void MINE;
 
+/**
+ * 목차(v0.8.30, 소유자 "Subbrain 층층 목차"): AI·사람이 보관함을 처음 볼 때 이것부터 읽는다(2KB 안쪽, 규칙만, AI 없음).
+ * 폴더별 노트 수 → 프로젝트마다 허브 링크. 더 깊은 내용은 검색(vault_search)이나 링크로 들어간다.
+ */
+export function tocVault(paths: string[], maxChars = 2000): string {
+  const md = paths.filter((p) => p.endsWith('.md') && !p.startsWith('.'));
+  const top = new Map<string, number>();
+  for (const p of md) {
+    const t = p.includes('/') ? p.split('/')[0] : '(맨 위)';
+    top.set(t, (top.get(t) ?? 0) + 1);
+  }
+  const sub = (root: string) => {
+    const m = new Map<string, number>();
+    for (const p of md.filter((x) => x.startsWith(`${root}/`) && x.split('/').length > 2)) {
+      const k = p.split('/')[1];
+      m.set(k, (m.get(k) ?? 0) + 1);
+    }
+    return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], 'ko'));
+  };
+  const has = new Set(md.map((p) => p.replace(/\.md$/, '')));
+  const proj = sub('10 프로젝트').map(([k, n]) => {
+    const hub = `10 프로젝트/${k}/${k}`;
+    return `- ${has.has(hub) ? `[[${hub}|${k}]]` : k} · 노트 ${n}`;
+  });
+  const lines = [
+    '---', 'tags: [minoffia/목차]', '---', '# 보관함 목차', '',
+    '> [!info] 미노피아가 노트를 읽을 때마다 규칙으로 다시 써요(AI 없음). AI는 이 목차부터 읽고 필요한 곳만 더 들어가요.', '',
+    '## 폴더', ...[...top.entries()].sort((a, b) => a[0].localeCompare(b[0], 'ko')).map(([k, n]) => `- ${k} · ${n}`), '',
+    '## 프로젝트', ...(proj.length ? proj : ['- 없음']), '',
+    '## 지식', ...sub('40 지식').map(([k, n]) => `- ${k} · ${n}`), '',
+    '## 기록', ...sub('50 기록').map(([k, n]) => `- ${k} · ${n}`), '',
+  ];
+  let out = '';
+  for (const l of lines) {
+    if (out.length + l.length + 1 > maxChars) {
+      out += '- …(길어서 줄였어요)\n';
+      break;
+    }
+    out += `${l}\n`;
+  }
+  return out;
+}
+
 // ── 자료 → 지식 정리(Gemini, 하루 한 번) ─────────────────────────────
 
 export const DIGEST_DIR = '40 지식/정리';
