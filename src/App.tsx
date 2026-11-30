@@ -90,6 +90,7 @@ import type { ChatThreadInfo } from './data/store';
 import type { Parsed } from './domain/quickCommands';
 import { repeatedWork, skillRequest } from './domain/repeatWork';
 import { brainNotes, noteHash } from './domain/brainNotes';
+import { checkAllSummary, checkTargets } from './domain/healthText';
 import { RoleMatrix, WorkSplit } from './components/AgentRoles';
 import { ciFixDone, ciFixWhy, nextAgent, PREF_LABEL, prefOf, quotaHit, reassignPlanText } from './domain/reassign';
 import { trustCredits, type Credits } from './domain/searchCredits';
@@ -2993,6 +2994,31 @@ export function App() {
 
           {tab === 'projects' && (
             <ProjectPanel
+              onCheckAll={
+                store.healthCheck
+                  ? {
+                      count: checkTargets(snap.projects).length,
+                      run: async () => {
+                        const r = { started: [] as string[], same: [] as string[], failed: [] as { name: string; error: string }[] };
+                        for (const p of checkTargets(snap.projects)) {
+                          try {
+                            const res = await store.healthCheck!.start(p.id, false);
+                            if (res?.unchanged) r.same.push(p.name);
+                            else {
+                              forgetMaps(p.id);
+                              drawStarted.set(p.id, Date.now());
+                              startDrawing(`map:${p.id}`, '앱 지도');
+                              r.started.push(p.name);
+                            }
+                          } catch (e) {
+                            r.failed.push({ name: p.name, error: ((e as Error).message || '실패').slice(0, 60) });
+                          }
+                        }
+                        return checkAllSummary(r);
+                      },
+                    }
+                  : undefined
+              }
               onMakeSkill={
                 store.skills
                   ? (p, issue) => {

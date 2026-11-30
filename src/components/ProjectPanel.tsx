@@ -24,6 +24,8 @@ interface Props {
   onDelete: (p: Project) => void;
   /** 저장소 만들기(Supabase 모드에서만) */
   onCreateRepo?: (project: Project, name: string) => Promise<string | null>;
+  /** 전체 다시 점검(v0.8.34): 저장소 있는 프로젝트를 차례로 점검(코드가 그대로면 서버가 건너뜀) */
+  onCheckAll?: { count: number; run: () => Promise<string> };
   /** 이미 있는 저장소에 AI 작업 규칙 파일(CLAUDE.md) 넣기(Supabase 모드에서만, 없을 때만 넣음) */
   onAddRepoRules?: (project: Project) => void;
   /** 프로젝트에서 지켜야 할 것(v0.4.57): AI가 적고, 나는 지우거나 직접 더한다 */
@@ -66,7 +68,7 @@ interface Props {
  * 프로젝트 탭(v0.4.18, 소유자: "프로젝트가 뭐 있나 더 잘 보였으면"): 프로젝트를 큰 카드로 먼저 보이고,
  * 등록 칸은 "+ 새 프로젝트"를 눌렀을 때만, 삭제는 수정 안에 둔다.
  */
-export function ProjectPanel({ projects, tasks, turnsByProject, onOpen, onAsk, onSave, onDelete, onCreateRepo, onAddRepoRules, rules = [], reviews = [], onAddRule, onRemoveRule, renderHistory, renderStructure, renderHealth, renderMaps, renderDesign, renderSkills, shortcutsOf, onOpenTask, lastDeployOf, demoUrlOf, setupIssuesOf, uiCheckOf, onInstallUiCheck, onMakeSkill, renderWiki }: Props) {
+export function ProjectPanel({ projects, tasks, turnsByProject, onOpen, onAsk, onSave, onDelete, onCreateRepo, onCheckAll, onAddRepoRules, rules = [], reviews = [], onAddRule, onRemoveRule, renderHistory, renderStructure, renderHealth, renderMaps, renderDesign, renderSkills, shortcutsOf, onOpenTask, lastDeployOf, demoUrlOf, setupIssuesOf, uiCheckOf, onInstallUiCheck, onMakeSkill, renderWiki }: Props) {
   const [historyOpen, setHistoryOpen] = useState<Record<string, boolean>>({});
   // 카드 아래 칸(배포·구조 보기·점검·스킬…)은 접어 둔다(v0.6.72 소유자 "버튼 줄까지만 보이고 아래는 접히게")
   const [moreOpen, setMoreOpen] = useState<Record<string, boolean>>({});
@@ -116,17 +118,54 @@ export function ProjectPanel({ projects, tasks, turnsByProject, onOpen, onAsk, o
   };
 
   const editingCount = editing ? tasks.filter((t) => t.projectId === editing.id).length : 0;
+  const [checkAll, setCheckAll] = useState<'idle' | 'ask' | 'running'>('idle');
+  const [checkMsg, setCheckMsg] = useState('');
+  const runCheckAll = async () => {
+    if (!onCheckAll) return;
+    setCheckAll('running');
+    setCheckMsg('');
+    try {
+      setCheckMsg(await onCheckAll.run());
+    } catch (e) {
+      setCheckMsg((e as Error).message || '점검을 시작하지 못했어요.');
+    } finally {
+      setCheckAll('idle');
+    }
+  };
 
   return (
     <div className="stack">
       <div className="project-head">
         <h3 className="project-title">프로젝트 {projects.length}개</h3>
-        {!formOpen && (
-          <button type="button" className="btn btn-small btn-primary" onClick={() => setFormOpen(true)}>
-            + 새 프로젝트
-          </button>
-        )}
+        <div className="project-head-actions">
+          {onCheckAll && onCheckAll.count > 0 && checkAll !== 'ask' && (
+            <button type="button" className="btn btn-small btn-ghost" disabled={checkAll === 'running'} onClick={() => setCheckAll('ask')}>
+              {checkAll === 'running' ? '점검 시작하는 중…' : `전체 다시 점검 ${onCheckAll.count}`}
+            </button>
+          )}
+          {!formOpen && (
+            <button type="button" className="btn btn-small btn-primary" onClick={() => setFormOpen(true)}>
+              + 새 프로젝트
+            </button>
+          )}
+        </div>
       </div>
+      {checkAll === 'ask' && onCheckAll && (
+        <div className="check-all-ask" role="group" aria-label="전체 다시 점검 확인">
+          <p className="small">
+            저장소가 이어진 프로젝트 {onCheckAll.count}개를 차례로 점검해요. 지난 점검 뒤 코드가 그대로인 곳은 서버가 건너뛰어요(GitHub Actions 분량 아끼기).
+          </p>
+          <div className="check-all-btns">
+            <button type="button" className="btn btn-small btn-primary" onClick={() => void runCheckAll()}>
+              시작
+            </button>
+            <button type="button" className="btn btn-small btn-ghost" onClick={() => setCheckAll('idle')}>
+              그만두기
+            </button>
+          </div>
+        </div>
+      )}
+      {checkMsg && <p className="small muted check-all-msg" role="status">{checkMsg}</p>}
 
       {formOpen && (
         <FormPopup title={editing ? `${editing.name} 수정` : '새 프로젝트'} onClose={reset}>
