@@ -10,6 +10,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { latestTokens, NO_TOKENS, tokensOf, type GeminiTokens } from './geminiTokens.ts';
 import { geminiFetch } from './gemini-fallback.ts';
 import { VIDEO_RULE, youtubeUrl } from './youtube.ts';
+import { fallbackWorthy, GROQ_MODEL, GROQ_URL, groqBody, groqText } from './groq.ts';
 import { pickVault, vaultSection, type VaultHit } from './vaultContext.ts';
 
 /** 코드 상한. GEMINI_DAILY_CAP을 더 크게 줘도 넘지 않는다(이미지 분석과 무료 한도를 나눠 쓴다). */
@@ -444,6 +445,24 @@ Deno.serve(async (req) => {
     }
   }
   await admin.from('ai_calls').insert({ owner_id: user.id, provider: 'gemini', purpose, key_slot: null, ok: false, http_status: last.status || null, model, prompt_chars: question.length, error: last.message.slice(0, 300) });
+  // v0.8.24 예비 AI: Gemini가 한도·서버 오류로 다 막혔고 글만 묻는 거면 Groq(무료, GROQ_API_KEY 있을 때만)로 한 번
+  const groqKey = env('GROQ_API_KEY');
+  if (groqKey && fallbackWorthy(last.status) && !video && images.length === 0) {
+    const prompt = (hasDocs ? `${DOC_NOTE}\n\n` : '') + (viaWeb ? question + webContext : question) + wikiContext + vaultContext;
+    try {
+      const gr = await fetch(GROQ_URL, { method: 'POST', headers: { authorization: `Bearer ${groqKey}`, 'content-type': 'application/json' }, body: JSON.stringify(groqBody(system, history, prompt)), signal: AbortSignal.timeout(45_000) });
+      const gd = await gr.json().catch(() => ({}));
+      const text = gr.ok ? groqText(gd) : '';
+      await admin.from('ai_calls').insert({ owner_id: user.id, provider: 'groq', purpose, key_slot: null, ok: !!text, http_status: gr.status || null, model: GROQ_MODEL, prompt_chars: prompt.length, answer_chars: text.length, error: text ? '' : `Groq 오류 ${gr.status}` });
+      if (text) {
+        const done = { keySlot: 0, model: `groq/${GROQ_MODEL}`, ...(webFound.size ? { sources: sourceList(webFound) } : {}), ...(searchEngine ? { engine: searchEngine, pages: bodyPages } : {}), ...vaultInfo };
+        if (stream) return new Response(`${JSON.stringify({ d: text })}\n${JSON.stringify({ done: true, ...done })}\n`, { status: 200, headers: { ...cors, 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store' } });
+        return reply(200, { ok: true, answer: text, ...done });
+      }
+    } catch {
+      /* 예비도 안 되면 아래 안내 */
+    }
+  }
   const hint = video && (last.status === 400 || last.status === 403)
     ? '이 유튜브 영상을 볼 수 없어요(비공개·일부 공개·연령 제한이거나 너무 긴 영상).'
     : last.status === 429

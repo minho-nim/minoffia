@@ -232,6 +232,23 @@ export function App() {
   const [dashOpen, setDashOpen] = useState(false);
   /** 결과물 팝업(v0.8.21, 휴대폰에서도 결과물 보기) */
   const [resultsOpen, setResultsOpen] = useState(false);
+  /** 휴대폰 대화 탭 사무실 숨기기(v0.8.24 소유자 "UIUX 개선"): 'auto' = 대화가 열려 있으면 숨김, 'show'·'hide' = 직접 고른 것(이 기기에 기억) */
+  const [chatOffice, setChatOffice] = useState<'auto' | 'show' | 'hide'>(() => {
+    try {
+      const v = localStorage.getItem('minoffia:chat-office');
+      return v === 'show' || v === 'hide' ? v : 'auto';
+    } catch {
+      return 'auto';
+    }
+  });
+  const pickChatOffice = (v: 'show' | 'hide') => {
+    setChatOffice(v);
+    try {
+      localStorage.setItem('minoffia:chat-office', v);
+    } catch {
+      /* 저장이 막혀도 이번 화면에서는 따른다 */
+    }
+  };
   /** 지운 대화 되돌리기(v0.8.21): 5초 안에 누르면 지우지 않는다 */
   const undoRemove = useRef<{ commit: () => void; undo: () => void } | null>(null);
   const [undoTitle, setUndoTitle] = useState<string | null>(null);
@@ -653,6 +670,8 @@ export function App() {
   // 작은 사무실 자리 계산(v0.7.63 소유자 "부드럽게 작아지며 오른쪽 위로, 나올 때 반대로"): 위치를 바꾸지 않고 transform만 바꿔 애니메이션이 이어지게.
   // 사무실 원래 상자(무대 안쪽) → 머리 오른쪽(높이 36px)으로 가는 이동·배율을 CSS 변수로 넘긴다
   const docked = narrow && (tiny || !['chat', 'agent'].includes(tab));
+  // 대화 탭에서 사무실을 숨길 때(휴대폰만): 직접 고른 것이 먼저, 없으면 대화가 열려 있을 때(업무 대화 또는 말이 있는 채팅)
+  const officeOff = narrow && tab === 'chat' && (chatOffice === 'hide' || (chatOffice === 'auto' && (chatMode === 'work' || botCurrent.id !== null)));
   useLayoutEffect(() => {
     const stage = stageEl.current;
     if (!stage) return;
@@ -2429,7 +2448,7 @@ export function App() {
         </FormPopup>
       )}
       {peek && <div className="office-peek-backdrop" onClick={() => setPeek(false)} aria-hidden="true" />}
-      <main className={`layout${mini ? ' is-mini' : ''}${tiny ? ' is-tiny' : ''}${pinned && tab === 'chat' ? ' is-pinned' : ''} tab-${tab === 'skills' ? 'settings tab-skills' : tab}`}>
+      <main className={`layout${mini ? ' is-mini' : ''}${tiny ? ' is-tiny' : ''}${pinned && tab === 'chat' ? ' is-pinned' : ''}${officeOff ? ' office-off' : ''} tab-${tab === 'skills' ? 'settings tab-skills' : tab}`}>
         {/* 휴대폰 대화 탭: 왼쪽 아래 ☰(v0.8.1). 위 머리 줄이 스크롤로 안 보여도 대화 목록을 연다 */}
         {tab === 'chat' && !headSeen && (
           <button type="button" className="office-dock-btn chat-menu-float" aria-label="대화 목록 열기" onClick={() => setDrawerOpen(true)}>
@@ -2582,6 +2601,11 @@ export function App() {
                   ? `${chatProjectId ? (snap.projects.find((p) => p.id === chatProjectId)?.name ?? '') : '예전 기본 대화'} · 업무 대화`
                   : `${botCurrent.projectId ? `${snap.projects.find((p) => p.id === botCurrent.projectId)?.name ?? ''} · ` : ''}${chatTitle}`}
               </b>
+              {narrow && (
+                <button type="button" className="btn btn-small btn-ghost chat-office-toggle" aria-pressed={!officeOff} onClick={() => pickChatOffice(officeOff ? 'show' : 'hide')}>
+                  {officeOff ? '사무실 보기' : '사무실 접기'}
+                </button>
+              )}
               <button type="button" className="btn btn-small btn-ghost" onClick={() => openBot(null, chatMode === 'work' ? chatProjectId : botCurrent.projectId)}>
                 새 대화
               </button>
