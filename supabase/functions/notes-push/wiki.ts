@@ -19,7 +19,8 @@ export function parseNote(path: string, text: string, max = 12000): Omit<Indexed
 
 /** 옵시디언 방식 링크 찾기: [[a/b]]는 경로 끝이 a/b(.md)인 파일, [[b]]는 이름이 b인 파일 */
 export function resolves(link: string, paths: string[]): boolean {
-  const cand = /\.[a-z0-9]{2,6}$/i.test(link) ? [link] : [`${link}.md`, link];
+  // 확장자는 아는 파일 종류만('미노피아 2026.11'의 .11은 확장자가 아니다)
+  const cand = /\.(md|png|jpe?g|gif|webp|svg|pdf|canvas|base|html?)$/i.test(link) ? [link] : [`${link}.md`, link];
   return paths.some((p) => cand.some((c) => p === c || p.endsWith(`/${c}`)));
 }
 
@@ -29,8 +30,9 @@ const LOG = /^(50 기록|90 대시보드)\//;
 const MINE = /^(00 받은편지함|20 영역|40 지식)\//;
 
 /** 위키 점검(규칙, 모델 0): 끊긴 링크·이어지지 않은 노트·오래 묵은 받은편지함 */
-export function lintVault(notes: IndexedNote[], now = Date.now(), staleDays = 30): string {
-  const paths = notes.map((n) => n.path);
+/** allPaths: 보관함의 모든 파일(그림 포함). 없으면 노트만 본다(그림 링크가 끊긴 것으로 잘못 나올 수 있음) */
+export function lintVault(notes: IndexedNote[], now = Date.now(), staleDays = 30, allPaths?: string[]): string {
+  const paths = allPaths ?? notes.map((n) => n.path);
   const broken = new Map<string, string[]>();
   const inbound = new Map<string, number>();
   for (const n of notes)
@@ -55,7 +57,7 @@ export function lintVault(notes: IndexedNote[], now = Date.now(), staleDays = 30
     ...list([...broken.entries()], ([l, from]) => `- \`${l}\` ← ${[...new Set(from)].slice(0, 3).join(', ')}`),
     '',
     `## 이어지지 않은 노트 ${orphans.length}개`,
-    '다른 노트와 링크가 하나도 없어요. 관련 노트에 [[링크]]를 걸면 찾기 쉬워요.',
+    '다른 노트와 링크가 하나도 없어요. 관련 노트 이름을 대괄호 두 겹으로 감싸 링크를 걸면 찾기 쉬워요.',
     ...list(orphans, (n) => `- [[${n.path.replace(/\.md$/, '')}|${n.title}]]`),
     '',
     `## 받은편지함에 ${staleDays}일 넘게 있는 것 ${stale.length}개`,

@@ -89,7 +89,8 @@ async function main(dir) {
   if (gone.length) await sql(`delete from public.vault_notes where owner_id = ${OWNER} and path = any(${TAG}${JSON.stringify(gone).replace(/^\[/, '{').replace(/\]$/, '}')}${TAG}::text[])`);
   console.log(`노트 ${rows.length}개 · 새로 담음 ${changed.length} · 지움 ${gone.length}`);
 
-  const write = [['90 대시보드/위키 점검.md', lintVault(rows.map((r) => ({ ...r, updatedAt: new Date().toISOString() })))]];
+  const allPaths = execFileSync('git', ['-C', dir, '-c', 'core.quotepath=false', 'ls-files'], { encoding: 'utf8' }).trim().split('\n').filter((p) => p && !p.startsWith('.'));
+  const write = [['90 대시보드/위키 점검.md', lintVault(rows.map((r) => ({ ...r, updatedAt: new Date().toISOString() })), Date.now(), 30, allPaths)]];
 
   const state = (await sql(`select digested_at, digested from public.vault_state where owner_id = ${OWNER}`))[0] ?? null;
   const done = new Set(state?.digested ?? []);

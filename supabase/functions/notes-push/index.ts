@@ -108,9 +108,9 @@ async function indexVault({ gh, fail, commit, branch, ownerId }: Ctx): Promise<R
   const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'));
   const treeRes = await gh(`/git/trees/${encodeURIComponent(branch)}?recursive=1`);
   if (!treeRes.ok) return fail('read-tree', treeRes);
-  const entries = (((await treeRes.json()) as { tree?: { path: string; sha: string; type: string }[] }).tree ?? []).filter(
-    (e) => e.type === 'blob' && e.path.endsWith('.md') && !e.path.startsWith('.') && e.path.length <= 300,
-  );
+  const tree = ((await treeRes.json()) as { tree?: { path: string; sha: string; type: string }[] }).tree ?? [];
+  const allPaths = tree.filter((e) => e.type === 'blob' && !e.path.startsWith('.')).map((e) => e.path);
+  const entries = tree.filter((e) => e.type === 'blob' && e.path.endsWith('.md') && !e.path.startsWith('.') && e.path.length <= 300);
   const { data: rows, error } = await admin.from('vault_notes').select('path, sha').eq('owner_id', ownerId);
   if (error) return reply(500, { ok: false, error: `노트 표를 읽지 못했어요: ${error.message}` });
   const have = new Map((rows ?? []).map((r: { path: string; sha: string }) => [r.path, r.sha]));
@@ -140,7 +140,7 @@ async function indexVault({ gh, fail, commit, branch, ownerId }: Ctx): Promise<R
 
   const { data: all } = await admin.from('vault_notes').select('path, title, body, links, updated_at').eq('owner_id', ownerId).limit(5000);
   const notes: IndexedNote[] = (all ?? []).map((r: { path: string; title: string; body: string; links: string[]; updated_at: string }) => ({ path: r.path, title: r.title, body: r.body, links: r.links ?? [], updatedAt: r.updated_at }));
-  const out: { path: string; content: string }[] = [{ path: '90 대시보드/위키 점검.md', content: lintVault(notes) }];
+  const out: { path: string; content: string }[] = [{ path: '90 대시보드/위키 점검.md', content: lintVault(notes, Date.now(), 30, allPaths) }];
 
   // ③ 자료 → 지식 정리: 하루 한 번, 아직 정리 안 한 자료만
   const { data: state } = await admin.from('vault_state').select('digested_at, digested').eq('owner_id', ownerId).maybeSingle();
