@@ -8647,3 +8647,25 @@ html.popup-open .project-sections > details[open] * {
 /* 별자리 보기(v0.8.32): 어두운 하늘, 확대 버튼도 어둡게 */
 .rel-net.rel-star { background: #07080d; border-color: #1c1f2a; }
 .rel-net.rel-star .rel-zoom button { background: rgba(20, 22, 30, 0.85); color: #ffe2b3; border-color: #2c3040; }
+
+/* 점검 근거 B+A(v0.8.33): 비율 막대 + 세 바구니 + 근거 펼치기 */
+.ev { display: grid; gap: 10px; margin-top: 8px; --ev-ok: #3d7a59; --ev-guess: #b5741c; --ev-unk: #7c8391; }
+.ev-meter { display: flex; height: 8px; border-radius: 8px; overflow: hidden; background: var(--surface-2); }
+.ev-meter i { display: block; }
+.ev .ev-ok { background: var(--ev-ok); } .ev .ev-guess { background: var(--ev-guess); } .ev .ev-unk { background: var(--ev-unk); }
+.ev-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; color: var(--muted); }
+.ev-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.ev-legend i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+.ev-bucket { border-radius: 14px; padding: 10px 12px; display: grid; gap: 6px; }
+.ev-bucket h5 { margin: 0; font-size: 12.5px; display: flex; justify-content: space-between; gap: 8px; }
+.ev-bucket ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.ev-b-ok { background: color-mix(in srgb, var(--ev-ok) 12%, var(--surface)); } .ev-b-ok h5 { color: var(--ev-ok); }
+.ev-b-guess { background: color-mix(in srgb, var(--ev-guess) 14%, var(--surface)); } .ev-b-guess h5 { color: var(--ev-guess); }
+.ev-b-unk { background: color-mix(in srgb, var(--ev-unk) 12%, var(--surface)); } .ev-b-unk h5 { color: var(--ev-unk); }
+.ev-item { display: grid; gap: 3px; min-width: 0; }
+.ev-line { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.ev-line b { font-weight: 500; overflow-wrap: anywhere; }
+.ev-why summary { cursor: pointer; color: var(--info, #3c4bc0); font-size: 12.5px; min-height: 28px; display: inline-flex; align-items: center; }
+.ev-why p { margin: 2px 0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .ev { --ev-ok: #7fc69c; --ev-guess: #e5b360; --ev-unk: #a3a9b4; } }
+:root[data-theme='dark'] .ev { --ev-ok: #7fc69c; --ev-guess: #e5b360; --ev-unk: #a3a9b4; }

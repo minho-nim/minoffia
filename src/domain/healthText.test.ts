@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { appMapKinds, fixRequest, koIssue, parseAppMap, parseHealth } from './healthText';
+import { evidenceBuckets } from './healthText';
 
 describe('앱 점검 결과(v0.5.53)', () => {
   it('종류별로 한국어로 바꾸고 모르는 종류는 원문', () => {
@@ -42,3 +43,14 @@ describe('점검 고치기 요청(v0.6.95)', () => {
     expect(fixRequest([])).toBe('');
   });
 });
+
+describe('근거 바구니(v0.8.33)', () => {
+  it('바로 보이는 사실은 확인, 패턴으로 찾은 건 추정, 중요한 것부터; 못 본 것은 늘 있음', () => {
+    const i = (kind: string, severity: string) => ({ kind, severity, title: kind, detail: '', items: [] });
+    const b = evidenceBuckets([i('unused-file', 'low'), i('secret', 'high'), i('large-file', 'medium'), i('env-file', 'high')]);
+    expect(b.sure.map((x) => x.kind)).toEqual(['env-file', 'large-file']);
+    expect(b.guess.map((x) => x.kind)).toEqual(['secret', 'unused-file']);
+    expect(b.unseen.length).toBeGreaterThan(0);
+  });
+});
+
