@@ -2,7 +2,7 @@
 name: code-graph
 description: "코드 연결 그래프. 바꿀 곳이 여러 파일에 걸칠 때, 파일을 하나씩 열기 전에 관련 함수·파일과 영향받는 곳을 먼저 찾는다. 한 파일만 고치는 일에는 쓰지 않는다."
 metadata:
-  minoffia-category: 기타
+  minoffia-category: 시작·구조
   minoffia-related: repo-map
 ---
 
