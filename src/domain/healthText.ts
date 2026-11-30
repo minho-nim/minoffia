@@ -96,3 +96,16 @@ export function evidenceBuckets(issues: HealthIssue[]): { sure: HealthIssue[]; g
     unseen: UNSEEN,
   };
 }
+
+/** 전체 다시 점검(v0.8.34) 대상: 저장소가 이어진 프로젝트만(예시·MinLab 빼고) */
+export function checkTargets<P extends { id: string; repo?: string | null; sample?: boolean }>(projects: P[]): P[] {
+  return projects.filter((p) => !p.sample && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(p.repo ?? '') && (p.repo ?? '').toLowerCase() !== 'minho-nim/minlab');
+}
+
+/** 전체 다시 점검 결과 한 줄 */
+export function checkAllSummary(r: { started: string[]; same: string[]; failed: { name: string; error: string }[] }): string {
+  const parts = [`점검 시작 ${r.started.length}개`];
+  if (r.same.length) parts.push(`코드가 그대로라 건너뜀 ${r.same.length}개`);
+  if (r.failed.length) parts.push(`못 함 ${r.failed.length}개(${r.failed.map((f) => `${f.name}: ${f.error}`).join(' · ')})`);
+  return `${parts.join(' · ')}.${r.started.length ? ' 2~5분 뒤 프로젝트마다 결과가 보여요.' : ''}`;
+}

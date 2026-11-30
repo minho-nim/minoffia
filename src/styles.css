@@ -8669,3 +8669,11 @@ html.popup-open .project-sections > details[open] * {
 .ev-why p { margin: 2px 0; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .ev { --ev-ok: #7fc69c; --ev-guess: #e5b360; --ev-unk: #a3a9b4; } }
 :root[data-theme='dark'] .ev { --ev-ok: #7fc69c; --ev-guess: #e5b360; --ev-unk: #a3a9b4; }
+
+/* 전체 다시 점검(v0.8.34) */
+.project-head-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.check-all-ask { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface); display: grid; gap: 8px; }
+.check-all-ask p { margin: 0; }
+.check-all-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.check-all-msg { margin: 0; }
+.project-head { flex-wrap: wrap; gap: 8px; }

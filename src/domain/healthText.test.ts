@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { appMapKinds, fixRequest, koIssue, parseAppMap, parseHealth } from './healthText';
-import { evidenceBuckets } from './healthText';
+import { checkAllSummary, checkTargets, evidenceBuckets } from './healthText';
 
 describe('앱 점검 결과(v0.5.53)', () => {
   it('종류별로 한국어로 바꾸고 모르는 종류는 원문', () => {
@@ -51,6 +51,23 @@ describe('근거 바구니(v0.8.33)', () => {
     expect(b.sure.map((x) => x.kind)).toEqual(['env-file', 'large-file']);
     expect(b.guess.map((x) => x.kind)).toEqual(['secret', 'unused-file']);
     expect(b.unseen.length).toBeGreaterThan(0);
+  });
+});
+
+describe('전체 다시 점검(v0.8.34)', () => {
+  it('저장소가 있는 진짜 프로젝트만, MinLab은 빼고', () => {
+    const t = checkTargets([
+      { id: 'a', repo: 'minho-nim/minoffia' },
+      { id: 'b', repo: '' },
+      { id: 'c', repo: 'minho-nim/MinLab' },
+      { id: 'd', repo: 'x/y', sample: true },
+      { id: 'e', repo: 'not a repo' },
+    ]);
+    expect(t.map((p) => p.id)).toEqual(['a']);
+  });
+  it('결과 한 줄', () => {
+    expect(checkAllSummary({ started: ['A', 'B'], same: ['C'], failed: [] })).toBe('점검 시작 2개 · 코드가 그대로라 건너뜀 1개. 2~5분 뒤 프로젝트마다 결과가 보여요.');
+    expect(checkAllSummary({ started: [], same: ['C'], failed: [{ name: 'D', error: '연결된 GitHub 저장소가 없는 프로젝트예요.' }] })).toContain('못 함 1개(D:');
   });
 });
 
