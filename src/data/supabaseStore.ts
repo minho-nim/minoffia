@@ -743,7 +743,7 @@ export function createSupabaseStore(client: SupabaseClient): OfficeStore {
     },
     async indexVault() {
       const data = await invoke('notes-push', { action: 'index' });
-      return { notes: Number(data.notes) || 0, digested: Number(data.digested) || 0, ...(typeof data.digestError === 'string' ? { digestError: data.digestError } : {}) };
+      return { notes: Number(data.notes) || 0, digested: Number(data.digested) || 0, removed: Number(data.removed) || 0, goneWarn: data.goneWarn === true, ...(typeof data.digestError === 'string' ? { digestError: data.digestError } : {}) };
     },
     weatherPlace: {
       async get() {
