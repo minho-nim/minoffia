@@ -16,6 +16,7 @@ describe('LLM 위키 도우미', () => {
     expect(resolves('위키', paths)).toBe(true);
     expect(resolves('그림.png', paths)).toBe(true);
     expect(resolves('없음', paths)).toBe(false);
+    expect(resolves('ChoicePilot 2026.11', ['10 프로젝트/ChoicePilot/버전/ChoicePilot 2026.11.md'])).toBe(true);
   });
 
   it('위키 점검: 끊긴 링크·이어지지 않은 노트·묵은 받은편지함', () => {
@@ -35,6 +36,9 @@ describe('LLM 위키 도우미', () => {
     expect(md).toContain('## 이어지지 않은 노트 1개');
     expect(md).toContain('[[40 지식/c|C]]');
     expect(md).toContain('30일 넘게 있는 것 1개');
+    // 그림 파일이 있으면 그림 링크는 끊긴 게 아니다
+    const withImg = lintVault([{ path: '40 지식/a.md', title: 'A', body: '', links: ['그림.png'] }], now, 30, ['40 지식/a.md', '40 지식/그림.png']);
+    expect(withImg).toContain('## 끊긴 링크 0개');
   });
 
   it('정리: 자료는 참고 자료로 넣고, 답은 정리 폴더에만 쓴다', () => {
