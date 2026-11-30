@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { digestNotes, digestPrompt, lintVault, parseNote, resolves } from './wiki';
+import { digestNotes, digestPrompt, lintVault, parseNote, resolves, tocVault } from './wiki';
 
 describe('LLM 위키 도우미', () => {
   it('노트 읽기: 머리 정보 빼고 제목·링크', () => {
@@ -64,4 +64,17 @@ describe('LLM 위키 도우미', () => {
     expect(out[0].content).not.toContain('비밀');
     expect(digestNotes('이상한 답', [], '2026-11-29')).toEqual([]);
   });
+  it('목차: 폴더·프로젝트(허브 링크)·지식·기록을 2KB 안에', () => {
+    const md = tocVault(['10 프로젝트/A/A.md', '10 프로젝트/A/업무/x.md', '10 프로젝트/B/위키.md', '40 지식/스킬/s.md', '50 기록/세션/a.md', '홈.md', '10 프로젝트/A/그림.png', '.github/x.md']);
+    expect(md).toContain('- 10 프로젝트 · 3');
+    expect(md).toContain('[[10 프로젝트/A/A|A]] · 노트 2');
+    expect(md).toContain('- B · 노트 1');
+    expect(md).toContain('- 스킬 · 1');
+    expect(md).toContain('- 세션 · 1');
+    expect(md).not.toContain('.github');
+    const big = tocVault(Array.from({ length: 400 }, (_, i) => `10 프로젝트/P${i}/n.md`));
+    expect(big.length).toBeLessThanOrEqual(2100);
+    expect(big).toContain('줄였어요');
+  });
 });
+

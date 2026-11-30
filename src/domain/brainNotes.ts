@@ -229,6 +229,7 @@ export function brainNotes(input: { projects: Project[]; tasks: Task[]; workflow
         dailies.map((d) => d.path.slice(4, -3)).sort().reverse(),
         files.filter((f) => f.path.startsWith('주간/')).map((f) => f.path.slice(3, -3)).sort().reverse(),
         files.filter((f) => f.path.startsWith('결정/')).map((f) => f.path.slice(3, -3)).sort().reverse(),
+        stalledChats(input.chatIndex, name),
       ),
     },
     ...names.map((p) => ({ path: `${safeName(p)}/업무 목록.md`, content: projectHub(p) })),
@@ -534,7 +535,17 @@ export function projectHub(project: string): string {
 }
 
 /** 한눈에(허브): 표 3개 + 프로젝트 목록 + 최근 데일리 */
-export function homeHub(projects: string[], days: string[], weeks: string[] = [], months: string[] = []): string {
+/** 멈춘 대화(v0.8.30, 소유자 "Subbrain처럼 멈춘 것 보이게"): 7~60일 손대지 않은 채팅(규칙만, AI 없음) */
+export function stalledChats(chats: ChatThreadInfo[], name: (id: string | null) => string | null, now = Date.now()): { link: string; days: number }[] {
+  return chats
+    .map((c) => ({ c, days: Math.floor((now - Date.parse(c.updatedAt)) / 86_400_000) }))
+    .filter(({ c, days }) => Number.isFinite(days) && days >= 7 && days <= 60 && c.title.trim())
+    .sort((a, b) => a.days - b.days)
+    .slice(0, 10)
+    .map(({ c, days }) => ({ link: `[[${chatPath(c, name(c.projectId)).replace(/\.md$/, '')}|${safeName(c.title)}]]`, days }));
+}
+
+export function homeHub(projects: string[], days: string[], weeks: string[] = [], months: string[] = [], stalled: { link: string; days: number }[] = []): string {
   return [
     '---', 'tags: [minoffia/허브]', '---',
     '# 미노피아 한눈에', '',
@@ -542,6 +553,7 @@ export function homeHub(projects: string[], days: string[], weeks: string[] = []
     '## 지금', '![[대시보드/업무.base]]', '',
     '## 프로젝트', '| 프로젝트 | 업무 | 지식 | 위키 |', '|---|---|---|---|',
     ...projects.map((p) => `| ${p} | [[${safeName(p)}/업무 목록\\|업무]] | [[${safeName(p)}/지식\\|지식]] | [[${safeName(p)}/위키\\|위키]] |`), '',
+    ...(stalled.length ? ['## 멈춘 대화', '7일 넘게 손대지 않은 채팅이에요. 이어 가거나 정리하세요.', ...stalled.map((x) => `- ${x.link} · ${x.days}일`), ''] : []),
     '## 돌아보기', ...weeks.slice(0, 4).map((w) => `- [[주간/${w}|${w} 주간 회고]]`), ...days.slice(0, 7).map((d) => `- [[데일리/${d}|${d}]]`), '',
     '## 스킬', '- [[스킬/스킬 지도|스킬 지도]]', '',
     '## 내 결정', ...(months.length ? months.map((m) => `- [[결정/${m}|${m}]]`) : ['아직 없어요.']), '',

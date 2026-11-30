@@ -39,7 +39,7 @@ jobs:
       - name: 노트 올리기
         run: |
           cd /tmp/notes
-          git add -- '90 대시보드/위키 점검.md' '40 지식/정리' 2>/dev/null || git add -- '90 대시보드/위키 점검.md'
+          git add -- '90 대시보드/위키 점검.md' '90 대시보드/목차.md' '40 지식/정리' 2>/dev/null || git add -- '90 대시보드/위키 점검.md' '90 대시보드/목차.md'
           if git diff --cached --quiet; then echo "바뀐 노트 없음"; exit 0; fi
           git -c user.name=minoffia -c user.email=minoffia@users.noreply.github.com commit -q -m "LLM 위키: 점검·정리"
           for i in 1 2 3; do git push -q origin HEAD && break; git pull -q --rebase origin HEAD; done
