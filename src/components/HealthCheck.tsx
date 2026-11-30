@@ -1,7 +1,7 @@
 // 앱 점검·기본 지도(floorplan 1단계, v0.5.53, 소유자 목록 28번): 프로젝트 카드에서 점검을 시작하고 결과를 쉬운 한국어로 본다.
 // 점검은 GitHub Actions가 AI 없이 돌린다(2~5분). 지도는 floorplan이 만든 HTML이라 앱과 분리된 창(sandbox, 같은 출처 권한 없음)에서만 연다.
 import { useEffect, useRef, useState } from 'react';
-import { appMapKinds, fixRequest, koIssue, type AppMap, type HealthReport } from '../domain/healthText';
+import { appMapKinds, evidenceBuckets, fixRequest, koIssue, type AppMap, type HealthIssue, type HealthReport } from '../domain/healthText';
 
 export type HealthApi = {
   load: () => Promise<HealthReport | null>;
@@ -143,23 +143,7 @@ export function HealthCheck({ api, maps = true, onFix }: { api: HealthApi; maps?
                 모두 고치기 요청
               </button>
             )}
-            <ul className="health-list">
-              {issues.map((i, n) => {
-                const k = koIssue(i);
-                return (
-                  <li key={`${i.kind}-${n}`}>
-                    <span className={`pill health-${i.severity}`}>{k.severity}</span> <b>{k.title}</b>
-                    <p className="muted small">{k.detail}</p>
-                    {i.items.length > 0 && <p className="small health-items">{i.items.slice(0, 5).join(', ')}{i.items.length > 5 ? ` 외 ${i.items.length - 5}개` : ''}</p>}
-                    {onFix && (
-                      <button type="button" className="btn btn-small btn-ghost health-fix" onClick={() => onFix(fixRequest([i]))}>
-                        고치기 요청
-                      </button>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+            <EvidenceBuckets issues={issues} onFix={onFix} />
           </details>
         ) : (
           <p className="muted small">걱정할 문제가 없어요.</p>
@@ -202,6 +186,68 @@ export function HealthCheck({ api, maps = true, onFix }: { api: HealthApi; maps?
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** 근거 B+A(v0.8.33): 비율 막대 + 확인한 것·추정한 것·못 본 것 바구니 + 항목마다 근거 펼치기 */
+function EvidenceBuckets({ issues, onFix }: { issues: HealthIssue[]; onFix?: (text: string) => void }) {
+  const b = evidenceBuckets(issues);
+  const total = b.sure.length + b.guess.length + b.unseen.length;
+  const item = (i: HealthIssue, n: number) => {
+    const k = koIssue(i);
+    return (
+      <li key={`${i.kind}-${n}`} className="ev-item">
+        <div className="ev-line">
+          <span className={`pill health-${i.severity}`}>{k.severity}</span>
+          <b>{k.title}</b>
+        </div>
+        <details className="ev-why">
+          <summary>근거</summary>
+          <p className="small">{k.detail}</p>
+          {i.items.length > 0 && <p className="small health-items">{i.items.slice(0, 8).join(', ')}{i.items.length > 8 ? ` 외 ${i.items.length - 8}개` : ''}</p>}
+        </details>
+        {onFix && (
+          <button type="button" className="btn btn-small btn-ghost health-fix" onClick={() => onFix(fixRequest([i]))}>
+            고치기 요청
+          </button>
+        )}
+      </li>
+    );
+  };
+  return (
+    <div className="ev">
+      <div className="ev-meter" role="img" aria-label={`확인 ${b.sure.length}, 추정 ${b.guess.length}, 못 봄 ${b.unseen.length}`}>
+        {b.sure.length > 0 && <i className="ev-ok" style={{ flex: b.sure.length }} />}
+        {b.guess.length > 0 && <i className="ev-guess" style={{ flex: b.guess.length }} />}
+        <i className="ev-unk" style={{ flex: Math.max(1, b.unseen.length) }} />
+      </div>
+      <p className="ev-legend small">
+        <span><i className="ev-ok" />확인 {b.sure.length}</span>
+        <span><i className="ev-guess" />추정 {b.guess.length}</span>
+        <span><i className="ev-unk" />못 봄 {b.unseen.length}</span>
+        <span className="muted">· 모두 {total}</span>
+      </p>
+      {b.sure.length > 0 && (
+        <section className="ev-bucket ev-b-ok">
+          <h5><span>확인한 문제 · 먼저 보세요</span><span>{b.sure.length}</span></h5>
+          <ul>{b.sure.map(item)}</ul>
+        </section>
+      )}
+      {b.guess.length > 0 && (
+        <section className="ev-bucket ev-b-guess">
+          <h5><span>추정한 문제 · 글자 모양으로 찾아서 실제로는 아닐 수 있어요</span><span>{b.guess.length}</span></h5>
+          <ul>{b.guess.map(item)}</ul>
+        </section>
+      )}
+      <section className="ev-bucket ev-b-unk">
+        <h5><span>못 본 것</span><span>{b.unseen.length}</span></h5>
+        <ul>
+          {b.unseen.map((u) => (
+            <li key={u} className="ev-item small">{u}</li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

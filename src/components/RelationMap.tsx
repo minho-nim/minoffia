@@ -228,7 +228,37 @@ export function LineSvg({ rows, edges, sel, width, onPress }: { rows: RelNode[][
 }
 
 // ── 그물 보기 ──
-type NetNode = { id: string; label: string; type: string; desc: string; state?: string; x: number; y: number; vx: number; vy: number; r: number; deg: number; fx: number | null; fy: number | null };
+type NetNode = { id: string; label: string; type: string; desc: string; state?: string; x: number; y: number; vx: number; vy: number; r: number; deg: number; fx: number | null; fy: number | null; ring?: number; rgb?: [number, number, number] };
+
+// 별자리 배치(v0.8.33, 소유자 시안 "별자리 1+2+3"): 가운데 기본 스킬, 둘레를 도는 프로젝트 궤도, 바깥 분류별 성운 속 스킬(힘 계산 없이 자리 고정)
+const STAR_COLORS: [number, number, number][] = [[255, 214, 150], [255, 170, 120], [140, 220, 190], [255, 128, 128], [170, 190, 255], [210, 170, 255], [255, 205, 110], [200, 200, 210], [150, 210, 255], [255, 180, 210]];
+const hash = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
+export function starLayout(nodes: NetNode[], links: NetLink[]): void {
+  const cats = nodes.filter((n) => n.type === 'cat');
+  const Rc = 280 + cats.length * 6;
+  cats.forEach((n, i) => {
+    const a = (i / Math.max(1, cats.length)) * Math.PI * 2 - Math.PI / 2 + 0.2;
+    Object.assign(n, { x: Math.cos(a) * Rc * 1.15, y: Math.sin(a) * Rc, rgb: STAR_COLORS[i % STAR_COLORS.length] });
+  });
+  const catOf = new Map<NetNode, NetNode>();
+  for (const L of links) if (L.s.type === 'cat' && L.t.type === 'skill') catOf.set(L.t, L.s);
+  for (const n of nodes) {
+    if (n.type === 'hub') Object.assign(n, { x: 0, y: 0 });
+    if (n.type === 'skill') {
+      const c = catOf.get(n), a = hash(n.id) * Math.PI * 2, d = 34 + hash(`${n.id}d`) * 70;
+      Object.assign(n, c ? { x: c.x + Math.cos(a) * d, y: c.y + Math.sin(a) * d, rgb: c.rgb } : { x: Math.cos(a) * Rc * 0.55, y: Math.sin(a) * Rc * 0.55 });
+    }
+  }
+  nodes.filter((n) => n.type === 'proj').forEach((n, i) => {
+    const R = 90 + i * 34, a = i * 1.7 + 0.4;
+    Object.assign(n, { x: Math.cos(a) * R * 1.25, y: Math.sin(a) * R, ring: R });
+  });
+  const mcps = nodes.filter((n) => n.type === 'mcp');
+  mcps.forEach((n, i) => {
+    const a = (i / Math.max(1, mcps.length)) * Math.PI * 2 + 0.6, R = Rc * 0.66;
+    Object.assign(n, { x: Math.cos(a) * R * 1.15, y: Math.sin(a) * R });
+  });
+}
 type NetLink = { s: NetNode; t: NetNode; label?: string };
 function step(nodes: NetNode[], links: NetLink[]): number {
   for (let i = 0; i < nodes.length; i++)
@@ -274,9 +304,10 @@ export function NetView({ spec, style, focus, star = false }: { spec: { nodes: {
     const links: NetLink[] = spec.links.filter(([a, b]) => byId.has(a) && byId.has(b)).map(([a, b, label]) => ({ s: byId.get(a)!, t: byId.get(b)!, label }));
     links.forEach((L) => { L.s.deg++; L.t.deg++; });
     nodes.forEach((n) => (n.r = (style[n.type]?.size ?? 6) + Math.min(Math.sqrt(n.deg) * 1.6, 8)));
-    for (let k = 0; k < 420; k++) step(nodes, links);
+    if (star) starLayout(nodes, links);
+    else for (let k = 0; k < 420; k++) step(nodes, links);
     return { nodes, links, byId, view: { scale: 1, tx: 0, ty: 0 } };
-  }, [spec]);
+  }, [spec, star]);
   const selRef = useRef(selId);
   selRef.current = selId;
 
@@ -323,38 +354,62 @@ export function NetView({ spec, style, focus, star = false }: { spec: { nodes: {
   };
   /** 별자리 보기(v0.8.32, 소유자 "연결을 별자리로, 예쁘다"): 어두운 하늘에 빛나는 점, 큰 묶음일수록 밝게 */
   const paintStar = (ctx: CanvasRenderingContext2D, c: HTMLCanvasElement, dpr: number, v: { scale: number; tx: number; ty: number }, sel: NetNode | null, near: Set<NetNode>, font: string) => {
-    ctx.fillStyle = '#07080d';
+    const rgba = (q: [number, number, number], a: number) => `rgba(${q[0]},${q[1]},${q[2]},${a})`;
+    const gold: [number, number, number] = [235, 190, 120];
+    const sky = ctx.createRadialGradient(c.width / 2, c.height / 2, 10, c.width / 2, c.height / 2, Math.max(c.width, c.height) * 0.75);
+    sky.addColorStop(0, '#0e0c1a');
+    sky.addColorStop(1, '#03040a');
+    ctx.fillStyle = sky;
     ctx.fillRect(0, 0, c.width, c.height);
     // 배경의 작은 별(자리 고정)
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 120; i++) {
       const x = ((i * 9301 + 49297) % 233280) / 233280, y = ((i * 7919 + 1237) % 104729) / 104729;
       ctx.globalAlpha = 0.15 + ((i * 37) % 10) / 40;
       ctx.fillStyle = '#ffe6c2';
       ctx.fillRect(x * c.width, y * c.height, dpr, dpr);
     }
+    ctx.globalAlpha = 1;
     ctx.setTransform(dpr * v.scale, 0, 0, dpr * v.scale, dpr * v.tx, dpr * v.ty);
+    // 분류 성운 · 프로젝트 궤도
+    for (const n of g.nodes) {
+      if (n.type === 'cat' && n.rgb) {
+        const r = 150, neb = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r);
+        neb.addColorStop(0, rgba(n.rgb, 0.26)); neb.addColorStop(0.6, rgba(n.rgb, 0.07)); neb.addColorStop(1, rgba(n.rgb, 0));
+        ctx.fillStyle = neb; ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fill();
+      }
+      if (n.ring) {
+        ctx.strokeStyle = 'rgba(255,220,170,0.14)'; ctx.lineWidth = 1 / v.scale; ctx.setLineDash([3 / v.scale, 6 / v.scale]);
+        ctx.beginPath(); ctx.ellipse(0, 0, n.ring * 1.25, n.ring, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
     for (const L of g.links) {
       const hot = !!sel && (L.s === sel || L.t === sel);
-      ctx.strokeStyle = hot ? '#ffd89a' : '#d9a35b';
-      ctx.globalAlpha = hot ? 0.9 : sel ? 0.06 : 0.22;
+      const col = L.s.type === 'cat' && L.s.rgb ? L.s.rgb : gold;
+      ctx.strokeStyle = rgba(col, hot ? 0.9 : sel ? 0.05 : L.s.type === 'proj' ? 0.14 : 0.26);
       ctx.lineWidth = (hot ? 1.4 : 0.8) / v.scale;
       ctx.beginPath(); ctx.moveTo(L.s.x, L.s.y); ctx.lineTo(L.t.x, L.t.y); ctx.stroke();
     }
     for (const n of g.nodes) {
       const dim = !!sel && !near.has(n);
       const big = n.type === 'cat' || n.type === 'hub' || n.type === 'proj';
+      const base: [number, number, number] = n.type === 'proj' ? [255, 186, 110] : n.type === 'hub' ? [255, 240, 215] : n.type === 'mcp' ? [200, 180, 255] : n.rgb ?? [255, 214, 150];
+      const col: [number, number, number] = n.type === 'skill' ? [Math.min(255, base[0] * 0.4 + 160), Math.min(255, base[1] * 0.4 + 140), Math.min(255, base[2] * 0.4 + 100)] : base;
       const r = (big ? n.r * 0.55 : n.r * 0.38) + (n === sel ? 2 : 0);
-      ctx.globalAlpha = dim ? 0.2 : 1;
-      const glow = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r * (big ? 5 : 3.5));
-      glow.addColorStop(0, n.type === 'proj' ? 'rgba(255,170,90,0.55)' : 'rgba(255,205,130,0.5)');
-      glow.addColorStop(1, 'rgba(255,190,110,0)');
+      ctx.globalAlpha = dim ? 0.18 : 1;
+      const glow = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r * (big ? 6 : 4));
+      glow.addColorStop(0, rgba(col, big ? 0.55 : 0.45));
+      glow.addColorStop(1, rgba(col, 0));
       ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(n.x, n.y, r * (big ? 5 : 3.5), 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = big ? '#fff6e6' : '#ffd79c';
+      ctx.beginPath(); ctx.arc(n.x, n.y, r * (big ? 6 : 4), 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = big ? '#fffaf0' : rgba(col, 1);
       ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fill();
+      if (big) {
+        ctx.strokeStyle = rgba(col, 0.35); ctx.lineWidth = 0.8 / v.scale;
+        ctx.beginPath(); ctx.moveTo(n.x - r * 3, n.y); ctx.lineTo(n.x + r * 3, n.y); ctx.moveTo(n.x, n.y - r * 3); ctx.lineTo(n.x, n.y + r * 3); ctx.stroke();
+      }
       if (!dim && (big || (sel && near.has(n)) || v.scale > 1.6)) {
         ctx.font = `${big ? 600 : 400} ${(big ? 11.5 : 10) / v.scale}px ui-monospace, SFMono-Regular, Menlo, ${font}`;
-        ctx.fillStyle = big ? '#ffe2b3' : '#d9b98a';
+        ctx.fillStyle = big ? rgba(col, 0.95) : '#d9b98a';
         ctx.textAlign = 'center';
         ctx.fillText(n.label, n.x, n.y + r * (big ? 2.6 : 2.2) + 10 / v.scale);
       }
@@ -482,7 +537,7 @@ export function NetView({ spec, style, focus, star = false }: { spec: { nodes: {
               if (!dr) return;
               const dx = p.x - dr.last.x, dy = p.y - dr.last.y;
               if (Math.abs(dx) + Math.abs(dy) > 2) moved.current = true;
-              if (dr.node) { dr.node.fx! += dx / g.view.scale; dr.node.fy! += dy / g.view.scale; animate(); }
+              if (dr.node) { dr.node.fx! += dx / g.view.scale; dr.node.fy! += dy / g.view.scale; if (star) { dr.node.x = dr.node.fx!; dr.node.y = dr.node.fy!; paint(); } else animate(); }
               else { g.view.tx += dx; g.view.ty += dy; paint(); }
               dr.last = p;
             }}
@@ -511,7 +566,7 @@ export function NetView({ spec, style, focus, star = false }: { spec: { nodes: {
             </div>
           </div>
         ) : (
-          <p className="small muted">점을 누르면 이어진 것만 진하게, 여기 설명이 나와요. 점을 끌면 이어진 점이 따라오고 놓으면 제자리로 돌아가요. 빈 곳을 끌면 화면 이동, 두 손가락이나 +/−로 확대.</p>
+          <p className="small muted">{star ? '별을 누르면 이어진 것만 밝아지고 여기 설명이 나와요. 가운데는 기본 스킬, 둘레를 도는 건 프로젝트, 바깥 색 구름은 스킬 분류예요. 빈 곳을 끌면 화면 이동, 두 손가락이나 +/−로 확대.' : '점을 누르면 이어진 것만 진하게, 여기 설명이 나와요. 점을 끌면 이어진 점이 따라오고 놓으면 제자리로 돌아가요. 빈 곳을 끌면 화면 이동, 두 손가락이나 +/−로 확대.'}</p>
         )}
         <div className="rel-legend small muted">
           {Object.entries(style).filter(([t]) => g.nodes.some((n) => n.type === t)).map(([t, st]) => (
@@ -528,7 +583,7 @@ export function NetView({ spec, style, focus, star = false }: { spec: { nodes: {
   function end(id: number) {
     ptrs.current.delete(id);
     const dr = drag.current;
-    if (dr?.node) { dr.node.fx = dr.node.fy = null; animate(); }
+    if (dr?.node) { dr.node.fx = dr.node.fy = null; if (!star) animate(); }
     if (dr && !moved.current) setSelId(dr.node ? (selRef.current === dr.node.id ? null : dr.node.id) : null);
     drag.current = null;
     if (ptrs.current.size < 2) pinch.current = 0;

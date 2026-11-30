@@ -79,3 +79,20 @@ export function fixRequest(issues: HealthIssue[]): string {
     ? `점검에서 나온 문제를 고쳐줘.\n${line(issues[0])}\n${koIssue(issues[0]).detail}`
     : `점검에서 나온 문제 ${issues.length}개를 고쳐줘. 중요한 것부터.\n${issues.map(line).join('\n')}`;
 }
+
+/**
+ * 근거·한계(v0.8.33, 소유자 시안 "근거 B+A"): 점검 결과를 확인한 것·추정한 것·못 본 것으로 나눈다(규칙만).
+ * 확인: 파일이 있다·줄 수 같은 바로 보이는 사실. 추정: 글자 모양(패턴)으로 찾은 것이라 실제로는 아닐 수 있음.
+ * 못 본 것: 이 점검(코드만 읽음, 실행 안 함)이 원래 보지 않는 곳.
+ */
+export const SURE_KINDS = ['env-file', 'large-file', 'hardcoded-url'];
+export const UNSEEN = ['앱을 실제로 실행한 화면(코드만 읽어요)', '운영 사이트(점검 요청을 보내지 않아요)', '로그인한 뒤의 화면과 권한'];
+export function evidenceBuckets(issues: HealthIssue[]): { sure: HealthIssue[]; guess: HealthIssue[]; unseen: string[] } {
+  const rank = (i: HealthIssue) => ({ high: 0, medium: 1, low: 2 })[i.severity as 'high'] ?? 3;
+  const by = (a: HealthIssue, b: HealthIssue) => rank(a) - rank(b);
+  return {
+    sure: issues.filter((i) => SURE_KINDS.includes(i.kind)).sort(by),
+    guess: issues.filter((i) => !SURE_KINDS.includes(i.kind)).sort(by),
+    unseen: UNSEEN,
+  };
+}
