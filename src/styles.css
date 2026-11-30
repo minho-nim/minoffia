@@ -8677,3 +8677,51 @@ html.popup-open .project-sections > details[open] * {
 .check-all-btns { display: flex; gap: 6px; flex-wrap: wrap; }
 .check-all-msg { margin: 0; }
 .project-head { flex-wrap: wrap; gap: 8px; }
+
+/* 채팅(무엇이든 물어보기) 입력창도 키보드 위에 붙인다(v0.8.35 소유자 사진: 누르면 입력창이 화면 가운데 뜨고 키보드와 사이가 비던 것).
+   업무 대화와 같은 키보드 높이(--kb)를 쓴다. 키보드가 떠 있으면 홈 막대 여백 없이 6px */
+.chatbot-form.inbox-form { bottom: calc(max(8px, env(safe-area-inset-bottom)) + var(--kb, 0px)); transition: bottom 120ms ease-out; }
+.kb-open .chatbot-form.inbox-form { bottom: calc(6px + var(--kb, 0px)); }
+@media (max-width: 1039px) {
+  .chatbot-form.inbox-form { bottom: calc(max(6px, calc(env(safe-area-inset-bottom, 0px) * 0.5 + 6px)) + var(--kb, 0px)); }
+  .kb-open .chatbot-form.inbox-form { bottom: calc(6px + var(--kb, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { .chatbot-form.inbox-form { transition: none; } }
+/* 역할별 권한: 옆으로 밀 때 머리줄 '누구' 칸도 이름 칸과 같이 고정(v0.8.35 소유자 사진 "좌우 드래그 때 위 헤더가 따라옴") */
+.role-matrix thead th:first-child { position: sticky; left: 0; z-index: 2; background: var(--surface); }
+.role-matrix tbody th { z-index: 1; box-shadow: 6px 0 6px -6px rgba(0, 0, 0, 0.18); }
+.role-matrix thead th:first-child { box-shadow: 6px 0 6px -6px rgba(0, 0, 0, 0.18); }
+/* 휴대폰에서 키보드가 떠 있으면 채팅 입력창을 키보드 바로 위에 고정(v0.8.35): 대화가 짧으면 입력창의 제자리가 화면 가운데라
+   sticky로는 내려오지 않았다(아이폰은 키보드가 떠도 화면 높이가 그대로). 입력창 높이만큼 대화 아래를 비워 가리지 않게 */
+@media (max-width: 1039px) {
+  .kb-open .chatbot-form.inbox-form {
+    position: fixed;
+    left: max(8px, env(safe-area-inset-left, 0px));
+    right: max(8px, env(safe-area-inset-right, 0px));
+    bottom: calc(6px + var(--kb, 0px));
+    margin: 0;
+    z-index: 60;
+  }
+  .kb-open .chat-tab > .chatbot { padding-bottom: 96px; }
+}
+/* AI가 나눈 일 읽기 쉽게(v0.8.35) */
+.work-split h3 small { font-weight: 400; font-size: 12px; margin-left: 6px; }
+.work-split .ws-task { padding: 10px 12px; margin-top: 8px; display: grid; gap: 6px; }
+.work-split .ws-parent { min-height: 36px; padding: 0; }
+.work-split .ws-parent b { font-size: 15px; }
+.work-split .ws-bar { height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.work-split .ws-bar i { display: block; height: 100%; background: var(--ok, #3d7a59); }
+.work-split .ws-item { grid-template-columns: 1fr auto; padding: 8px 10px; margin-bottom: 0; gap: 2px 8px; align-items: start; }
+.work-split ul { display: grid; gap: 6px; }
+.work-split .ws-title { border: 0; background: none; padding: 0; text-align: left; font: inherit; font-size: 13.5px; line-height: 1.45; color: var(--ink); cursor: pointer;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-width: 0; overflow-wrap: anywhere; }
+.work-split .ws-title.is-full { -webkit-line-clamp: unset; display: block; }
+.work-split .ws-item .ws-who { grid-column: 1; }
+.work-split .ws-chip { grid-column: 2; grid-row: 1; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.work-split .ws-run { color: #3c4bc0; background: color-mix(in srgb, #3c4bc0 12%, var(--surface)); }
+.work-split .ws-todo { color: var(--muted); background: var(--surface-2); }
+.work-split .ws-block { color: #b5413a; background: color-mix(in srgb, #b5413a 12%, var(--surface)); }
+.work-split .ws-done { color: #3d7a59; background: color-mix(in srgb, #3d7a59 12%, var(--surface)); }
+.work-split .ws-more { margin-top: 8px; min-height: 36px; }
+.work-split .ws-note { margin: 8px 0 0; }
+.work-split .ws-todo { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
