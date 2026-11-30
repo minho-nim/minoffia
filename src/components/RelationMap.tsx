@@ -15,21 +15,21 @@ const REL_STYLE: NetStyle = {
 };
 
 export function RelationMap({ input, focus, focusName }: { input: RelInput; focus?: string; focusName?: string }) {
-  const [view, setView] = useState<'line' | 'net'>('line');
+  const [view, setView] = useState<'line' | 'net' | 'star'>('line');
   const net = useMemo(() => relNet(input), [input]);
   return (
     <div className="rel">
       <div className="rel-top">
         <span className="small muted">프로젝트 {input.projects.length} · 스킬 {input.skills.length}</span>
         <div className="seg" role="group" aria-label="보기 방식">
-          {(['line', 'net'] as const).map((v) => (
+          {(['line', 'net', 'star'] as const).map((v) => (
             <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
-              {v === 'line' ? '줄' : '그물'}
+              {v === 'line' ? '줄' : v === 'net' ? '그물' : '별자리'}
             </button>
           ))}
         </div>
       </div>
-      {view === 'line' ? <LineView input={input} focus={focus} focusName={focusName} /> : <NetView spec={net} style={REL_STYLE} focus={focus ? `p:${focus}` : undefined} />}
+      {view === 'line' ? <LineView input={input} focus={focus} focusName={focusName} /> : <NetView key={view} spec={net} style={REL_STYLE} focus={focus ? `p:${focus}` : undefined} star={view === 'star'} />}
     </div>
   );
 }
@@ -260,7 +260,7 @@ function step(nodes: NetNode[], links: NetLink[]): number {
 }
 
 /** 그물 보기(관계 지도·사무실 지도가 같이 쓴다) */
-export function NetView({ spec, style, focus }: { spec: { nodes: { id: string; label: string; type: string; desc: string; state?: string }[]; links: ([string, string] | [string, string, string])[] }; style: NetStyle; focus?: string }) {
+export function NetView({ spec, style, focus, star = false }: { spec: { nodes: { id: string; label: string; type: string; desc: string; state?: string }[]; links: ([string, string] | [string, string, string])[] }; style: NetStyle; focus?: string; star?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const [selId, setSelId] = useState<string | null>(focus ?? null);
@@ -290,9 +290,10 @@ export function NetView({ spec, style, focus }: { spec: { nodes: { id: string; l
     const ink = tok('--ink'), muted = tok('--muted'), accent = tok('--accent'), surface = tok('--surface'), font = css.fontFamily;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, c.width, c.height);
-    ctx.setTransform(dpr * v.scale, 0, 0, dpr * v.scale, dpr * v.tx, dpr * v.ty);
     const sel = selRef.current ? g.byId.get(selRef.current) ?? null : null;
     const near = new Set<NetNode>(sel ? [sel, ...g.links.filter((L) => L.s === sel || L.t === sel).map((L) => (L.s === sel ? L.t : L.s))] : []);
+    if (star) return paintStar(ctx, c, dpr, v, sel, near, font);
+    ctx.setTransform(dpr * v.scale, 0, 0, dpr * v.scale, dpr * v.tx, dpr * v.ty);
     for (const L of g.links) {
       const hot = !!sel && (L.s === sel || L.t === sel);
       ctx.strokeStyle = hot ? accent : muted;
@@ -319,6 +320,46 @@ export function NetView({ spec, style, focus }: { spec: { nodes: { id: string; l
       }
       ctx.globalAlpha = 1;
     }
+  };
+  /** 별자리 보기(v0.8.32, 소유자 "연결을 별자리로, 예쁘다"): 어두운 하늘에 빛나는 점, 큰 묶음일수록 밝게 */
+  const paintStar = (ctx: CanvasRenderingContext2D, c: HTMLCanvasElement, dpr: number, v: { scale: number; tx: number; ty: number }, sel: NetNode | null, near: Set<NetNode>, font: string) => {
+    ctx.fillStyle = '#07080d';
+    ctx.fillRect(0, 0, c.width, c.height);
+    // 배경의 작은 별(자리 고정)
+    for (let i = 0; i < 90; i++) {
+      const x = ((i * 9301 + 49297) % 233280) / 233280, y = ((i * 7919 + 1237) % 104729) / 104729;
+      ctx.globalAlpha = 0.15 + ((i * 37) % 10) / 40;
+      ctx.fillStyle = '#ffe6c2';
+      ctx.fillRect(x * c.width, y * c.height, dpr, dpr);
+    }
+    ctx.setTransform(dpr * v.scale, 0, 0, dpr * v.scale, dpr * v.tx, dpr * v.ty);
+    for (const L of g.links) {
+      const hot = !!sel && (L.s === sel || L.t === sel);
+      ctx.strokeStyle = hot ? '#ffd89a' : '#d9a35b';
+      ctx.globalAlpha = hot ? 0.9 : sel ? 0.06 : 0.22;
+      ctx.lineWidth = (hot ? 1.4 : 0.8) / v.scale;
+      ctx.beginPath(); ctx.moveTo(L.s.x, L.s.y); ctx.lineTo(L.t.x, L.t.y); ctx.stroke();
+    }
+    for (const n of g.nodes) {
+      const dim = !!sel && !near.has(n);
+      const big = n.type === 'cat' || n.type === 'hub' || n.type === 'proj';
+      const r = (big ? n.r * 0.55 : n.r * 0.38) + (n === sel ? 2 : 0);
+      ctx.globalAlpha = dim ? 0.2 : 1;
+      const glow = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r * (big ? 5 : 3.5));
+      glow.addColorStop(0, n.type === 'proj' ? 'rgba(255,170,90,0.55)' : 'rgba(255,205,130,0.5)');
+      glow.addColorStop(1, 'rgba(255,190,110,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(n.x, n.y, r * (big ? 5 : 3.5), 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = big ? '#fff6e6' : '#ffd79c';
+      ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fill();
+      if (!dim && (big || (sel && near.has(n)) || v.scale > 1.6)) {
+        ctx.font = `${big ? 600 : 400} ${(big ? 11.5 : 10) / v.scale}px ui-monospace, SFMono-Regular, Menlo, ${font}`;
+        ctx.fillStyle = big ? '#ffe2b3' : '#d9b98a';
+        ctx.textAlign = 'center';
+        ctx.fillText(n.label, n.x, n.y + r * (big ? 2.6 : 2.2) + 10 / v.scale);
+      }
+    }
+    ctx.globalAlpha = 1;
   };
   const fit = () => {
     const el = box.current;
@@ -407,7 +448,7 @@ export function NetView({ spec, style, focus }: { spec: { nodes: { id: string; l
   return (
     <div className="rel-main">
       <div className="rel-stage">
-        <div className="rel-net" ref={box}>
+        <div className={`rel-net${star ? ' rel-star' : ''}`} ref={box}>
           <canvas
             ref={cv}
             aria-label="그물 지도"
