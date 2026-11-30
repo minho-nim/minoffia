@@ -1019,8 +1019,8 @@ export function App() {
         /* 무시 */
       }
       // v0.8.22 LLM 위키: 올린 뒤 보관함을 읽어 검색용으로 담고, 위키 점검·자료 정리(하루 한 번)
-      const wiki = store.indexVault ? await store.indexVault().catch((e: Error) => ({ notes: 0, digested: 0, digestError: e.message })) : null;
-      const wikiText = wiki ? ` · 위키 노트 ${wiki.notes}개 읽음${wiki.digested ? ` · 주제 정리 ${wiki.digested}개` : ''}${wiki.digestError ? ` (정리 못 함: ${wiki.digestError})` : ''}` : '';
+      const wiki = store.indexVault ? await store.indexVault().catch((e: Error) => ({ notes: 0, digested: 0, removed: 0, goneWarn: false, digestError: e.message })) : null;
+      const wikiText = wiki ? ` · 위키 노트 ${wiki.notes}개 읽음${wiki.digested ? ` · 주제 정리 ${wiki.digested}개` : ''}${wiki.digestError ? ` (정리 못 함: ${wiki.digestError})` : ''}${wiki.goneWarn ? ` · ⚠ 보관함에서 노트 ${wiki.removed}개가 한꺼번에 사라졌어요(위키 점검 노트를 보세요)` : ''}` : '';
       setBrainMsg(`${sent ? `옵시디언에 노트 ${sent}개를 올렸어요.` : '바뀐 노트가 없어요.'}${wikiText}`);
     } catch (e) {
       setBrainMsg(`옵시디언에 올리지 못했어요: ${(e as Error).message}`);

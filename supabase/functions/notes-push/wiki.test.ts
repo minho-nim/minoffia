@@ -40,6 +40,13 @@ describe('LLM 위키 도우미', () => {
     const withImg = lintVault([{ path: '40 지식/a.md', title: 'A', body: '', links: ['그림.png'] }], now, 30, ['40 지식/a.md', '40 지식/그림.png']);
     expect(withImg).toContain('## 끊긴 링크 0개');
     // 주간 회고 '여기에 쓰기' 자리는 비워 둔 것이라 세지 않는다
+    // 사라진 노트: 적으면 알림, 한꺼번에 많으면 경고
+    const one = lintVault([], now, 30, [], ['10 프로젝트/P/업무/a.md']);
+    expect(one).toContain('## 사라진 노트 1개');
+    expect(one).toContain('`10 프로젝트/P/업무/a`');
+    expect(one).not.toContain('[!warning]');
+    expect(lintVault([], now, 30, [], ['a.md', 'b.md', 'c.md', 'd.md', 'e.md'])).toContain('[!warning] 지난번보다 노트 5개가');
+    expect(lintVault([], now)).not.toContain('사라진 노트');
     expect(lintVault([{ path: '50 기록/주간/2026-W47.md', title: 'W47', body: '', links: ['00 받은편지함/주간 회고/2026-W47'] }], now)).toContain('## 끊긴 링크 0개');
   });
 

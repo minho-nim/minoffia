@@ -8398,6 +8398,8 @@ html.popup-open .project-sections > details[open] * {
   }
 }
 .chat-menu .num, .chat-menu-float .num { position: absolute; top: -7px; right: -9px; }
+/* ☰ 위 내 차례 숫자(v0.8.28): ☰ 글자 크기(18px)를 물려받아 세로로 길게 늘어나던 것 → 다른 배지와 같은 18px 둥근 네모 */
+.chat-menu .num-turn, .chat-menu-float .num-turn { min-width: 18px; margin-left: 0; padding: 0 5px; border-radius: 5px; font-size: 12px; line-height: 16px; text-align: center; }
 .chat-menu-float { position: relative; }
 
 /* 휴대폰 입력창 아래(v0.8.2 소유자 사진 "아래 또 고장, 아래로 더 붙이고 가려지는 부분 불투명하게"):
@@ -8604,3 +8606,13 @@ html.popup-open .project-sections > details[open] * {
 }
 .chat-office-toggle { margin-left: auto; }
 .chat-office-toggle + .btn { margin-left: 6px; }
+
+/* 손가락으로 누르는 곳 넓히기(v0.8.28 화면 점검): 휴대폰에서 사무실 캐릭터(14~17px)·서버 등(17px)·내 차례 숫자(20px)가
+   손가락보다 작았다. 생김새는 그대로 두고 보이지 않는 누름 자리만 키운다 */
+@media (pointer: coarse), (max-width: 1039px) {
+  .agent.is-art::after, .rack::after { content: ''; position: absolute; inset: -8px -10px; }
+  .turn-menu .num-turn.turn-menu-btn { position: relative; }
+  .turn-menu .num-turn.turn-menu-btn::after { content: ''; position: absolute; inset: -10px; }
+  .memo-head { position: relative; }
+  .memo-head::after { content: ''; position: absolute; inset: -10px -4px; }
+}

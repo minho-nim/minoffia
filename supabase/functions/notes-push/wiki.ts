@@ -33,7 +33,11 @@ const WRITE_HERE = /^00 받은편지함\/주간 회고\//;
 
 /** 위키 점검(규칙, 모델 0): 끊긴 링크·이어지지 않은 노트·오래 묵은 받은편지함 */
 /** allPaths: 보관함의 모든 파일(그림 포함). 없으면 노트만 본다(그림 링크가 끊긴 것으로 잘못 나올 수 있음) */
-export function lintVault(notes: IndexedNote[], now = Date.now(), staleDays = 30, allPaths?: string[]): string {
+/** 한 번에 이만큼 넘게 사라지면 경고(v0.8.28): 11-24에 점검이 업무 노트를 지운 것처럼 자동 작업 실수를 빨리 알아챈다 */
+export const GONE_WARN = 5;
+
+/** gone: 지난번 읽을 때는 있었는데 이번에 없는 노트(옮겼거나 지웠거나) */
+export function lintVault(notes: IndexedNote[], now = Date.now(), staleDays = 30, allPaths?: string[], gone: string[] = []): string {
   const paths = allPaths ?? notes.map((n) => n.path);
   const broken = new Map<string, string[]>();
   const inbound = new Map<string, number>();
@@ -54,6 +58,17 @@ export function lintVault(notes: IndexedNote[], now = Date.now(), staleDays = 30
     '',
     `> [!info] 미노피아가 노트를 읽을 때마다 규칙으로 다시 써요(AI 없음). 노트 ${notes.length}개 기준.`,
     '',
+    ...(gone.length
+      ? [
+          gone.length >= GONE_WARN
+            ? `> [!warning] 지난번보다 노트 ${gone.length}개가 한꺼번에 사라졌어요. 직접 옮기거나 지운 게 아니면 보관함 기록(GitHub)에서 되살리세요.`
+            : `> [!note] 지난번보다 노트 ${gone.length}개가 사라졌어요(옮겼거나 지웠다면 괜찮아요).`,
+          '',
+          `## 사라진 노트 ${gone.length}개`,
+          ...list([...gone].sort(), (p) => `- \`${p.replace(/\.md$/, '')}\``),
+          '',
+        ]
+      : []),
     `## 끊긴 링크 ${broken.size}개`,
     '아직 없는 노트를 가리켜요. 노트를 만들거나 링크를 고치세요.',
     ...list([...broken.entries()], ([l, from]) => `- \`${l}\` ← ${[...new Set(from)].slice(0, 3).join(', ')}`),

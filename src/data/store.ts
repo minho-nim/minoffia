@@ -143,7 +143,7 @@ export interface OfficeStore {
   /** 옵시디언 세컨드 브레인(v0.8.5): 노트를 노트 보관함에 커밋 한 번으로 올린다. 로컬 데모는 없음 */
   pushNotes?(files: { path: string; content: string }[]): Promise<{ changed: number }>;
   /** LLM 위키(v0.8.22): 보관함 노트를 검색용으로 담고, 위키 점검·자료 정리(하루 한 번)까지 */
-  indexVault?(): Promise<{ notes: number; digested: number; digestError?: string }>;
+  indexVault?(): Promise<{ notes: number; digested: number; removed?: number; goneWarn?: boolean; digestError?: string }>;
   /** 계정 설정 '날씨 지역'(v0.7.71): null이면 현재 위치. 로컬 데모는 없음(이 기기 사본만) */
   weatherPlace?: { get(): Promise<string | null>; set(place: string | null): Promise<void> };
   /** 좌표 → 동네 이름(설정 '날씨 지역' ↻, v0.7.73). 로컬 데모는 없음 */
