@@ -1,5 +1,22 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { appMapNote, archifyNote, healthNote, homeNote, safeName, scopeCanvas, scopeLinks } from './notes-sync.mjs';
+import { appMapNote, archifyNote, finish, healthNote, homeNote, safeName, scopeCanvas, scopeLinks } from './notes-sync.mjs';
+
+describe('점검 뒤 정리(v0.8.27 버그)', () => {
+  it('업무 노트는 지우지 않고 옛 자동 파일만 지운다', () => {
+    const notes = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-'));
+    const dir = path.join(notes, '10 프로젝트', 'P');
+    fs.mkdirSync(path.join(dir, '업무'), { recursive: true });
+    fs.writeFileSync(path.join(dir, '업무', '2026-11-16 일.md'), '# 일');
+    fs.writeFileSync(path.join(dir, '점검.md'), '옛것');
+    finish(notes);
+    expect(fs.existsSync(path.join(dir, '업무', '2026-11-16 일.md'))).toBe(true);
+    expect(fs.existsSync(path.join(dir, '점검.md'))).toBe(false);
+    fs.rmSync(notes, { recursive: true, force: true });
+  });
+});
 
 describe('옵시디언 노트 쌓기(v0.5.62)', () => {
   it('이름에서 문제 되는 글자를 뺀다', () => {

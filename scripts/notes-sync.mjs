@@ -175,8 +175,9 @@ export function homeNote(projects) {
   ].join('\n');
 }
 
-/** 앱 지도 말고 예전에 자동으로 만든 것(점검·업무 구조도·코드 그래프·원본 지도)을 지운다(v0.5.94). 내 메모는 건드리지 않는다 */
-export const OLD_AUTO = ['점검.md', '업무', '코드 그래프', '앱 지도.html'];
+/** 앱 지도 말고 예전에 자동으로 만든 것(점검·코드 그래프·원본 지도)을 지운다(v0.5.94). 내 메모는 건드리지 않는다.
+ *  '업무' 폴더는 빼 둔다(v0.8.27): 지금은 세컨드 브레인 업무 노트·업무 구조도가 사는 곳이라, 점검할 때마다 지워지고 있었다 */
+export const OLD_AUTO = ['점검.md', '코드 그래프', '앱 지도.html'];
 
 /** 예전 이름 '앱 지도.md·png'는 '<프로젝트>(앱 지도)'로 바꾼다(그림 링크도) */
 function migrateMap(dir, project) {
@@ -245,7 +246,7 @@ export function officeCanvas(projects) {
   return JSON.stringify({ nodes: nodes.map((n) => Object.fromEntries(Object.entries(n).filter(([, v]) => v !== undefined))), edges }, null, 1);
 }
 
-function finish(notes) {
+export function finish(notes) {
   fs.mkdirSync(path.join(notes, MY_NOTES), { recursive: true });
   const keep = path.join(notes, MY_NOTES, '여기에 메모하세요.md');
   if (!fs.existsSync(keep)) writeOut(keep, '# 내 메모\n\n이 폴더는 자동으로 바꾸거나 지우지 않아요.\n');
