@@ -44,6 +44,8 @@ Deno.serve(async (req) => {
     .select('id, owner_id, task_id, spec_revision, uses, expires_at')
     .eq('token_hash', await sha256Hex(token))
     .eq('task_id', taskId)
+    // 기획 제출표만(v0.8.29 보안 점검): 같은 표에 결과·검토 제출표도 있어, 종류를 안 보면 그 표로 기획을 바꿔치기하고 자동 실행까지 갔다
+    .eq('kind', 'plan')
     .maybeSingle();
   // 틀린 제출표와 없는 업무를 구별하지 않는다.
   if (!ticket) return reply(403, { ok: false, error: 'invalid token' });
