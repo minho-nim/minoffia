@@ -16,6 +16,11 @@ export const SUB_PROJECTS = { '미니어리 (Minially)': '미니허브 (MiniHub)
 /** 모든 프로젝트가 같이 쓰는 공용 노트 폴더 */
 export const SHARED_DIRS = { 스킬: `${KNOWLEDGE}/스킬`, AI: `${KNOWLEDGE}/AI`, MCP: `${KNOWLEDGE}/MCP` };
 
+/** 위키에 보내지 않는 프로젝트(v0.8.37 소유자 "아카이브에 없는 저장소는 빼"·"이런 필요없는것도 들어있는데"): 시험용·MinLab 아카이브에 없는 것 */
+export const WIKI_SKIP = ['테스트Repo', 'TestRepo', '2048 Puzzle Billiards', 'MINIGLASS'];
+/** 이 논리 경로(첫 칸 = 프로젝트 이름)를 보관함에 쓰지 않는가. 채팅은 '프로젝트/채팅/…'으로 온다 */
+export const skipPath = (logical) => WIKI_SKIP.includes(String(logical).split('/')[0]);
+
 export const projectDir = (name) => `${PROJECTS}/${SUB_PROJECTS[name] ?? name}`;
 
 const TOP = { 채팅: `${LOGS}/채팅`, 데일리: `${LOGS}/데일리`, 주간: `${LOGS}/주간`, 대화: `${LOGS}/대화`, 아이디어: `${SOURCES}/아이디어`, 결정: `${PROJECTS}/미노피아/결정`, 대시보드: BOARDS, 스킬: SHARED_DIRS.스킬, AI: SHARED_DIRS.AI, MCP: SHARED_DIRS.MCP, '내 메모': INBOX };

@@ -180,3 +180,15 @@ describe('Claude 찾기·MCP·예전 폴더(v0.6.98)', () => {
     expect(h).toContain('- 테스트');
   });
 });
+
+describe('위키에 보내지 않는 프로젝트(v0.8.37)', () => {
+  it('시험용·아카이브에 없는 프로젝트는 버전·지도 노트를 쓰지 않는다', async () => {
+    const { execFileSync } = await import('node:child_process');
+    const notes = fs.mkdtempSync(path.join(os.tmpdir(), 'notes-skip-'));
+    const entry = path.join(notes, 'entry.json');
+    fs.writeFileSync(entry, JSON.stringify({ version: '1.0.0', title: 't', date: '2026-11-30' }));
+    const out = execFileSync('node', [path.join(import.meta.dirname, 'notes-sync.mjs'), 'version', notes, '2048 Puzzle Billiards', entry], { encoding: 'utf8' });
+    expect(out).toContain('건너뜀');
+    expect(fs.existsSync(path.join(notes, '10 프로젝트', '2048 Puzzle Billiards'))).toBe(false);
+  });
+});
