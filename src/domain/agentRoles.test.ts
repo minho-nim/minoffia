@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ROLE_ACTIONS, ROLE_MATRIX, splitTasks } from './agentRoles';
+import { ROLE_ACTIONS, ROLE_MATRIX, nowWorking, splitTasks } from './agentRoles';
 import type { AgentAssignment } from './workflow-types';
 import type { Task } from './types';
 
@@ -29,3 +29,16 @@ describe('AI가 나눈 일(v0.8.31)', () => {
     expect([s[2].done, s[2].total]).toEqual([1, 1]);
   });
 });
+
+describe('지금 일하는 AI(v0.8.36)', () => {
+  it('AI마다 가장 급한 업무 하나, 막힘이 먼저, 할 일 없는 AI는 쉬는 쪽', () => {
+    const t = (id: string, assignee: string, status: string, extra: Partial<Task> = {}) => task(id, { assignee, status, ...extra } as unknown as Partial<Task>);
+    const r = nowWorking(
+      [t('a', 'claude', 'queued'), t('b', 'claude', 'in_progress'), t('c', 'codex', 'blocked'), t('d', 'studioA', 'done'), t('e', 'mina', 'in_progress', { stage: 'cancelled' } as Partial<Task>)],
+      ['mina', 'claude', 'codex', 'studioA'],
+    );
+    expect(r.working.map((w) => [w.id, w.chip, w.task.id, w.more])).toEqual([['codex', '막힘', 'c', 0], ['claude', '진행 중', 'b', 1]]);
+    expect(r.idle).toEqual(['mina', 'studioA']);
+  });
+});
+

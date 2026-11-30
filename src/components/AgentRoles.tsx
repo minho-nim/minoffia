@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DISPATCH_STATUS_LABEL, type AgentAssignment } from '../domain/workflow-types';
-import { ROLE_ACTIONS, ROLE_MATRIX, splitTasks } from '../domain/agentRoles';
+import { ROLE_ACTIONS, ROLE_MATRIX, nowWorking, splitTasks, type NowChip } from '../domain/agentRoles';
+import { AGENTS } from '../domain/agents';
 import type { Task } from '../domain/types';
 
 const WHO: Record<AgentAssignment['assignee'], string> = { claude: 'Claude', codex: 'Codex', gemini: 'Gemini' };
@@ -106,6 +107,40 @@ export function WorkSplit({ tasks, assignments, onOpenTask }: { tasks: Task[]; a
           <p className="small muted ws-note">작업 제목을 누르면 전체가 보여요. 나눈 것을 바꾸려면 업무에서 기획 수정을 요청하세요(기록은 새 판으로 남아요).</p>
         </>
       )}
+    </section>
+  );
+}
+
+const NOW_TONE: Record<NowChip, string> = { 막힘: 'ws-block', '진행 중': 'ws-run', 검토: 'ws-run', '할 일': 'ws-todo' };
+
+/** 지금 일하는 AI(v0.8.36): 에이전트 탭 맨 위. 누가 무엇을 하는지 한 줄씩, 쉬는 AI는 이름만 */
+export function NowWorking({ tasks, onOpenTask, onSelect }: { tasks: Task[]; onOpenTask: (t: Task) => void; onSelect: (id: string) => void }) {
+  const { working, idle } = nowWorking(tasks, AGENTS.map((a) => a.id));
+  const name = (id: string) => AGENTS.find((a) => a.id === id)?.name ?? id;
+  return (
+    <section className="dash-card now-working" aria-label="지금 일하는 AI">
+      <h3>
+        지금 일하는 AI <small className="muted">{working.length} / {AGENTS.length}</small>
+      </h3>
+      {working.length === 0 ? (
+        <p className="small muted">지금은 모두 쉬고 있어요.</p>
+      ) : (
+        <ul className="nw-list">
+          {working.map((w) => (
+            <li key={w.id} className="nw-row">
+              <button type="button" className="nw-who" onClick={() => onSelect(w.id)} aria-label={`${name(w.id)} 자세히`}>
+                {name(w.id)}
+              </button>
+              <button type="button" className="nw-task" onClick={() => onOpenTask(w.task)}>
+                {w.task.title}
+                {w.more > 0 && <span className="muted"> 외 {w.more}</span>}
+              </button>
+              <span className={`ws-chip ${NOW_TONE[w.chip]}`}>{w.chip}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {idle.length > 0 && <p className="small muted nw-idle">쉬는 AI {idle.length}: {idle.map(name).join(' · ')}</p>}
     </section>
   );
 }

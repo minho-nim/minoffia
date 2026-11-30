@@ -45,7 +45,7 @@ import type { PendingImage } from './components/Attachments';
 import { WorkflowPanel, type WorkflowActions } from './components/WorkflowPanel';
 import { createLocalStore, resetLocalDemo } from './data/localStore';
 import { newId, type InboxState, type OfficeStore } from './data/store';
-import { AGENT_BY_ID } from './domain/agents';
+import { AGENTS, AGENT_BY_ID } from './domain/agents';
 import { attachmentsOf, isImage, isRaster, moved, sha256OfBytes, type AttachmentKind } from './domain/attachments';
 import { buildHandoff } from './domain/handoff';
 import { buildCodexHandoff, buildGptPackage, buildPrototypeHandoff, codexBranch } from './domain/handoffV2';
@@ -91,7 +91,7 @@ import type { Parsed } from './domain/quickCommands';
 import { repeatedWork, skillRequest } from './domain/repeatWork';
 import { brainNotes, noteHash } from './domain/brainNotes';
 import { checkAllSummary, checkTargets } from './domain/healthText';
-import { RoleMatrix, WorkSplit } from './components/AgentRoles';
+import { NowWorking, RoleMatrix, WorkSplit } from './components/AgentRoles';
 import { ciFixDone, ciFixWhy, nextAgent, PREF_LABEL, prefOf, quotaHit, reassignPlanText } from './domain/reassign';
 import { trustCredits, type Credits } from './domain/searchCredits';
 
@@ -704,6 +704,27 @@ export function App() {
   // 사무실 지도 팝업(역할·클라우드)
   const [officePop, setOfficePop] = useState<'role' | 'cloud' | null>(null);
   const [dockOpen, setDockOpen] = useState(false);
+  // 에이전트 탭 'AI n명 자세히'는 접어 두고, 사람을 눌러 고를 때만 펼친다(v0.8.36). 처음 정해지는 기본 선택(데모의 미니엉 등)으로는 안 펼침
+  const [rosterOpen, setRosterOpen] = useState(false);
+  // 떠 있는 '…'(v0.8.36 소유자 시안 2): 아래로 내리는 동안은 숨겨 글을 가리지 않고, 멈추거나 위로 올리면 다시 보인다
+  const [dockTucked, setDockTucked] = useState(false);
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let timer = 0;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y > lastY + 6 && y > 80) setDockTucked(true);
+      else if (y < lastY - 6) setDockTucked(false);
+      lastY = y;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setDockTucked(false), 900);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(timer);
+    };
+  }, []);
   // 탭을 바꾸면 띄운 사무실과 '…' 펼침을 닫는다(탭마다 같은 시작 모습)
   useEffect(() => {
     setPeek(false);
@@ -2245,6 +2266,7 @@ export function App() {
   const selectAgent = (id: AgentId) => {
     setSelected((cur) => (cur === id && tab === 'agent' ? null : id));
     setTab('agent');
+    setRosterOpen(true);
   };
 
   // 프로젝트 칩을 고르면 상태 칩 숫자도 그 프로젝트 것만 센다. 지운 프로젝트를 고른 채면 전체로 본다.
@@ -2460,7 +2482,7 @@ export function App() {
         {/* 사무실을 숨긴 탭(휴대폰)에서만 보이는 버튼: 누르고 있는 동안 사무실이 뜬다 */}
         {/* 오른쪽 아래 '…'(v0.6.77 소유자 "위치는 오른쪽 아래, 위로 열림, 대화·에이전트 탭에서는 사무실이 2단으로 열리게"): 모든 탭 */}
         {(
-          <span className="office-dock">
+          <span className={`office-dock${dockTucked && !dockOpen ? ' is-tucked' : ''}`}>
           {/* v0.6.74 소유자 "… 하나만, 열면 사무실·역할·클라우드": 평소엔 … 하나, 누르면 펼친다. 역할·클라우드는 열린 채로 팝업 */}
           {dockOpen && (
             <>
@@ -3096,21 +3118,49 @@ export function App() {
           )}
           {tab === 'projects' && <DevlogPanel snap={snap} loadChat={(f, t) => store.loadChat(f, t)} deleteChat={(f, t, p) => store.deleteChat(f, t, p)} onCopy={workflowActions.copy} />}
 
-          {tab === 'agent' && <ReviewLog reviews={snap.workflow.reviews ?? []} tasks={snap.tasks} onOpenTask={(t) => showTask(t.id)} />}
+          {/* 에이전트 탭 정리(v0.8.36 소유자 시안 1): 맨 위 '지금 일하는 AI', 자주 안 보는 칸은 한 줄로 접는다 */}
+          {tab === 'agent' && <NowWorking tasks={snap.tasks} onOpenTask={(t) => showTask(t.id)} onSelect={(id) => { setSelected(id as typeof selected); setRosterOpen(true); }} />}
           {tab === 'agent' && <WorkSplit tasks={snap.tasks} assignments={snap.workflow.assignments} onOpenTask={(t) => showTask(t.id)} />}
-          {tab === 'agent' && <RoleMatrix />}
+          {tab === 'agent' && (() => {
+            const since = new Date(Date.now() - 24 * 3600_000).toISOString();
+            const n = (snap.workflow.reviews ?? []).filter((r) => r.createdAt >= since).length;
+            return (
+              <details className="ag-fold" open={n > 0}>
+                <summary>
+                  <span>결과 평가</span>
+                  <span className="muted small">최근 하루 {n}</span>
+                </summary>
+                <ReviewLog reviews={snap.workflow.reviews ?? []} tasks={snap.tasks} onOpenTask={(t) => showTask(t.id)} />
+              </details>
+            );
+          })()}
           {tab === 'agent' && (
-            <AgentRoster
-              snap={snap}
-              onLinearProbe={store.mode === 'supabase' ? () => store.linearProbe() : undefined}
-              liveCredits={trustedCredits}
-              usageRows={usageRows}
-              onSetLimit={(kind, n) => void mutate(() => store.setAgentLimit(kind, n), `동시 작업 상한을 ${n}개로 바꿨습니다.`)}
-              selected={selected}
-              onSelect={(id) => setSelected(id)}
-              serverMode={store.mode === 'supabase'}
-              onOpenTask={(t) => showTask(t.id)}
-            />
+            <details className="ag-fold">
+              <summary>
+                <span>역할별 권한</span>
+                <span className="muted small">펼치기</span>
+              </summary>
+              <RoleMatrix />
+            </details>
+          )}
+          {tab === 'agent' && (
+            <details className="ag-fold" open={rosterOpen} onToggle={(e) => setRosterOpen(e.currentTarget.open)}>
+              <summary>
+                <span>AI {AGENTS.length}명 자세히</span>
+                <span className="muted small">한도 · 사용량</span>
+              </summary>
+              <AgentRoster
+                snap={snap}
+                onLinearProbe={store.mode === 'supabase' ? () => store.linearProbe() : undefined}
+                liveCredits={trustedCredits}
+                usageRows={usageRows}
+                onSetLimit={(kind, n) => void mutate(() => store.setAgentLimit(kind, n), `동시 작업 상한을 ${n}개로 바꿨습니다.`)}
+                selected={selected}
+                onSelect={(id) => setSelected(id)}
+                serverMode={store.mode === 'supabase'}
+                onOpenTask={(t) => showTask(t.id)}
+              />
+            </details>
           )}
 
           {/* 설정(v0.6.43 소유자: 사용량 → 프로젝트 순서 → 팀 관리 → 알림 → 화면 → 계정, 팀 관리 탭을 여기로) */}

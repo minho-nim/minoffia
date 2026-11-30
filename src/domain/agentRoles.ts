@@ -1,7 +1,7 @@
 // 역할별 권한·AI가 나눈 일(v0.8.31, 소유자 "Looper Teams 사진 1·2를 에이전트에"):
 // 권한 표는 꾸민 것이 아니라 지금 코드가 실제로 허락하는 것만 적는다(바꾸려면 서버·DB 규칙을 바꿔야 함 → 여기서는 보기만).
 import type { AgentAssignment, DispatchStatus } from './workflow-types';
-import type { Task } from './types';
+import type { AgentId, Task } from './types';
 
 export const ROLE_ACTIONS = ['접수', '기획서 초안', '개발 계획', '개발', '평가·검수', '웹 조사', '승인', '병합·배포'] as const;
 export type RoleAction = (typeof ROLE_ACTIONS)[number];
@@ -56,4 +56,22 @@ export function splitTasks(tasks: Task[], assignments: AgentAssignment[], max = 
   }
   const last = (s: SplitTask) => Math.max(...s.groups.flatMap((g) => g.items.map((a) => Date.parse(a.updatedAt) || 0)));
   return out.sort((a, b) => Number(a.done === a.total) - Number(b.done === b.total) || last(b) - last(a)).slice(0, max);
+}
+
+/** 지금 일하는 AI(v0.8.36, 소유자 시안 1): AI마다 끝나지 않은 업무 중 가장 급한 것 하나(막힘 > 진행 중 > 검토 > 대기) */
+export type NowChip = '막힘' | '진행 중' | '검토' | '할 일';
+const NOW: Partial<Record<Task['status'], NowChip>> = { blocked: '막힘', in_progress: '진행 중', review: '검토', queued: '할 일' };
+const NOW_RANK: Record<NowChip, number> = { 막힘: 0, '진행 중': 1, 검토: 2, '할 일': 3 };
+export function nowWorking(tasks: Task[], ids: AgentId[]): { working: { id: AgentId; task: Task; chip: NowChip; more: number }[]; idle: AgentId[] } {
+  const working: { id: AgentId; task: Task; chip: NowChip; more: number }[] = [];
+  const idle: AgentId[] = [];
+  for (const id of ids) {
+    const mine = tasks
+      .filter((t) => t.assignee === id && t.stage !== 'cancelled' && NOW[t.status])
+      .sort((a, b) => NOW_RANK[NOW[a.status]!] - NOW_RANK[NOW[b.status]!] || b.createdAt.localeCompare(a.createdAt));
+    if (mine.length) working.push({ id, task: mine[0], chip: NOW[mine[0].status]!, more: mine.length - 1 });
+    else idle.push(id);
+  }
+  working.sort((a, b) => NOW_RANK[a.chip] - NOW_RANK[b.chip]);
+  return { working, idle };
 }
