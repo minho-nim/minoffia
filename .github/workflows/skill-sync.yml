@@ -24,6 +24,10 @@ on:
         description: 'true = 미노피아 작업 규칙 칸(rules/minoffia-rules.md)도 AGENTS.md·CLAUDE.md에 넣기·맞추기(v0.6.82)'
         required: false
         default: 'false'
+      plugin:
+        description: 'true = .claude/settings.json에 미노피아 키트 플러그인(minoffia-core) 켜는 줄 넣기(v0.8.37, 소유자 "앱 없이도 스킬·노트 자동으로")'
+        required: false
+        default: 'false'
 
 permissions:
   contents: read
@@ -44,6 +48,7 @@ jobs:
           SOURCE: ${{ inputs.source }}
           MODE: ${{ inputs.mode }}
           RULES: ${{ inputs.rules }}
+          PLUGIN: ${{ inputs.plugin }}
           GH_TOKEN: ${{ secrets.TARGET_REPO_TOKEN }}
         run: |
           echo "$REPO" | grep -Eq '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$' || { echo "::error::저장소 이름이 이상합니다"; exit 1; }
@@ -100,6 +105,22 @@ jobs:
           PY
             done
             git add AGENTS.md CLAUDE.md
+          fi
+          # 미노피아 키트 플러그인 켜는 줄(v0.8.37): 있는 설정은 그대로 두고 마켓·플러그인 두 칸만 더한다
+          if [ "$PLUGIN" = "true" ] && [ "$MODE" != "remove" ]; then
+            mkdir -p .claude
+            python3 - .claude/settings.json "$SOURCE" <<'PY'
+          import json, sys, pathlib
+          p, source = pathlib.Path(sys.argv[1]), sys.argv[2]
+          try:
+              cfg = json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}
+          except json.JSONDecodeError:
+              sys.exit('::error::.claude/settings.json을 읽지 못했습니다(JSON 형식 확인)')
+          cfg.setdefault('extraKnownMarketplaces', {})['minoffia'] = {'source': {'source': 'github', 'repo': source}}
+          cfg.setdefault('enabledPlugins', {})['minoffia-core@minoffia'] = True
+          p.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          PY
+            git add .claude/settings.json
           fi
           git add -A .agents/skills .claude/skills 2>/dev/null || true
           if git diff --cached --quiet; then echo "바꿀 것이 없습니다(이미 같거나 이미 없음)."; exit 0; fi
