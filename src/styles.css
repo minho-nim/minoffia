@@ -8596,3 +8596,11 @@ html.popup-open .project-sections > details[open] * {
 .undo-bar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .undo-bar button { flex: none; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; padding: 4px 6px; min-height: 32px; }
 
+
+/* 휴대폰 대화 탭 사무실 숨기기(v0.8.24): 사무실을 빼고, 탭 줄이 붙는 높이(--stage-h)도 0으로(안 그러면 탭 줄이 대화 위로 내려앉는다) */
+@media (max-width: 1039px) {
+  .layout.tab-chat.office-off { --stage-h: 0px; }
+  .layout.tab-chat.office-off > .stage { display: none; }
+}
+.chat-office-toggle { margin-left: auto; }
+.chat-office-toggle + .btn { margin-left: 6px; }

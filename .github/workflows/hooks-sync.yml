@@ -1,4 +1,5 @@
 # 기본 훅 넣기(v0.7.43 소유자 "하네스 엔지니어링 ㄱ"): .github/templates/hooks를 프로젝트 저장소에 넣는다.
+# (v0.8.24) 세션 기록 확인 Stop 훅(session-log-check.mjs)도 같이 넣는다.
 # - .claude/hooks/guard.mjs + .claude/settings.json(PreToolUse 훅, 기존 설정은 그대로 두고 훅만 더함): Claude가 위험한 명령·.env 쓰기를 실행 전에 막는다.
 # - .githooks/pre-commit: 켜면(git config core.hooksPath .githooks) .env·비밀값·데이터 삭제 SQL 커밋을 막는다(Codex 지시서가 켜게 함).
 # 이미 같으면 건너뛰고, 다르면 작업 브랜치 → PR → 병합. 손으로만 실행. 쓰기 토큰은 Actions secret(TARGET_REPO_TOKEN)에만. minho-nim/MinLab은 받지 않는다.
@@ -39,27 +40,29 @@ jobs:
             cd /tmp/repo || return 1
             mkdir -p .claude/hooks .githooks
             cp "$tpl/guard.mjs" .claude/hooks/guard.mjs
+            cp "$tpl/session-log-check.mjs" .claude/hooks/session-log-check.mjs
             cp "$tpl/pre-commit" .githooks/pre-commit && chmod +x .githooks/pre-commit
             # settings.json: 있으면 hooks.PreToolUse에 우리 훅이 없을 때만 더한다(다른 설정은 그대로)
             node -e '
               const fs=require("fs");const p=".claude/settings.json";const t=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));
               let cur={};try{cur=JSON.parse(fs.readFileSync(p,"utf8"))}catch{}
-              cur.hooks=cur.hooks||{};const list=cur.hooks.PreToolUse=cur.hooks.PreToolUse||[];
-              const ours=t.hooks.PreToolUse[0];const cmd=ours.hooks[0].command;
-              if(!list.some(e=>(e.hooks||[]).some(h=>h.command===cmd)))list.push(ours);
+              cur.hooks=cur.hooks||{};
+              for(const ev of Object.keys(t.hooks)){const list=cur.hooks[ev]=cur.hooks[ev]||[];
+                for(const ours of t.hooks[ev]){const cmd=ours.hooks[0].command;
+                  if(!list.some(e=>(e.hooks||[]).some(h=>h.command===cmd)))list.push(ours);}}
               fs.writeFileSync(p,JSON.stringify(cur,null,2)+"\n");' "$tpl/claude-settings.json" || { echo "::warning::$REPO: 설정 합치기 실패"; cd - >/dev/null; return 1; }
             if git diff --quiet && [ -z "$(git status --porcelain)" ]; then echo "$REPO: 이미 같음"; cd - >/dev/null; return 0; fi
             git config user.name "minoffia"
             git config user.email "minoffia@users.noreply.github.com"
             head="ai/hooks"
-            git checkout -q -b "$head" && git add .claude/hooks/guard.mjs .claude/settings.json .githooks/pre-commit && git commit -q --no-verify -m "기본 훅 넣기(위험한 명령·.env·비밀값·삭제 SQL 막기)" || { echo "::warning::$REPO: 커밋 못 함"; cd - >/dev/null; return 1; }
+            git checkout -q -b "$head" && git add .claude/hooks/guard.mjs .claude/hooks/session-log-check.mjs .claude/settings.json .githooks/pre-commit && git commit -q --no-verify -m "기본 훅 넣기(위험한 명령·.env·비밀값·삭제 SQL 막기, 세션 기록 확인)" || { echo "::warning::$REPO: 커밋 못 함"; cd - >/dev/null; return 1; }
             if ! git push -q --force origin "$head" 2>/tmp/push.err; then
               echo "::warning::$REPO: 올리지 못함"; cat /tmp/push.err
               cd - >/dev/null; return 1
             fi
             owner=${REPO%%/*}
             url=$(gh api "repos/$REPO/pulls?state=open&head=$owner:$head" --jq '.[0].html_url // empty')
-            [ -n "$url" ] || url=$(gh api -X POST "repos/$REPO/pulls" -f title="기본 훅 넣기" -f head="$head" -f base="$base" -f body="미노피아 기본 훅입니다. Claude Code PreToolUse 훅(.claude/settings.json + .claude/hooks/guard.mjs)이 넓은 rm -rf·강제 push·main/release 바로 push·--no-verify·운영 DB 명령·DROP/TRUNCATE·.env 출력/쓰기·비밀값 쓰기를 실행 전에 막고, git pre-commit(.githooks, 켜기: git config core.hooksPath .githooks)이 .env·비밀값·삭제 SQL 커밋을 막습니다. 규칙만, 외부 호출 없음." --jq .html_url) || { echo "::warning::$REPO: PR을 열지 못함"; cd - >/dev/null; return 1; }
+            [ -n "$url" ] || url=$(gh api -X POST "repos/$REPO/pulls" -f title="기본 훅 넣기" -f head="$head" -f base="$base" -f body="미노피아 기본 훅입니다. Claude Code PreToolUse 훅(.claude/settings.json + .claude/hooks/guard.mjs)이 넓은 rm -rf·강제 push·main/release 바로 push·--no-verify·운영 DB 명령·DROP/TRUNCATE·.env 출력/쓰기·비밀값 쓰기를 실행 전에 막고, git pre-commit(.githooks, 켜기: git config core.hooksPath .githooks)이 .env·비밀값·삭제 SQL 커밋을 막습니다. Stop 훅(session-log-check.mjs)은 커밋·push를 하고 세션 기록 없이 끝내려 하면 한 번 알립니다. 규칙만, 외부 호출 없음." --jq .html_url) || { echo "::warning::$REPO: PR을 열지 못함"; cd - >/dev/null; return 1; }
             case "$url" in https://github.com/*/pull/*) ;; *) echo "::warning::$REPO: PR 주소가 이상함: $url"; cd - >/dev/null; return 1;; esac
             # 막 연 PR은 병합 가능 여부 계산 전이라 거절될 수 있다(v0.7.39): 6초 간격 5번까지
             merged=0; for try_ in 1 2 3 4 5; do if gh api -X PUT "repos/$REPO/pulls/${url##*/}/merge" -f merge_method=squash >/dev/null 2>&1; then merged=1; break; fi; sleep 6; done
