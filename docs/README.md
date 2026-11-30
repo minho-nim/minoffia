@@ -14,6 +14,7 @@
 | [CLAUDE_ROUTINE.md](CLAUDE_ROUTINE.md) | 루틴 설정 작업 때만 읽는 운영 지침 |
 | [CHANGELOG.md](../CHANGELOG.md) | 버전별 변경 이력 |
 | [DEVLOG](DEVLOG_MinLab-AI-Office.md) | 날짜별 목적·이유·검증 기록 |
+| [미노피아 키트](KIT.md) | 앱 없이 개발할 때 스킬·노트를 자동으로 쓰는 구조(플러그인·훅·보관함) |
 | [보관 안내](archive/README.md) | 과거 요구사항·검증·결정 원문 |
 | [출처·라이선스](THIRD_PARTY_NOTICES.md) | 외부 자료 출처 |
 
