@@ -49,3 +49,39 @@
 - 미배정으로 더 그릴 것: 게임 캐릭터 10명(순서 5·9·8·6·10·1·3·4·7·2, 2번은 GPT로 다시). 배치표·프롬프트: https://claude.ai/artifact/8LXNEPwE38F4BJWMQpxWrY
 - 앱에 넣기 → 휴대폰·PC 데모 확인 → PR (배포는 소유자가 말할 때)
 - source/: 그림 AI 원본(흰 배경, 서기·걷기 한 장)
+
+## 캐릭터 규칙
+- **파일 이름:** 사무실 캐릭터는 `src/assets/office/characters/<id>-stand.png`, `-walk.png`. id는 mina·claude·codex·studioA·studioB·search·firecrawl·ci 8개뿐이고 바꾸지 않습니다. 걷기가 없으면 서기 그림이 쓰입니다.
+- **크기:** 서기 키 150px 안팎(원래 그림 152px), 폭 80px 안팎. 서기·걷기는 같은 크기 판에 발 바닥을 맞춥니다. 크기가 다르면 걸을 때 커졌다 작아집니다.
+- **배경:** 투명 PNG. 흰 배경 찌꺼기나 반투명 테두리 없이.
+- **비율:** 머리가 키의 43~49%(2등신). 벗어나면 몸만 줄이거나 늘려 맞춥니다.
+- **화풍:** ChatGPT, 한 명마다 새 대화. 첫 사진은 기준 그림(여자 미니엉, 남자 Codex). 짙은 갈색 테두리, 매끈한 도트 느낌 일러스트. 색을 줄인 진짜 도트로는 바꾸지 않습니다(사무실 크기에서 티가 안 나고 눈 색만 흐려짐).
+- **방향·자세:** 얼굴은 왼쪽을 살짝 보는 3/4. 서기는 두 발 모으고, 걷기는 한 발 앞으로. 표정은 두 그림이 같게.
+- **소품:** 태블릿·노트북은 화면이 캐릭터 쪽, 우리에게는 뒷면. 무기·동물·인형·빛 효과는 넣지 않습니다.
+- **구분:** 휴대폰에서 캐릭터 키는 약 25~38px. 머리색·모자·옷 색으로 서로 구분되게 하고, 같은 방 사람끼리 비슷하지 않게 합니다(예: Codex·미노 옷 색).
+- **미배정:** `src/assets/office/unassigned/<이름>-stand|walk.png`. 사무실에는 안 나오고 팀 관리 탭에만 보입니다. 역할은 늘리지 않습니다(사무실은 실제 AI 8명만).
+- **스킨:** 같은 캐릭터의 다른 옷은 `docs/office-art/skins/`에 모읍니다. 갈아끼우는 기능은 아직 없습니다(나중에 팀 관리 탭에).
+- **작업 순서:** 그림 받기 → 배경 지우기·크기 맞추기 → 팀 옆에 세워 비교 → 작업 브랜치 chore/office-art에 저장 → 다 모이면 앱에 한 번에 넣고 휴대폰·PC 데모 확인 → PR. 배포는 소유자가 말할 때.
+
+## 사무실 배경 규칙 (다시 그릴 때)
+위치 안내 그림: `office-guide.png` (방 경계·앉는 자리·모니터·문·상태등 랙·메모판·휴게 자리)
+
+- **파일·크기:** `src/assets/office/background.webp`(png·jpg도 됨). 가로 1200 × 세로 896, 비율 300:224. 앱 좌표는 이 그림을 1/4로 줄인 300×224 기준입니다.
+- **방 위치:** 리서치실 (8,6) 94×84 · 개발실 (108,6) 92×84 · 터미널실 (205,6) 87×84 · 기획실 (8,129) 109×86 · 휴게실 (190,129) 102×86. 그림에서는 4배(예: 리서치실 32,24부터 376×336).
+- **앉는 자리:** 노란 점이 캐릭터 발 위치입니다. 책상은 발보다 위쪽(뒤)에 있어야 캐릭터가 책상 앞에 앉은 것처럼 보입니다. 리서치 2 · 개발 4 · 터미널 2 · 기획 4자리.
+- **모니터 불빛:** 개발실 4대, 터미널실 2대의 화면 자리(하늘색 상자)에 앱이 불빛을 얹습니다. 그 위치에 모니터 화면이 있어야 합니다.
+- **상태등 랙:** 터미널실 위쪽 x 235·250.5·265.7(폭 14, 위 14.6, 높이 29.6)에 앱이 GitHub·Cloudflare·Supabase 상태등을 겹쳐 그립니다. 그 자리에 서버 랙이 있어야 합니다.
+- **문·길:** 방 문 앞(초록 점)과 가로 복도 높이 y=113을 따라 걷습니다. 문은 같은 자리에, 복도는 비워 둡니다. 출입문은 아래 가운데 (150,222).
+- **접수·메모판:** 미니엉은 복도 (150,140)에 서고, 그 아래 (122,143) 52×34에 앱이 메모판을 얹습니다. 그 자리는 바닥만 두고 가구를 놓지 않습니다.
+- **휴게 자리:** 휴게실 분홍 점 8곳(소파 앞 3, 안락의자 2, 바닥 3)에 쉬는 캐릭터가 섭니다. 소파·의자는 그 바로 위쪽에.
+- **글자 없음:** 방 이름표는 앱이 방 왼쪽 위에 따로 붙입니다. 그림에는 글자·로고를 넣지 않습니다.
+- **확인 방법:** 새 그림이 오면 원래 그림과 겹쳐 위 위치가 맞는지 봅니다. 조금 어긋나면 그림을 옮기고, 많이 어긋나면 layout.ts 좌표를 고칩니다(코드라 PR).
+
+### 사무실 프롬프트(한 장)
+```
+Redraw the attached office image as a new original cozy pixel art office for my team of chibi characters. Match the art style of the chibi characters in the second image: fine smooth pixels, thick dark brown outlines, soft shading, warm and cute colors.
+Keep the layout EXACTLY the same as the attached office image: same image size and aspect ratio (1200 x 896), same top-down oblique view, and the same position and size of every room, wall, door, corridor, desk, chair, monitor, server rack, sofa, table and board. Only redraw the art. Do not move, add or remove furniture.
+Rooms: top left research room (warm brown wood floor, bookshelves, world map, chart board, two desks), top middle dev room (navy blue carpet, four desks with two monitors each, a big code screen on the wall), top right server room (gray metal floor, five black server racks with small green lights, two desks with monitors at the bottom), bottom left planning room (warm yellow floor, a round wooden table with orange chairs, whiteboards and a pin board), bottom right lounge (soft green floor, a green sofa and armchairs, plants, a coffee table, a window and a painting). A wide beige brick corridor runs across the middle and down to the exit door at the bottom center.
+No people, no text, no labels, no logos. Keep the middle of the corridor and the monitor screens simple, because the app draws characters, a memo board and screen lights on top.
+```
+방별 프롬프트·캐릭터 프롬프트: https://claude.ai/artifact/8LXNEPwE38F4BJWMQpxWrY
