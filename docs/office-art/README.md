@@ -78,10 +78,11 @@
 - **확인 방법:** 새 그림이 오면 원래 그림과 겹쳐 위 위치가 맞는지 봅니다. 조금 어긋나면 그림을 옮기고, 많이 어긋나면 layout.ts 좌표를 고칩니다(코드라 PR).
 
 ### 사무실 프롬프트(한 장)
+원래 사무실 그림을 올리면 그대로 베껴서(저작권 문제 남음) 위치만 있는 평면도 `office-blockout.png`를 첫 사진으로 쓴다.
 ```
-Redraw the attached office image as a new original cozy pixel art office for my team of chibi characters. Match the art style of the chibi characters in the second image: fine smooth pixels, thick dark brown outlines, soft shading, warm and cute colors.
-Keep the layout EXACTLY the same as the attached office image: same image size and aspect ratio (1200 x 896), same top-down oblique view, and the same position and size of every room, wall, door, corridor, desk, chair, monitor, server rack, sofa, table and board. Only redraw the art. Do not move, add or remove furniture.
-Rooms: top left research room (warm brown wood floor, bookshelves, world map, chart board, two desks), top middle dev room (navy blue carpet, four desks with two monitors each, a big code screen on the wall), top right server room (gray metal floor, five black server racks with small green lights, two desks with monitors at the bottom), bottom left planning room (warm yellow floor, a round wooden table with orange chairs, whiteboards and a pin board), bottom right lounge (soft green floor, a green sofa and armchairs, plants, a coffee table, a window and a painting). A wide beige brick corridor runs across the middle and down to the exit door at the bottom center.
-No people, no text, no labels, no logos. Keep the middle of the corridor and the monitor screens simple, because the app draws characters, a memo board and screen lights on top.
+The first image is a simple flat layout plan of my office (top-down oblique view, 1200 x 896). Draw a brand-new, original, detailed cozy pixel art office from it. Follow the plan only for positions and sizes: rooms, walls, doors, corridor, and where each desk, chair, monitor, server rack, table, sofa, board and plant goes. Design every piece of furniture, the floor patterns, wall decorations and colors yourself, with new details, so it looks like a finished game map, not like the plan.
+Match the art style of the chibi characters in the second image: fine smooth pixels, thick dark brown outlines, soft shading, warm cute colors.
+Rooms: top left research room (wood floor, bookshelves, map and chart boards, a reading table on a rug, two desks), top middle dev room (blue carpet, four desks with two monitors each, a big code screen on the wall), top right server room (metal floor, five server racks with small status lights, two desks with monitors), bottom left planning room (yellow floor, a round table with four chairs, whiteboards, a pin board), bottom right lounge (green floor, a sofa, two armchairs, a coffee table, windows, plants). A beige corridor runs across the middle and down to the exit door at the bottom center.
+Same image size and aspect ratio as the plan. No people, no text, no labels, no logos. Keep the middle of the corridor empty floor, because the app draws characters and a memo board there.
 ```
 방별 프롬프트·캐릭터 프롬프트: https://claude.ai/artifact/8LXNEPwE38F4BJWMQpxWrY
