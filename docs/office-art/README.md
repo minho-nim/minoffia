@@ -63,27 +63,22 @@
 - **스킨:** 같은 캐릭터의 다른 옷은 `docs/office-art/skins/`에 모읍니다. 갈아끼우는 기능은 아직 없습니다(나중에 팀 관리 탭에).
 - **작업 순서:** 그림 받기 → 배경 지우기·크기 맞추기 → 팀 옆에 세워 비교 → 작업 브랜치 chore/office-art에 저장 → 다 모이면 앱에 한 번에 넣고 휴대폰·PC 데모 확인 → PR. 배포는 소유자가 말할 때.
 
-## 사무실 배경 규칙 (다시 그릴 때)
-2026-12-01 소유자: 방 다섯 개는 그대로, 배치와 가구만 새로. 그림을 먼저 받고 layout.ts 좌표를 그림에 맞춘다. 원래 그림·평면도는 올리지 않는다(그대로 따라 그림).
+## 사무실 배경 (새 배치)
+평면도 `office-plan.png`, 위치 표시 `office-plan-marks.png`, 좌표 원본 `office_plan.py`(SEATS·GLOW·RACKS·DOORS·LOUNGE·IDLE). 그림이 오면 이 값으로 src/office/layout.ts·OfficeView.tsx(RACK_X 등)를 바꾼다.
 
-- **바뀌어도 됨:** 방 위치·모양·크기, 가구 종류와 배치, 장식, 색. 방 개수는 그대로 다섯 개이고, 공간을 더 만들지 않습니다(2026-12-01 소유자).
-- **꼭 있어야 함:** 앱이 쓰는 다섯 공간: 리서치실(2자리), 개발실(책상 4개), 터미널실(서버 랙 3개 + 책상 2개), 기획실(테이블 + 의자 4개), 휴게실(8명 쉴 곳). 그리고 미니엉 접수 자리 + 메모판 빈 공간, 방을 잇는 복도와 문, 아래쪽 출입문.
-- **말풍선:** 캐릭터 머리 위에 상태 말풍선이 뜹니다. 자리 바로 뒤에 책장·랙처럼 높은 가구를 붙이지 않고 위쪽에 여유를 둡니다.
-- **크기:** 가로:세로 4:3 정도(1200×896 권장). 휴대폰에서 작게 보이니 방마다 바닥색이 확실히 달라야 합니다.
-- **비워 둘 곳:** 책상 앞 바닥(캐릭터가 서는 곳)과 복도 가운데는 가구 없이. 그림에 글자·로고·사람은 넣지 않습니다(방 이름은 앱이 붙임).
-- **그 다음:** 그림이 오면 제가 방·자리·문·모니터·랙·휴게 자리 좌표를 새로 재서 layout.ts를 고칩니다(코드라 PR, 휴대폰·PC 데모 확인). 원래 그림은 쓰지 않습니다.
+- **새 배치:** 일의 흐름대로: 복도 가운데 접수(미니엉) → 위 가운데 기획실 → 위 오른쪽 개발실 → 아래 오른쪽 터미널실(검사·배포). 리서치실은 기획실 옆(위 왼쪽), 휴게실은 아래 왼쪽. 방 다섯 개 그대로(2026-12-01 소유자).
+- **가구:** 기획실 긴 회의 테이블+의자 4·화이트보드·발표 화면 / 개발실 뒷벽 따라 책상 4개 한 줄(모니터 2대씩) / 리서치실 책장·지구본·책상 2 / 터미널실 랙 3개·책상 2 / 휴게실 ㄱ자 소파·커피 카운터 / 복도 접수 카운터·깔개·화분.
+- **좌표:** 평면도의 자리·모니터·랙·문·휴게 자리 좌표는 여기서 정했습니다(아래 위치 안내). 그림이 오면 layout.ts를 이 값으로 바꾸고, 그림이 조금 어긋나면 그림 쪽을 맞춥니다.
+- **크기:** 1200×896(앱 좌표 300×224의 4배). 방마다 바닥색 계열을 평면도대로 유지(휴대폰에서 구분).
+- **비워 둘 곳:** 의자 앞 바닥과 복도. 메모판 자리(접수 카운터 아래)는 바닥만. 글자·로고·사람 없음(방 이름은 앱이 붙임).
+- **말풍선:** 캐릭터 머리 위에 상태 말풍선이 뜹니다. 자리 바로 뒤에 높은 가구를 두지 않습니다.
+- **원래 그림:** 원래 사무실 그림은 그림 AI에 올리지 않습니다(그대로 베낌).
 
-### 사무실 프롬프트
+### 사무실 프롬프트 (사진 ① office-plan.png ② 캐릭터 모음)
 ```
-Design a brand-new, original cozy pixel art office map for my team of chibi characters (shown in the attached image). Match their art style: fine smooth pixels, thick dark brown outlines, soft shading, warm cute colors. Top-down oblique view like a cozy life-sim game map, wide image with a 4:3 aspect ratio (about 1200 x 896).
-You are free to choose where each room goes, the room shapes, and the furniture and decorations, but there must be exactly these five rooms plus a reception area and corridors, nothing more. The areas, each easy to tell apart by its floor color and furniture, even when the image is shown small on a phone:
-1. Research room: bookshelves and a reading table, room for 2 workers at desks.
-2. Dev room: 4 desks with monitors, each with a chair in front.
-3. Server room: 3 tall server racks standing side by side with status lights, plus 2 desks with monitors.
-4. Planning room: one table with 4 chairs around it, whiteboards.
-5. Lounge: a sofa and armchairs, plants, space for about 8 people to relax.
-6. A reception spot near the middle with open floor space and an empty wall or floor area for a notice board.
-7. Corridors connecting every room through clear doorways, and one exit door at the bottom.
-Keep floors in front of desks and in corridors open so characters can stand there, and leave some empty space above each seat (no tall furniture right behind it) because speech bubbles appear above the characters' heads. No people, no text, no labels, no logos.
+The first image is a simple flat layout plan of my office (top-down oblique view, 1200 x 896). Draw a brand-new, detailed, cozy pixel art office map from it, like a finished life-sim game map.
+Follow the plan exactly for the position and size of every room, wall, doorway, corridor, desk, chair, monitor, table, sofa, shelf, board, server rack and plant, because characters will be placed on exact spots. Draw each object as a real, detailed piece of furniture with your own design, textures, floor patterns and small decorations (books, papers, mugs, cables, lamps, posters without text), not as flat boxes.
+Match the art style of the chibi characters in the second image: fine smooth pixels, thick dark brown outlines, soft shading, warm cute colors. Keep each room's floor color family from the plan so the rooms are easy to tell apart on a phone: research room warm brown wood, planning room warm yellow, dev room blue carpet, lounge soft green, server room gray metal, corridor beige.
+Keep the floor in front of each chair and the corridor open. No people, no text, no labels, no logos. Same image size and aspect ratio as the plan.
 ```
 캐릭터 프롬프트: https://claude.ai/artifact/8LXNEPwE38F4BJWMQpxWrY
