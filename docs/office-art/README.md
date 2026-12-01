@@ -64,11 +64,11 @@
 - **작업 순서:** 그림 받기 → 배경 지우기·크기 맞추기 → 팀 옆에 세워 비교 → 작업 브랜치 chore/office-art에 저장 → 다 모이면 앱에 한 번에 넣고 휴대폰·PC 데모 확인 → PR. 배포는 소유자가 말할 때.
 
 ## 사무실 배경 규칙 (다시 그릴 때)
-2026-12-01 소유자: 위치·가구·방 개수까지 바꿔도 됨. 그림을 먼저 받고 layout.ts 좌표를 그림에 맞춘다. 원래 그림·평면도는 올리지 않는다(그대로 따라 그림).
+2026-12-01 소유자: 방 다섯 개는 그대로, 배치와 가구만 새로. 그림을 먼저 받고 layout.ts 좌표를 그림에 맞춘다. 원래 그림·평면도는 올리지 않는다(그대로 따라 그림).
 
-- **바뀌어도 됨:** 방 위치·모양·크기, 가구 종류와 배치, 장식, 색. 방을 더 늘려도 됩니다(창고·회의실처럼 꾸미기만 하는 방).
+- **바뀌어도 됨:** 방 위치·모양·크기, 가구 종류와 배치, 장식, 색. 방 개수는 그대로 다섯 개이고, 공간을 더 만들지 않습니다(2026-12-01 소유자).
 - **꼭 있어야 함:** 앱이 쓰는 다섯 공간: 리서치실(2자리), 개발실(책상 4개), 터미널실(서버 랙 3개 + 책상 2개), 기획실(테이블 + 의자 4개), 휴게실(8명 쉴 곳). 그리고 미니엉 접수 자리 + 메모판 빈 공간, 방을 잇는 복도와 문, 아래쪽 출입문.
-- **방 수 줄이기:** 다섯 공간을 합치거나 없애려면 앱의 역할·방 규칙(코드)을 함께 고쳐야 해서 따로 정합니다. 늘리는 건 그림만 바꾸면 됩니다.
+- **말풍선:** 캐릭터 머리 위에 상태 말풍선이 뜹니다. 자리 바로 뒤에 책장·랙처럼 높은 가구를 붙이지 않고 위쪽에 여유를 둡니다.
 - **크기:** 가로:세로 4:3 정도(1200×896 권장). 휴대폰에서 작게 보이니 방마다 바닥색이 확실히 달라야 합니다.
 - **비워 둘 곳:** 책상 앞 바닥(캐릭터가 서는 곳)과 복도 가운데는 가구 없이. 그림에 글자·로고·사람은 넣지 않습니다(방 이름은 앱이 붙임).
 - **그 다음:** 그림이 오면 제가 방·자리·문·모니터·랙·휴게 자리 좌표를 새로 재서 layout.ts를 고칩니다(코드라 PR, 휴대폰·PC 데모 확인). 원래 그림은 쓰지 않습니다.
@@ -76,7 +76,7 @@
 ### 사무실 프롬프트
 ```
 Design a brand-new, original cozy pixel art office map for my team of chibi characters (shown in the attached image). Match their art style: fine smooth pixels, thick dark brown outlines, soft shading, warm cute colors. Top-down oblique view like a cozy life-sim game map, wide image with a 4:3 aspect ratio (about 1200 x 896).
-You are free to choose the room layout, room shapes, furniture and decorations. It must include these areas, each easy to tell apart by its floor color and furniture, even when the image is shown small on a phone:
+You are free to choose where each room goes, the room shapes, and the furniture and decorations, but there must be exactly these five rooms plus a reception area and corridors, nothing more. The areas, each easy to tell apart by its floor color and furniture, even when the image is shown small on a phone:
 1. Research room: bookshelves and a reading table, room for 2 workers at desks.
 2. Dev room: 4 desks with monitors, each with a chair in front.
 3. Server room: 3 tall server racks standing side by side with status lights, plus 2 desks with monitors.
@@ -84,6 +84,6 @@ You are free to choose the room layout, room shapes, furniture and decorations. 
 5. Lounge: a sofa and armchairs, plants, space for about 8 people to relax.
 6. A reception spot near the middle with open floor space and an empty wall or floor area for a notice board.
 7. Corridors connecting every room through clear doorways, and one exit door at the bottom.
-Keep floors in front of desks and in corridors open so characters can stand there. No people, no text, no labels, no logos.
+Keep floors in front of desks and in corridors open so characters can stand there, and leave some empty space above each seat (no tall furniture right behind it) because speech bubbles appear above the characters' heads. No people, no text, no labels, no logos.
 ```
 캐릭터 프롬프트: https://claude.ai/artifact/8LXNEPwE38F4BJWMQpxWrY
