@@ -13,4 +13,5 @@
 | Codex | 완료 |
 | Studio A | 완료 |
 | Studio B | 완료 |
-| 검색(search), Firecrawl, 미노(ci) | 기다림 |
+| 검색(search) | 완료 |
+| Firecrawl, 미노(ci) | 기다림 |
