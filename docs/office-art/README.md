@@ -9,4 +9,5 @@
 | 캐릭터 | 상태 |
 |---|---|
 | 미니엉(mina) | 완료 |
-| Claude, Codex, Studio A, Studio B, 검색(search), Firecrawl, 미노(ci) | 기다림 |
+| Claude | 완료 |
+| Codex, Studio A, Studio B, 검색(search), Firecrawl, 미노(ci) | 기다림 |
