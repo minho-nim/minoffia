@@ -10,4 +10,5 @@
 |---|---|
 | 미니엉(mina) | 완료 |
 | Claude | 완료 |
-| Codex, Studio A, Studio B, 검색(search), Firecrawl, 미노(ci) | 기다림 |
+| Codex | 완료 |
+| Studio A, Studio B, 검색(search), Firecrawl, 미노(ci) | 기다림 |
