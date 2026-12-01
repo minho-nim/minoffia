@@ -75,25 +75,22 @@
 - **크기:** 1200×896(앱 좌표 300×224의 4배).
 - **비워 둘 곳:** 의자 앞 바닥과 복도. 메모판 자리(접수 카운터 아래)는 바닥만. 글자·로고·사람 없음(방 이름은 앱이 붙임).
 - **말풍선:** 캐릭터 머리 위에 상태 말풍선이 뜹니다. 자리 바로 뒤에 높은 가구를 두지 않습니다.
-- **가구 방향:** 캐릭터는 늘 우리를 보고 서 있습니다. 그래서 자리에는 의자를 그리지 않고, 모니터·노트북은 뒷면이 우리 쪽(화면은 벽 쪽). 가구는 캐릭터 키(약 90px)에 맞춰 책상이 허리 높이, 캐릭터와 같은 각도·굵은 테두리·차분한 색.
+- **꽉 차게:** 원본처럼: 벽마다 가구, 모서리마다 화분·소품, 벽마다 걸린 것, 바닥 무늬. 방 가운데만 비워 캐릭터 자리로. 같은 대화에서 여러 번 고치면 그림이 망가지니 새 대화에서 한 번에 받기(2026-12-01).
+- **캐릭터 크기:** 가구는 캐릭터 키(약 90px)에 맞춰 책상이 허리 높이. 모니터 화면은 원본처럼 우리 쪽으로 보여도 됨(장식). 캐릭터는 손에 든 노트북·태블릿으로 일함.
 - **원래 그림:** 원래 사무실 그림은 그림 AI에 올리지 않습니다(그대로 베낌).
 - **앱에서:** 캐릭터 발밑 옅은 그림자, 배경 색 살짝 낮추기(채도 0.85·대비 0.92).
 
-### 사무실 프롬프트 (사진 ① office-plan.png ② 캐릭터 모음)
+### 사무실 프롬프트 (새 대화, 사진 ① office-plan.png ② 캐릭터 모음)
 ```
-The first image is a simple flat layout plan of my office (top-down oblique view, 1200 x 896). Draw a brand-new, detailed, cozy pixel art map from it, like a finished life-sim game map.
-Follow the plan exactly for the position and size of every room, wall, doorway, corridor, desk, chair, monitor, table, sofa, shelf, board, server rack and plant, because characters will be placed on exact spots. Draw each object as a real, detailed piece of furniture with small decorations (books, papers, mugs, cables, lamps, posters without text), not as flat boxes.
-Concept: a warm wooden creative studio, warm and cute, not a corporate office. Rooms are told apart by rugs, light and props:
-- Research room (top left): a cozy library nook, warm wood floor, a deep green rug, walls full of bookshelves, a globe, a reading lamp.
-- Planning room (top center): a bright meeting room, light wood floor, warm ceiling light, an orange rug under the long table, whiteboards with colorful sticky notes.
-- Dev room (top right): a night-coding studio, dark teal carpet, warm string lights on the wall, glowing monitors, headphones on hooks.
-- Server room (bottom right): a tidy machine room, blue-gray tiles, server racks with small green status lights, neatly bundled cables.
-- Lounge (bottom left): a simple cozy break corner with a wood floor, a green sofa with pink cushions, a small coffee counter and one or two plants. No glass roof and no windows.
-- Corridor: cream wood floor, a runner rug, a wooden reception counter, and at most two plants.
-Match the art style of the chibi characters in the second image: fine smooth pixels, thick dark brown outlines, soft shading, warm colors.
-Important, to fit the characters:
-- The characters always face the viewer and stand (they never sit). So draw no chairs at the work spots, and draw every monitor and laptop with its BACK toward the viewer and its screen facing up toward the wall, so a character standing in front of the desk looks at the screen.
-- Scale all furniture for chibi characters about 90 pixels tall: desks reach their waist, shelves are about 1.5 times their height. Keep furniture simple and chunky. Keep details light: fewer tiny props, books and cables, and no windows anywhere so it feels like one cozy indoor studio.
-- Draw furniture from the same slightly-from-the-front 3/4 angle as the characters, with the same thick dark brown outlines and soft shading, and slightly muted colors so the characters stand out.
-Keep the floor in front of each desk and the corridor open. No people, no text, no labels, no logos. Same image size and aspect ratio as the plan.
+The first image is a simple flat layout plan of my office (top-down oblique view, 1200 x 896). Draw a brand-new, cozy, lived-in pixel art office map from it, like a finished life-sim game map. Follow the plan for where each room, wall, doorway and corridor is.
+Make every room feel full and busy like a real working office, but tidy: furniture lines every wall, every corner has a plant or a prop, every wall has something hanging on it, and the floors have texture (wood planks, carpet tiles, patterned rugs). Keep the middle of each room open floor where the characters stand.
+Each room has its own wall color, floor and one big signature object:
+- Research room (top left): warm brown wood floor and walls. Bookshelves along the left and back walls, a big globe, a framed world map, a reading desk with a glowing lamp, stacks of books, a round green patterned rug, plants in the corners.
+- Planning room (top center): pale yellow walls, light wood floor. A big kanban board full of sticky notes on the back wall, a second whiteboard, a long meeting table with chairs around it and a blueprint on it, a cream and orange patterned rug, shelves with binders, plants.
+- Dev room (top right): deep navy walls, dark blue carpet tiles. A large glowing code screen on the back wall, four desks in a row with two monitors, keyboards and mugs each, office chairs, a tall plant in each corner, a small shelf with gadgets.
+- Server room (bottom right): blue-gray metal walls and tile floor. Five tall server racks in a row along the back wall with small green status lights, a framed rocket picture, two work desks with monitors at the bottom, a small red alarm light, tidy cable trays on the wall.
+- Lounge (bottom left): soft green walls, warm wood floor. A big coffee counter with a coffee machine and cups, a green sofa with cushions and a blanket, two armchairs, a coffee table on a patterned rug, a bookshelf, framed pictures, plants in every corner.
+- Corridor: cream wood floor, one long patterned runner rug, a rounded wooden reception counter in the middle with a small plant, two plants at the ends, a doormat at the exit door.
+Match the art style of the chibi characters in the second image: fine smooth pixels, thick dark brown outlines, soft shading, warm colors. Scale furniture for chibi characters about 90 pixels tall (desks reach their waist).
+No people, no text, no labels, no logos. Same image size and aspect ratio as the plan.
 ```
