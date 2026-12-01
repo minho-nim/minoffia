@@ -75,7 +75,9 @@
 - **크기:** 1200×896(앱 좌표 300×224의 4배).
 - **비워 둘 곳:** 의자 앞 바닥과 복도. 메모판 자리(접수 카운터 아래)는 바닥만. 글자·로고·사람 없음(방 이름은 앱이 붙임).
 - **말풍선:** 캐릭터 머리 위에 상태 말풍선이 뜹니다. 자리 바로 뒤에 높은 가구를 두지 않습니다.
+- **가구 방향:** 캐릭터는 늘 우리를 보고 서 있습니다. 그래서 자리에는 의자를 그리지 않고, 모니터·노트북은 뒷면이 우리 쪽(화면은 벽 쪽). 가구는 캐릭터 키(약 90px)에 맞춰 책상이 허리 높이, 캐릭터와 같은 각도·굵은 테두리·차분한 색.
 - **원래 그림:** 원래 사무실 그림은 그림 AI에 올리지 않습니다(그대로 베낌).
+- **앱에서:** 캐릭터 발밑 옅은 그림자, 배경 색 살짝 낮추기(채도 0.8·대비 0.88)를 함께 넣는다.
 
 ### 사무실 프롬프트 (사진 ① office-plan.png ② 캐릭터 모음)
 ```
@@ -89,5 +91,9 @@ Concept: a sunny wooden creative studio, warm and cute, not a corporate office. 
 - Lounge (bottom left): a small greenhouse cafe, glass roof light, many potted plants, a coffee counter, pink cushions on a green sofa.
 - Corridor: cream wood floor, a runner rug, plants, a wooden reception counter.
 Match the art style of the chibi characters in the second image: fine smooth pixels, thick dark brown outlines, soft shading, warm colors.
-Keep the floor in front of each chair and the corridor open. No people, no text, no labels, no logos. Same image size and aspect ratio as the plan.
+Important, to fit the characters:
+- The characters always face the viewer and stand (they never sit). So draw no chairs at the work spots, and draw every monitor and laptop with its BACK toward the viewer and its screen facing up toward the wall, so a character standing in front of the desk looks at the screen.
+- Scale all furniture for chibi characters about 90 pixels tall: desks reach their waist, shelves are about 1.5 times their height. Keep furniture simple and chunky, with fewer tiny props.
+- Draw furniture from the same slightly-from-the-front 3/4 angle as the characters, with the same thick dark brown outlines and soft shading, and slightly muted colors so the characters stand out.
+Keep the floor in front of each desk and the corridor open. No people, no text, no labels, no logos. Same image size and aspect ratio as the plan.
 ```
