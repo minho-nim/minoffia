@@ -14,5 +14,5 @@
 | Studio A | 완료 |
 | Studio B | 완료 |
 | 검색(search) | 완료 |
-| Firecrawl | 완료 |
+| Firecrawl | 완료(일자 머리·회색 눈) |
 | 미노(ci) | 완료(회색 후드·베이지 바지) |
