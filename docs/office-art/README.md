@@ -14,5 +14,6 @@
 | Studio A | 완료 |
 | Studio B | 완료 |
 | 검색(search) | 완료 |
-| Firecrawl, 미노(ci) | 기다림 |
+| Firecrawl | 후보 저장(머리 보라 브릿지 고칠 수 있음) |
+| 미노(ci) | 기다림 |
 | 연보라 머리(lilac, 확정) | 저장(Studio B 교체 또는 예비, 자리 미정) |
