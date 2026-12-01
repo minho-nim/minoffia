@@ -12,4 +12,5 @@
 | Claude | 완료 |
 | Codex | 완료 |
 | Studio A | 완료 |
-| Studio B, 검색(search), Firecrawl, 미노(ci) | 기다림 |
+| Studio B | 완료 |
+| 검색(search), Firecrawl, 미노(ci) | 기다림 |
