@@ -71,29 +71,29 @@
 - **새 배치:** 일의 흐름대로: 복도 가운데 접수(미니엉) → 위 가운데 기획실 → 위 오른쪽 개발실 → 아래 오른쪽 터미널실(검사·배포). 리서치실은 기획실 옆(위 왼쪽), 휴게실은 아래 왼쪽. 방 다섯 개 그대로(2026-12-01 소유자).
 - **가구:** 기획실 긴 회의 테이블+의자 4·화이트보드·발표 화면 / 개발실 뒷벽 따라 책상 4개 한 줄(모니터 2대씩) / 리서치실 책장·지구본·책상 2 / 터미널실 랙 3개·책상 2 / 휴게실 ㄱ자 소파·커피 카운터 / 복도 접수 카운터·깔개·화분.
 - **좌표:** 평면도의 자리·모니터·랙·문·휴게 자리 좌표는 여기서 정했습니다(아래 위치 안내). 그림이 오면 layout.ts를 이 값으로 바꾸고, 그림이 조금 어긋나면 그림 쪽을 맞춥니다.
-- **콘셉트:** 햇살 드는 나무 스튜디오(회사 사무실 아님). 리서치=도서관 구석(초록 러그·책장), 기획=햇살 회의실(주황 러그·포스트잇), 개발=밤 작업실(청록 카펫·전구 줄), 터미널=기계실(회청 타일·상태등), 휴게=온실 카페(화분·커피·분홍 쿠션), 복도=크림 나무 바닥. 방 구분은 러그·조명·소품으로.
+- **콘셉트:** 따뜻한 나무 스튜디오(회사 사무실 아님). 리서치=도서관 구석(초록 러그·책장), 기획=회의실(주황 러그·포스트잇), 개발=밤 작업실(청록 카펫·전구 줄), 터미널=기계실(회청 타일·상태등), 휴게=소파·커피 카운터 구석, 복도=크림 나무 바닥(화분 2개까지). 창문·온실 없음, 자잘한 소품 적게(2026-12-01 소유자). 방 구분은 러그·조명·소품으로.
 - **크기:** 1200×896(앱 좌표 300×224의 4배).
 - **비워 둘 곳:** 의자 앞 바닥과 복도. 메모판 자리(접수 카운터 아래)는 바닥만. 글자·로고·사람 없음(방 이름은 앱이 붙임).
 - **말풍선:** 캐릭터 머리 위에 상태 말풍선이 뜹니다. 자리 바로 뒤에 높은 가구를 두지 않습니다.
 - **가구 방향:** 캐릭터는 늘 우리를 보고 서 있습니다. 그래서 자리에는 의자를 그리지 않고, 모니터·노트북은 뒷면이 우리 쪽(화면은 벽 쪽). 가구는 캐릭터 키(약 90px)에 맞춰 책상이 허리 높이, 캐릭터와 같은 각도·굵은 테두리·차분한 색.
 - **원래 그림:** 원래 사무실 그림은 그림 AI에 올리지 않습니다(그대로 베낌).
-- **앱에서:** 캐릭터 발밑 옅은 그림자, 배경 색 살짝 낮추기(채도 0.8·대비 0.88)를 함께 넣는다.
+- **앱에서:** 캐릭터 발밑 옅은 그림자, 배경 색 살짝 낮추기(채도 0.85·대비 0.92).
 
 ### 사무실 프롬프트 (사진 ① office-plan.png ② 캐릭터 모음)
 ```
 The first image is a simple flat layout plan of my office (top-down oblique view, 1200 x 896). Draw a brand-new, detailed, cozy pixel art map from it, like a finished life-sim game map.
 Follow the plan exactly for the position and size of every room, wall, doorway, corridor, desk, chair, monitor, table, sofa, shelf, board, server rack and plant, because characters will be placed on exact spots. Draw each object as a real, detailed piece of furniture with small decorations (books, papers, mugs, cables, lamps, posters without text), not as flat boxes.
-Concept: a sunny wooden creative studio, warm and cute, not a corporate office. Rooms are told apart by rugs, light and props:
+Concept: a warm wooden creative studio, warm and cute, not a corporate office. Rooms are told apart by rugs, light and props:
 - Research room (top left): a cozy library nook, warm wood floor, a deep green rug, walls full of bookshelves, a globe, a reading lamp.
-- Planning room (top center): a sunny meeting room, light wood floor, sunlight from a big window, an orange rug under the long table, whiteboards with colorful sticky notes.
+- Planning room (top center): a bright meeting room, light wood floor, warm ceiling light, an orange rug under the long table, whiteboards with colorful sticky notes.
 - Dev room (top right): a night-coding studio, dark teal carpet, warm string lights on the wall, glowing monitors, headphones on hooks.
 - Server room (bottom right): a tidy machine room, blue-gray tiles, server racks with small green status lights, neatly bundled cables.
-- Lounge (bottom left): a small greenhouse cafe, glass roof light, many potted plants, a coffee counter, pink cushions on a green sofa.
-- Corridor: cream wood floor, a runner rug, plants, a wooden reception counter.
+- Lounge (bottom left): a simple cozy break corner with a wood floor, a green sofa with pink cushions, a small coffee counter and one or two plants. No glass roof and no windows.
+- Corridor: cream wood floor, a runner rug, a wooden reception counter, and at most two plants.
 Match the art style of the chibi characters in the second image: fine smooth pixels, thick dark brown outlines, soft shading, warm colors.
 Important, to fit the characters:
 - The characters always face the viewer and stand (they never sit). So draw no chairs at the work spots, and draw every monitor and laptop with its BACK toward the viewer and its screen facing up toward the wall, so a character standing in front of the desk looks at the screen.
-- Scale all furniture for chibi characters about 90 pixels tall: desks reach their waist, shelves are about 1.5 times their height. Keep furniture simple and chunky, with fewer tiny props.
+- Scale all furniture for chibi characters about 90 pixels tall: desks reach their waist, shelves are about 1.5 times their height. Keep furniture simple and chunky. Keep details light: fewer tiny props, books and cables, and no windows anywhere so it feels like one cozy indoor studio.
 - Draw furniture from the same slightly-from-the-front 3/4 angle as the characters, with the same thick dark brown outlines and soft shading, and slightly muted colors so the characters stand out.
 Keep the floor in front of each desk and the corridor open. No people, no text, no labels, no logos. Same image size and aspect ratio as the plan.
 ```
