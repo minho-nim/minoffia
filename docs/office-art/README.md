@@ -64,25 +64,26 @@
 - **작업 순서:** 그림 받기 → 배경 지우기·크기 맞추기 → 팀 옆에 세워 비교 → 작업 브랜치 chore/office-art에 저장 → 다 모이면 앱에 한 번에 넣고 휴대폰·PC 데모 확인 → PR. 배포는 소유자가 말할 때.
 
 ## 사무실 배경 규칙 (다시 그릴 때)
-위치 안내 그림: `office-guide.png` (방 경계·앉는 자리·모니터·문·상태등 랙·메모판·휴게 자리)
+2026-12-01 소유자: 위치·가구·방 개수까지 바꿔도 됨. 그림을 먼저 받고 layout.ts 좌표를 그림에 맞춘다. 원래 그림·평면도는 올리지 않는다(그대로 따라 그림).
 
-- **파일·크기:** `src/assets/office/background.webp`(png·jpg도 됨). 가로 1200 × 세로 896, 비율 300:224. 앱 좌표는 이 그림을 1/4로 줄인 300×224 기준입니다.
-- **방 위치:** 리서치실 (8,6) 94×84 · 개발실 (108,6) 92×84 · 터미널실 (205,6) 87×84 · 기획실 (8,129) 109×86 · 휴게실 (190,129) 102×86. 그림에서는 4배(예: 리서치실 32,24부터 376×336).
-- **앉는 자리:** 노란 점이 캐릭터 발 위치입니다. 책상은 발보다 위쪽(뒤)에 있어야 캐릭터가 책상 앞에 앉은 것처럼 보입니다. 리서치 2 · 개발 4 · 터미널 2 · 기획 4자리.
-- **모니터 불빛:** 개발실 4대, 터미널실 2대의 화면 자리(하늘색 상자)에 앱이 불빛을 얹습니다. 그 위치에 모니터 화면이 있어야 합니다.
-- **상태등 랙:** 터미널실 위쪽 x 235·250.5·265.7(폭 14, 위 14.6, 높이 29.6)에 앱이 GitHub·Cloudflare·Supabase 상태등을 겹쳐 그립니다. 그 자리에 서버 랙이 있어야 합니다.
-- **문·길:** 방 문 앞(초록 점)과 가로 복도 높이 y=113을 따라 걷습니다. 문은 같은 자리에, 복도는 비워 둡니다. 출입문은 아래 가운데 (150,222).
-- **접수·메모판:** 미니엉은 복도 (150,140)에 서고, 그 아래 (122,143) 52×34에 앱이 메모판을 얹습니다. 그 자리는 바닥만 두고 가구를 놓지 않습니다.
-- **휴게 자리:** 휴게실 분홍 점 8곳(소파 앞 3, 안락의자 2, 바닥 3)에 쉬는 캐릭터가 섭니다. 소파·의자는 그 바로 위쪽에.
-- **글자 없음:** 방 이름표는 앱이 방 왼쪽 위에 따로 붙입니다. 그림에는 글자·로고를 넣지 않습니다.
-- **확인 방법:** 새 그림이 오면 원래 그림과 겹쳐 위 위치가 맞는지 봅니다. 조금 어긋나면 그림을 옮기고, 많이 어긋나면 layout.ts 좌표를 고칩니다(코드라 PR).
+- **바뀌어도 됨:** 방 위치·모양·크기, 가구 종류와 배치, 장식, 색. 방을 더 늘려도 됩니다(창고·회의실처럼 꾸미기만 하는 방).
+- **꼭 있어야 함:** 앱이 쓰는 다섯 공간: 리서치실(2자리), 개발실(책상 4개), 터미널실(서버 랙 3개 + 책상 2개), 기획실(테이블 + 의자 4개), 휴게실(8명 쉴 곳). 그리고 미니엉 접수 자리 + 메모판 빈 공간, 방을 잇는 복도와 문, 아래쪽 출입문.
+- **방 수 줄이기:** 다섯 공간을 합치거나 없애려면 앱의 역할·방 규칙(코드)을 함께 고쳐야 해서 따로 정합니다. 늘리는 건 그림만 바꾸면 됩니다.
+- **크기:** 가로:세로 4:3 정도(1200×896 권장). 휴대폰에서 작게 보이니 방마다 바닥색이 확실히 달라야 합니다.
+- **비워 둘 곳:** 책상 앞 바닥(캐릭터가 서는 곳)과 복도 가운데는 가구 없이. 그림에 글자·로고·사람은 넣지 않습니다(방 이름은 앱이 붙임).
+- **그 다음:** 그림이 오면 제가 방·자리·문·모니터·랙·휴게 자리 좌표를 새로 재서 layout.ts를 고칩니다(코드라 PR, 휴대폰·PC 데모 확인). 원래 그림은 쓰지 않습니다.
 
-### 사무실 프롬프트(한 장)
-원래 사무실 그림을 올리면 그대로 베껴서(저작권 문제 남음) 위치만 있는 평면도 `office-blockout.png`를 첫 사진으로 쓴다.
+### 사무실 프롬프트
 ```
-The first image is a simple flat layout plan of my office (top-down oblique view, 1200 x 896). Draw a brand-new, original, detailed cozy pixel art office from it. Follow the plan only for positions and sizes: rooms, walls, doors, corridor, and where each desk, chair, monitor, server rack, table, sofa, board and plant goes. Design every piece of furniture, the floor patterns, wall decorations and colors yourself, with new details, so it looks like a finished game map, not like the plan.
-Match the art style of the chibi characters in the second image: fine smooth pixels, thick dark brown outlines, soft shading, warm cute colors.
-Rooms: top left research room (wood floor, bookshelves, map and chart boards, a reading table on a rug, two desks), top middle dev room (blue carpet, four desks with two monitors each, a big code screen on the wall), top right server room (metal floor, five server racks with small status lights, two desks with monitors), bottom left planning room (yellow floor, a round table with four chairs, whiteboards, a pin board), bottom right lounge (green floor, a sofa, two armchairs, a coffee table, windows, plants). A beige corridor runs across the middle and down to the exit door at the bottom center.
-Same image size and aspect ratio as the plan. No people, no text, no labels, no logos. Keep the middle of the corridor empty floor, because the app draws characters and a memo board there.
+Design a brand-new, original cozy pixel art office map for my team of chibi characters (shown in the attached image). Match their art style: fine smooth pixels, thick dark brown outlines, soft shading, warm cute colors. Top-down oblique view like a cozy life-sim game map, wide image with a 4:3 aspect ratio (about 1200 x 896).
+You are free to choose the room layout, room shapes, furniture and decorations. It must include these areas, each easy to tell apart by its floor color and furniture, even when the image is shown small on a phone:
+1. Research room: bookshelves and a reading table, room for 2 workers at desks.
+2. Dev room: 4 desks with monitors, each with a chair in front.
+3. Server room: 3 tall server racks standing side by side with status lights, plus 2 desks with monitors.
+4. Planning room: one table with 4 chairs around it, whiteboards.
+5. Lounge: a sofa and armchairs, plants, space for about 8 people to relax.
+6. A reception spot near the middle with open floor space and an empty wall or floor area for a notice board.
+7. Corridors connecting every room through clear doorways, and one exit door at the bottom.
+Keep floors in front of desks and in corridors open so characters can stand there. No people, no text, no labels, no logos.
 ```
-방별 프롬프트·캐릭터 프롬프트: https://claude.ai/artifact/8LXNEPwE38F4BJWMQpxWrY
+캐릭터 프롬프트: https://claude.ai/artifact/8LXNEPwE38F4BJWMQpxWrY
