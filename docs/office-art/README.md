@@ -63,6 +63,8 @@
 - **스킨:** 같은 캐릭터의 다른 옷은 `docs/office-art/skins/`에 모읍니다. 갈아끼우는 기능은 아직 없습니다(나중에 팀 관리 탭에).
 - **작업 순서:** 그림 받기 → 배경 지우기·크기 맞추기 → 팀 옆에 세워 비교 → 작업 브랜치 chore/office-art에 저장 → 다 모이면 앱에 한 번에 넣고 휴대폰·PC 데모 확인 → PR. 배포는 소유자가 말할 때.
 
+- **앱 크기:** 새 캐릭터는 원본보다 약 10% 날씬해서, 앱에 넣을 때 캐릭터 키를 사무실 폭의 21/300 → **23/300**으로 올린다(`src/styles.css` `.agent.is-art img` height, 원본과 머리 크기 같게, 2026-12-01 소유자 "원본처럼").
+
 ## 사무실 배경 (새 배치)
 평면도 `office-plan.png`, 위치 표시 `office-plan-marks.png`, 좌표 원본 `office_plan.py`(SEATS·GLOW·RACKS·DOORS·LOUNGE·IDLE). 그림이 오면 이 값으로 src/office/layout.ts·OfficeView.tsx(RACK_X 등)를 바꾼다.
 
