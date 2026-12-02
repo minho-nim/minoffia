@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # 세션 노트를 옵시디언 보관함(minoffia-notes)의 '50 기록/세션/'에 올린다. main에는 직접 쓰지 않고 브랜치로 push한다
 # (보관함 Actions '세션 기록 받기'가 그 폴더의 노트만 main으로 옮긴다). 강제 push 없음.
-# 사용: save.sh <노트 파일> <파일 이름.md> [브랜치]
+# 사용: save.sh <노트 파일> <파일 이름.md> [브랜치] [폴더]
+# 폴더: 기본 "50 기록/세션", 그 밖에 "40 지식/코드 레시피"·"40 지식/오류 해결"·"40 지식/소유자 결정"만 허용
 set -euo pipefail
 note="${1:?노트 파일을 주세요}"
 name="${2:?파일 이름을 주세요}"
 branch="${3:-session-log/$(date -u +%Y%m%d-%H%M)-$RANDOM}"
+folder="${4:-50 기록/세션}"
+case "$folder" in "50 기록/세션"|"40 지식/코드 레시피"|"40 지식/오류 해결"|"40 지식/소유자 결정") ;; *) echo "폴더는 '50 기록/세션'·'40 지식/코드 레시피'·'40 지식/오류 해결'·'40 지식/소유자 결정'만 돼요" >&2; exit 2;; esac
 repo_url="${NOTES_REPO_URL:-https://github.com/minho-nim/minoffia-notes.git}"
 dir="${NOTES_DIR:-${TMPDIR:-/tmp}/minoffia-notes-session}"
 
@@ -28,13 +31,13 @@ if git -C "$dir" ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1;
 else
   git -C "$dir" checkout -q -B "$branch" origin/main
 fi
-mkdir -p "$dir/50 기록/세션"
-cp "$note" "$dir/50 기록/세션/$name"
-git -C "$dir" add "50 기록/세션/$name"
+mkdir -p "$dir/$folder"
+cp "$note" "$dir/$folder/$name"
+git -C "$dir" add "$folder/$name"
 if git -C "$dir" diff --cached --quiet; then echo "바뀐 것이 없어요(이미 올림)."; exit 0; fi
-git -C "$dir" -c user.name="${GIT_AUTHOR_NAME:-minoffia session}" -c user.email="${GIT_AUTHOR_EMAIL:-minoffia@users.noreply.github.com}" commit -q -m "세션 기록: ${name%.md}"
+git -C "$dir" -c user.name="${GIT_AUTHOR_NAME:-minoffia session}" -c user.email="${GIT_AUTHOR_EMAIL:-minoffia@users.noreply.github.com}" commit -q -m "${folder##*/}: ${name%.md}"
 for i in 1 2 3 4; do
-  if git -C "$dir" push -q -u origin "$branch"; then echo "올림: 50 기록/세션/$name (브랜치 $branch)"; exit 0; fi
+  if git -C "$dir" push -q -u origin "$branch"; then echo "올림: $folder/$name (브랜치 $branch)"; exit 0; fi
   sleep $((2 ** i))
 done
 echo "push하지 못했어요. 보고 끝에 노트를 붙이세요." >&2
