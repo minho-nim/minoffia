@@ -10,7 +10,7 @@ bg=Image.open(D+'office-new.png').convert('RGBA')
 bg=ImageEnhance.Contrast(ImageEnhance.Color(bg).enhance(.85)).enhance(.92)
 furn=json.load(open(D+'furniture/furniture.json'))
 WORK=[('search',97,310),('firecrawl',296,310),('studioA',585,184),('studioB',665,184),('codex',962,208),('claude',1047,208),('ci',865,750),('mina',612,545)]
-SPARE=[('oldmino',300,640),('game1',395,735),('game11',255,745),('game7',170,478),('game6',420,478),('game10',1000,478)]
+SPARE=[('oldmino',332,672),('game1',395,735),('game11',312,758),('game7',170,478),('game6',420,478),('game10',1000,478)]
 def render(people,out):
     im=bg.copy(); layers=[]
     for f in furn:
