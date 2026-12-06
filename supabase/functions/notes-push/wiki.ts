@@ -13,7 +13,9 @@ export function parseNote(path: string, text: string, max = 12000): Omit<Indexed
   const noFront = text.replace(/^---\n[\s\S]*?\n---\n?/, '');
   const heading = noFront.match(/^#\s+(.+)$/m)?.[1]?.trim();
   const title = (heading || path.split('/').pop()!.replace(/\.md$/, '')).slice(0, 200);
-  const links = [...new Set([...text.matchAll(/!?\[\[([^\]|#\\]+)/g)].map((m) => m[1].trim()).filter(Boolean))].slice(0, 200);
+  // 코드 블록·인라인 코드 안의 [[ ]]는 옵시디언도 링크로 보지 않는다(레시피의 [['열한', 11]] 같은 코드가 끊긴 링크로 잡히던 것)
+  const prose = text.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '');
+  const links = [...new Set([...prose.matchAll(/!?\[\[([^\]|#\\]+)/g)].map((m) => m[1].trim()).filter(Boolean))].slice(0, 200);
   return { path, title, body: noFront.trim().slice(0, max), links };
 }
 

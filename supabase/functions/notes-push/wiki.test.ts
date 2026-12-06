@@ -9,6 +9,11 @@ describe('LLM 위키 도우미', () => {
     expect(n.links).toEqual(['10 프로젝트/미노피아/위키', '그림.png', '없는 노트']);
   });
 
+  it('코드 블록·인라인 코드 안의 [[ ]]는 링크가 아니다', () => {
+    const n = parseNote('40 지식/코드 레시피/x.md', "# X\n```ts\nconst W = [['열한', 11]];\n```\n`[[가짜]]` 진짜 [[진짜 노트]]");
+    expect(n.links).toEqual(['진짜 노트']);
+  });
+
   it('링크 찾기(옵시디언 방식)', () => {
     const paths = ['10 프로젝트/미노피아/위키.md', '30 자료/웹/그림.png'];
     expect(resolves('10 프로젝트/미노피아/위키', paths)).toBe(true);
