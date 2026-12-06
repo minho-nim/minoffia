@@ -1,5 +1,5 @@
 {
- "_설명": "헤어·얼굴이 비슷한 캐릭터를 한 사람의 스킨으로 묶음(2026-12-06 소유자, 단발은 모두 미니엉). 첫 항목이 기본 그림. 파일: sprites/·spare/·skins/의 <이름>-stand|walk.png",
+ "_설명": "헤어·얼굴이 비슷한 캐릭터를 한 사람의 스킨으로 묶음(2026-12-06 소유자, 역할 시트 묶음으로 확정). 첫 항목이 기본 그림. 파일: sprites/·spare/·skins/의 <이름>-stand|walk.png",
  "mina": {
   "이름": "미니엉",
   "skins": [
@@ -8,10 +8,7 @@
    "mina-winter",
    "mina-berry",
    "mina-ponytail",
-   "mina-bun",
-   "game11",
-   "game1",
-   "game25"
+   "mina-bun"
   ]
  },
  "ci": {
@@ -26,31 +23,6 @@
   "skins": [
    "codex",
    "game5"
-  ]
- },
- "silver": {
-  "이름": "은발 남자(미배정)",
-  "skins": [
-   "oldmino",
-   "game4",
-   "game20",
-   "game21",
-   "game23"
-  ]
- },
- "glasses": {
-  "이름": "안경 회사원(미배정)",
-  "skins": [
-   "oldsearch",
-   "navyglasses"
-  ]
- },
- "whiteribbon": {
-  "이름": "흰 긴 생머리+리본(미배정)",
-  "skins": [
-   "game7",
-   "game14",
-   "game19"
   ]
  },
  "search": {
@@ -79,16 +51,6 @@
    "game12"
   ]
  },
- "braids": {
-  "이름": "땋은·묶은 머리(미배정)",
-  "skins": [
-   "game6",
-   "game16",
-   "game8",
-   "game17",
-   "game13"
-  ]
- },
  "studioA": {
   "이름": "Studio A",
   "skins": [
@@ -101,16 +63,51 @@
    "studioB"
   ]
  },
+ "silver": {
+  "이름": "은발 남자(미배정)",
+  "skins": [
+   "oldmino",
+   "game4",
+   "game20",
+   "game21",
+   "game23"
+  ]
+ },
+ "whitebob": {
+  "이름": "흰 단발(미배정)",
+  "skins": [
+   "game1",
+   "game25"
+  ]
+ },
+ "whiteribbon": {
+  "이름": "흰 긴 생머리+리본(미배정)",
+  "skins": [
+   "game7",
+   "game14",
+   "game19"
+  ]
+ },
+ "braids": {
+  "이름": "땋은·묶은 머리(미배정)",
+  "skins": [
+   "game6",
+   "game16",
+   "game8",
+   "game17"
+  ]
+ },
+ "ashbrown": {
+  "이름": "회갈색(미배정)",
+  "skins": [
+   "game11",
+   "game13"
+  ]
+ },
  "pinkglasses": {
   "이름": "분홍 안경(미배정)",
   "skins": [
    "game10"
-  ]
- },
- "bunglasses": {
-  "이름": "똥머리 안경(미배정)",
-  "skins": [
-   "bunglasses"
   ]
  }
 }
