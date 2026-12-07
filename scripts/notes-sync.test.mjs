@@ -219,3 +219,20 @@ describe('같은 프로젝트의 옛 이름(2026-12-07 소유자 "미니허브 �
     fs.rmSync(notes, { recursive: true, force: true });
   });
 });
+
+describe('일부 프로젝트만 지난 기록 채우기(2026-12-07 12-01 노트 사라짐)', () => {
+  it('목록에 없는 다른 프로젝트 폴더를 지우지 않는다', async () => {
+    const { execFileSync } = await import('node:child_process');
+    const notes = fs.mkdtempSync(path.join(os.tmpdir(), 'notes-keep-'));
+    const other = path.join(notes, '10 프로젝트', 'MINOVA');
+    fs.mkdirSync(path.join(other, '버전'), { recursive: true });
+    fs.writeFileSync(path.join(other, 'MINOVA.md'), '# MINOVA\n');
+    fs.writeFileSync(path.join(other, '버전', 'MINOVA v0.1.md'), '# v0.1\n');
+    const data = path.join(notes, 'data.json');
+    fs.writeFileSync(data, JSON.stringify({ projects: [{ name: '미노피아', versions: [{ v: '0.1.0', task: '일', date: '2026-12-01', agent: 'Claude' }], skills: [] }], skills: [] }));
+    execFileSync('node', [path.join(import.meta.dirname, 'notes-sync.mjs'), 'backfill', notes, '전체', data], { encoding: 'utf8' });
+    expect(fs.existsSync(path.join(other, 'MINOVA.md'))).toBe(true);
+    expect(fs.existsSync(path.join(other, '버전', 'MINOVA v0.1.md'))).toBe(true);
+    fs.rmSync(notes, { recursive: true, force: true });
+  });
+});

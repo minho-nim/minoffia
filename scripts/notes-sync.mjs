@@ -403,7 +403,9 @@ function removeOrphans(notes, names) {
   }
 }
 function writeBackfill(notes, data) {
-  removeOrphans(notes, new Set((data.projects ?? []).map((p) => canonicalProject(safeName(p.name)))));
+  // 2026-12-07: 일부 프로젝트만 채울 때(12-01 '미니허브' 하나) 목록에 없는 다른 프로젝트 폴더를 지웠다.
+  // 옛 이름은 canonicalProject로 합쳐지므로, 받은 목록이 '전체'라고 표시될 때만 정리한다.
+  if (data.all === true) removeOrphans(notes, new Set((data.projects ?? []).map((p) => canonicalProject(safeName(p.name)))));
   for (const p of data.projects ?? []) {
     const project = canonicalProject(safeName(p.name));
     const dir = path.join(notes, projectDir(project));
