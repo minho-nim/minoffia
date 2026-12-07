@@ -192,3 +192,30 @@ describe('위키에 보내지 않는 프로젝트(v0.8.37)', () => {
     expect(fs.existsSync(path.join(notes, '10 프로젝트', '2048 Puzzle Billiards'))).toBe(false);
   });
 });
+
+describe('같은 프로젝트의 옛 이름(2026-12-07 소유자 "미니허브 폴더가 다시 안 생기게")', () => {
+  const run = async (cmd, notes, name, file) => {
+    const { execFileSync } = await import('node:child_process');
+    execFileSync('node', [path.join(import.meta.dirname, 'notes-sync.mjs'), cmd, notes, name, file], { encoding: 'utf8' });
+  };
+  it("버전 노트를 '미니허브'로 보내도 '미니허브 (MiniHub)' 폴더·이름으로 쓴다", async () => {
+    const notes = fs.mkdtempSync(path.join(os.tmpdir(), 'notes-alias-'));
+    const entry = path.join(notes, 'entry.json');
+    fs.writeFileSync(entry, JSON.stringify({ v: '2026.12.07', task: '일', date: '2026-12-07', agent: 'Claude' }));
+    await run('version', notes, '미니허브', entry);
+    const dir = path.join(notes, '10 프로젝트', '미니허브 (MiniHub)');
+    expect(fs.existsSync(path.join(notes, '10 프로젝트', '미니허브'))).toBe(false);
+    expect(fs.existsSync(path.join(dir, '버전', '미니허브 (MiniHub) 2026.12.md'))).toBe(true);
+    expect(fs.existsSync(path.join(dir, '미니허브 (MiniHub) 버전.md'))).toBe(true);
+    fs.rmSync(notes, { recursive: true, force: true });
+  });
+  it("지난 기록 채우기를 '미니허브'로 돌려도 옛 폴더를 만들지 않는다", async () => {
+    const notes = fs.mkdtempSync(path.join(os.tmpdir(), 'notes-alias-'));
+    const data = path.join(notes, 'data.json');
+    fs.writeFileSync(data, JSON.stringify({ projects: [{ name: '미니허브', versions: [{ v: '2026.12.01', task: '일', date: '2026-12-01', agent: 'Claude' }], skills: [] }], skills: [] }));
+    await run('backfill', notes, '-', data);
+    expect(fs.existsSync(path.join(notes, '10 프로젝트', '미니허브'))).toBe(false);
+    expect(fs.existsSync(path.join(notes, '10 프로젝트', '미니허브 (MiniHub)', '버전', '미니허브 (MiniHub) 2026.12.md'))).toBe(true);
+    fs.rmSync(notes, { recursive: true, force: true });
+  });
+});

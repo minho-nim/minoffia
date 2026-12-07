@@ -21,7 +21,11 @@ export const WIKI_SKIP = ['테스트Repo', 'TestRepo', '2048 Puzzle Billiards', 
 /** 이 논리 경로(첫 칸 = 프로젝트 이름)를 보관함에 쓰지 않는가. 채팅은 '프로젝트/채팅/…'으로 온다 */
 export const skipPath = (logical) => WIKI_SKIP.includes(String(logical).split('/')[0]);
 
-export const projectDir = (name) => `${PROJECTS}/${SUB_PROJECTS[name] ?? name}`;
+/** 같은 프로젝트의 옛 이름 → 지금 이름(2026-12-07 소유자: 12-01 지난 기록 채우기가 '미니허브'로 돌아 폴더가 둘로 갈렸다) */
+export const PROJECT_ALIASES = { '미니허브': '미니허브 (MiniHub)' };
+export const canonicalProject = (name) => PROJECT_ALIASES[name] ?? name;
+
+export const projectDir = (name) => `${PROJECTS}/${SUB_PROJECTS[canonicalProject(name)] ?? canonicalProject(name)}`;
 
 const TOP = { 채팅: `${LOGS}/채팅`, 데일리: `${LOGS}/데일리`, 주간: `${LOGS}/주간`, 대화: `${LOGS}/대화`, 아이디어: `${SOURCES}/아이디어`, 결정: `${PROJECTS}/미노피아/결정`, 대시보드: BOARDS, 스킬: SHARED_DIRS.스킬, AI: SHARED_DIRS.AI, MCP: SHARED_DIRS.MCP, '내 메모': INBOX };
 const NEW_TOPS = [INBOX, PROJECTS, AREAS, SOURCES, KNOWLEDGE, LOGS, BOARDS, ARCHIVE];
