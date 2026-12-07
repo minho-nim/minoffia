@@ -5,7 +5,10 @@ import { AGENT_BY_ID, AGENTS } from '../domain/agents';
 import type { AgentId, Task } from '../domain/types';
 import type { AgentAssignment, WorkflowData } from '../domain/workflow-types';
 import { drawOffice } from './draw';
-import { EXIT, H, MEMO_BOARD, pathBetween, ROOMS, W, type Point, type Spot } from './layout';
+import { EXIT, H, HALL_Y, MEMO_BOARD, pathBetween, ROOMS, SPARE_SPOTS, W, type Point, type Spot } from './layout';
+import { dimAt, furnitureList } from './furniture';
+import { useSkinPrefs } from './skins';
+import { unassignedCharacters } from './unassigned';
 import { ACTIVITY_LABEL, buildScene, withResearch } from './scene';
 import { badgeFor } from './marks';
 import { speechFor, type Speech } from './speech';
@@ -39,15 +42,21 @@ interface Mover {
 
 const SPEED = 22; // 논리 픽셀/초. 천천히 걷는다.
 const pct = (v: number, total: number) => `${(v / total) * 100}%`;
-/** 터미널실 배경 서버 랙(2~4번째) 가운데 x와 크기(논리 좌표) */
-const RACK_X = [235.0, 250.5, 265.7];
+/** 터미널실 서버 랙 5개 중 가운데 3개의 가운데 x와 크기(논리 좌표, 새 배경 2026-12) */
+const RACK_X = [226.3, 241.0, 255.7];
 const RACK_W = 14;
-const RACK_TOP = 14.6;
-const RACK_H = 29.6;
+const RACK_TOP = 131;
+const RACK_H = 35;
+/** 랙 불빛은 서버 랙 가구(바닥선 166.5) 위에 얹는다 */
+const RACK_Z = 10 + 167 + 1;
+const FURNITURE = furnitureList();
 const RACK_TAG: Record<string, string> = { github: 'GH', cloudflare: 'CF', supabase: 'SB' };
 
 export function OfficeView({ tasks, assignments = [], selected, onSelect, workflow, onOpenTask, leave = [], lamps = [] }: Props) {
   const [lampOpen, setLampOpen] = useState<Lamp['id'] | null>(null);
+  // 팀 탭에서 스킨·미배정 표시를 바꾸면 다시 그린다(2026-12)
+  const skinPrefs = useSkinPrefs();
+  const spares = useMemo(() => unassignedCharacters().filter((c) => skinPrefs.shown.includes(c.id)), [skinPrefs]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const agentRefs = useRef(new Map<AgentId, HTMLButtonElement>());
   const movers = useRef(new Map<AgentId, Mover>());
@@ -206,11 +215,44 @@ export function OfficeView({ tasks, assignments = [], selected, onSelect, workfl
   return (
     <div className="office" aria-label="도트 오피스">
       <canvas ref={canvasRef} width={W} height={H} className="office-bg" aria-hidden="true" />
+      {FURNITURE.map((f) => (
+        <img
+          key={f.id}
+          className="furniture"
+          src={f.src}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          style={{ left: pct(f.x, W), top: pct(f.y, H), width: pct(f.w, W), height: pct(f.h, H), zIndex: 10 + Math.round(f.base), ['--dim' as string]: dimAt(f.x + f.w / 2, f.y + f.h / 2) }}
+        />
+      ))}
+      {ROOMS.flatMap((r) =>
+        r.seats
+          .filter((st) => st.glow && scene.some((x) => x.seatId === st.id))
+          .map((st) => (
+            // 실제 작업 중인 자리 모니터 불빛: 책상 가구 위, 그 자리 캐릭터 뒤
+            <span
+              key={st.id}
+              className="seat-glow"
+              aria-hidden="true"
+              style={{ left: pct(st.glow!.x, W), top: pct(st.glow!.y, H), width: pct(st.glow!.w, W), height: pct(st.glow!.h, H), zIndex: 10 + Math.round(st.y) - 1 }}
+            />
+          )),
+      )}
+      {spares.map((c, i) => {
+        const spot = SPARE_SPOTS[i % SPARE_SPOTS.length];
+        return (
+          <span key={c.id} className="agent is-art is-spare" title={`미배정 · ${c.label}`} style={{ left: pct(spot.x, W), top: pct(spot.y, H), zIndex: 10 + Math.round(spot.y) }}>
+            <img src={c.stand} alt={`미배정 캐릭터 ${c.label}`} draggable={false} />
+          </span>
+        );
+      })}
       {ROOMS.map((r) => (
         <span
           key={r.id}
           className="room-tag"
-          style={{ left: pct(r.rect.x + 2, W), top: pct(r.rect.y + 2, H), background: r.tag }}
+          // 아래층 방 이름표는 커피 카운터·서버 랙 가구 위에 보이게(2026-12). 위층은 그대로(말풍선을 가리지 않게)
+          style={{ left: pct(r.rect.x + 2, W), top: pct(r.rect.y + 2, H), background: r.tag, zIndex: r.rect.y > HALL_Y ? RACK_Z : undefined }}
         >
           {r.label}
         </span>
@@ -226,7 +268,7 @@ export function OfficeView({ tasks, assignments = [], selected, onSelect, workfl
                 key={l.id}
                 type="button"
                 className={`rack lamp-${l.state}${lampOpen === l.id ? ' is-open' : ''}`}
-                style={{ left: pct(RACK_X[i] - RACK_W / 2, W), top: pct(RACK_TOP, H), width: pct(RACK_W, W), height: pct(RACK_H, H) }}
+                style={{ left: pct(RACK_X[i] - RACK_W / 2, W), top: pct(RACK_TOP, H), width: pct(RACK_W, W), height: pct(RACK_H, H), zIndex: RACK_Z }}
                 aria-label={`${l.label} 서버: ${l.detail}`}
                 title={`${l.label}: ${l.detail}`}
                 onClick={() => setLampOpen(lampOpen === l.id ? null : l.id)}
@@ -238,7 +280,7 @@ export function OfficeView({ tasks, assignments = [], selected, onSelect, workfl
               </button>
             ))}
             {open && (
-              <p className="lamp-detail" style={{ right: pct(W - 290, W), top: pct(RACK_TOP + RACK_H + 9, H) }}>
+              <p className="lamp-detail" style={{ right: pct(W - 290, W), top: pct(RACK_TOP + RACK_H + 9, H), zIndex: RACK_Z + 60 }}>
                 <b>{open.label}</b> {open.detail}
               </p>
             )}

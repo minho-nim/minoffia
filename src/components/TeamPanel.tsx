@@ -25,8 +25,33 @@ export function uncovered(leave: AgentId[]): string[] {
 }
 import { spriteFor } from '../office/sprites';
 import { unassignedCharacters } from '../office/unassigned';
+import { characterUrl } from '../office/assets';
+import { AGENT_SKINS, setSkin, setSpareShown, skinUrl, useSkinPrefs } from '../office/skins';
 
-const UNASSIGNED = unassignedCharacters();
+/** 스킨 미리보기 그림: 기본 그림은 characters/, 나머지는 skins/ */
+const thumb = (group: string, name: string) =>
+  (group in AGENT_SKINS && (AGENT_SKINS as Record<string, string[]>)[group][0] === name ? characterUrl(group as AgentId, 'stand') : skinUrl(name, 'stand')) ?? '';
+
+/** 한 사람의 옷장: 누르면 그 그림으로 바뀐다(이 기기에만 저장) */
+function SkinRow({ group, name, skins, current }: { group: string; name: string; skins: string[]; current: string }) {
+  return (
+    <div className="skin-row" role="radiogroup" aria-label={`${name} 그림 고르기`}>
+      {skins.map((sk, i) => (
+        <button
+          key={sk}
+          type="button"
+          role="radio"
+          aria-checked={sk === current}
+          className={`skin-pick${sk === current ? ' is-on' : ''}`}
+          onClick={() => setSkin(group, sk)}
+          title={`${name} ${i + 1}번 그림`}
+        >
+          <img src={thumb(group, sk)} alt={`${name} ${i + 1}번`} draggable={false} />
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /**
  * 팀 관리 탭(v0.4.40, 소유자 2026-11-01): 근무 칸 · 가운데 옮기기 버튼 · 휴가 칸.
@@ -36,6 +61,8 @@ const UNASSIGNED = unassignedCharacters();
  */
 export function TeamPanel({ snap, onSetLeave, loadKeys }: { snap: Snapshot; onSetLeave: (agent: AgentId, onLeave: boolean) => void; loadKeys?: () => Promise<KeyStatus[]> }) {
   const leave = snap.leave ?? [];
+  const prefs = useSkinPrefs();
+  const spares = unassignedCharacters();
   const [picked, setPicked] = useState<Set<AgentId>>(() => new Set());
   const [over, setOver] = useState<'work' | 'leave' | null>(null);
   const working = LEAVE_AGENTS.filter((id) => !leave.includes(id));
@@ -152,15 +179,32 @@ export function TeamPanel({ snap, onSetLeave, loadKeys }: { snap: Snapshot; onSe
         </div>
         {column('leave', away)}
       </div>
-      {UNASSIGNED.length > 0 && (
+      <section className="team-skins" aria-label="캐릭터 그림">
+        <h3>캐릭터 그림</h3>
+        <p className="muted small">사무실에서 보일 그림을 골라요. 이 기기에만 저장돼요.</p>
+        <ul>
+          {AGENTS.filter((a) => (AGENT_SKINS[a.id]?.length ?? 0) > 1).map((a) => (
+            <li key={a.id}>
+              <b>{a.name}</b>
+              <SkinRow group={a.id} name={a.name} skins={AGENT_SKINS[a.id]} current={prefs.skin[a.id] ?? AGENT_SKINS[a.id][0]} />
+            </li>
+          ))}
+        </ul>
+      </section>
+      {spares.length > 0 && (
         <section className="team-unassigned" aria-label="미배정 캐릭터">
           <h3>
-            미배정 캐릭터 <span className="num num-count">{UNASSIGNED.length}</span>
+            미배정 캐릭터 <span className="num num-count">{spares.length}</span>
           </h3>
+          <p className="muted small">아직 맡은 AI가 없어요. 켜면 사무실 가로 복도에 서 있어요.</p>
           <ul>
-            {UNASSIGNED.map((c) => (
+            {spares.map((c) => (
               <li key={c.id}>
-                <img className="is-art" src={c.stand} alt="미배정 캐릭터" />
+                <label className="spare-show">
+                  <input type="checkbox" checked={prefs.shown.includes(c.id)} onChange={(e) => setSpareShown(c.id, e.target.checked)} />
+                  <b>{c.label}</b> 사무실에 세우기
+                </label>
+                {c.skins.length > 1 ? <SkinRow group={c.id} name={c.label} skins={c.skins} current={c.skin} /> : <img className="is-art" src={c.stand} alt={`미배정 캐릭터 ${c.label}`} />}
               </li>
             ))}
           </ul>

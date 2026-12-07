@@ -59,10 +59,10 @@ describe('buildScene', () => {
 describe('pathBetween', () => {
   it('방에서 방으로는 문과 복도를 거친다', () => {
     const from = { ...ROOM_BY_ID.dev.seats[0], zone: 'dev' as const };
-    const to = { x: 240, y: 200, zone: 'lounge' as const };
+    const to = { x: 80, y: 192, zone: 'lounge' as const };
     const path = pathBetween(from, to);
     expect(path[0]).toEqual(ROOM_BY_ID.dev.door.inside);
-    expect(path.at(-1)).toEqual({ x: 240, y: 200 });
+    expect(path.at(-1)).toEqual({ x: 80, y: 192 });
     expect(path).toContainEqual(ROOM_BY_ID.lounge.door.outside);
   });
 
@@ -70,8 +70,8 @@ describe('pathBetween', () => {
     expect(pathBetween({ x: 1, y: 1, zone: 'dev' }, { x: 5, y: 5, zone: 'dev' })).toEqual([{ x: 5, y: 5 }]);
   });
 
-  it('아래 두 방(기획실↔휴게실) 사이는 가로 복도를 찍지 않고 바로 간다', () => {
-    const path = pathBetween({ x: 60, y: 190, zone: 'planning' }, { x: 240, y: 200, zone: 'lounge' });
+  it('아래 두 방(휴게실↔터미널실) 사이는 가로 복도를 찍지 않고 바로 간다', () => {
+    const path = pathBetween({ x: 80, y: 192, zone: 'lounge' }, { x: 246, y: 176, zone: 'terminal' });
     expect(path.every((p) => p.y > 113)).toBe(true);
   });
 });

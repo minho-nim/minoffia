@@ -43,87 +43,98 @@ const seat = (room: RoomId, i: number, x: number, y: number, mx: number, my: num
 });
 
 export const ROOMS: RoomDef[] = [
+  // 새 배경(2026-12, 소유자): 위 리서치·기획·개발 / 아래 휴게·터미널 / 가운데 복도·접수. 좌표는 docs/office-art/office_coords.md(그림 px ÷ 4)
   {
     id: 'research',
     label: '리서치실',
     tag: '#e0894a',
-    rect: { x: 8, y: 6, w: 94, h: 84 },
-    door: { inside: { x: 54, y: 84 }, outside: { x: 54, y: HALL_Y } },
-    seats: [seat('research', 0, 54, 77, 50, 52), seat('research', 1, 85, 77, 80, 76)],
-    idle: { x: 30, y: 80 },
-  },
-  {
-    id: 'dev',
-    label: '개발실',
-    tag: '#4f8fe0',
-    rect: { x: 108, y: 6, w: 92, h: 84 },
-    door: { inside: { x: 150, y: 84 }, outside: { x: 150, y: HALL_Y } },
-    seats: [
-      seat('dev', 0, 130, 52, 123, 26, { x: 123, y: 26, w: 16, h: 6 }),
-      seat('dev', 1, 174, 52, 163, 26, { x: 164, y: 26, w: 16, h: 6 }),
-      seat('dev', 2, 130, 82, 123, 57, { x: 123, y: 57, w: 16, h: 6 }),
-      seat('dev', 3, 174, 82, 163, 57, { x: 164, y: 57, w: 16, h: 6 }),
-    ],
-    idle: { x: 152, y: 66 },
-  },
-  {
-    id: 'terminal',
-    label: '터미널실 · CI',
-    tag: '#8a939c',
-    rect: { x: 205, y: 6, w: 87, h: 84 },
-    door: { inside: { x: 250, y: 84 }, outside: { x: 250, y: HALL_Y } },
-    seats: [
-      seat('terminal', 0, 222, 67, 211, 66, { x: 210, y: 66, w: 19, h: 7 }),
-      seat('terminal', 1, 274, 67, 260, 66, { x: 260, y: 66, w: 20, h: 8 }),
-    ],
-    idle: { x: 246, y: 58 },
+    rect: { x: 8, y: 6, w: 84, h: 84 },
+    door: { inside: { x: 50, y: 86 }, outside: { x: 50, y: HALL_Y } },
+    // 책상 뒤에 앉는다(PC 책상이 앞을 가린다)
+    seats: [seat('research', 0, 24.25, 77.5, 20, 76), seat('research', 1, 74, 77.5, 80, 76)],
+    idle: { x: 50, y: 80 },
   },
   {
     id: 'planning',
     label: '기획실',
     tag: '#e3b23c',
-    rect: { x: 8, y: 129, w: 109, h: 86 },
-    door: { inside: { x: 108, y: 166 }, outside: { x: 126, y: 166 } },
+    rect: { x: 96, y: 6, w: 100, h: 84 },
+    door: { inside: { x: 146, y: 86 }, outside: { x: 146, y: HALL_Y } },
+    // 기획 테이블 뒤 세 자리 + 오른쪽 한 자리
     seats: [
-      seat('planning', 0, 59, 168, 55, 172),
-      seat('planning', 1, 42, 181, 44, 176),
-      seat('planning', 2, 77, 181, 64, 176),
-      seat('planning', 3, 59, 199, 55, 182),
+      seat('planning', 0, 126.25, 46, 128, 50),
+      seat('planning', 1, 146.25, 46, 146, 50),
+      seat('planning', 2, 166.25, 46, 162, 50),
+      seat('planning', 3, 183.75, 57.5, 176, 56),
     ],
-    idle: { x: 92, y: 202 },
+    idle: { x: 186, y: 82 },
+  },
+  {
+    id: 'dev',
+    label: '개발실',
+    tag: '#4f8fe0',
+    rect: { x: 200, y: 6, w: 92, h: 84 },
+    door: { inside: { x: 246, y: 86 }, outside: { x: 246, y: HALL_Y } },
+    // 2×2 책상, 화면이 우리 쪽이라 캐릭터는 책상 앞에 선다
+    seats: [
+      seat('dev', 0, 240.5, 52, 228, 26, { x: 228, y: 26, w: 13.5, h: 7 }),
+      seat('dev', 1, 261.75, 52, 249.25, 26, { x: 249.25, y: 26, w: 13.75, h: 7 }),
+      seat('dev', 2, 241, 83.5, 228, 57, { x: 228, y: 57, w: 14, h: 7 }),
+      seat('dev', 3, 262.25, 83.5, 249.5, 57, { x: 249.5, y: 57, w: 14, h: 7 }),
+    ],
+    idle: { x: 222, y: 70 },
   },
   {
     id: 'lounge',
     label: '휴게실',
     tag: '#5fae6e',
-    rect: { x: 190, y: 129, w: 102, h: 86 },
-    door: { inside: { x: 190, y: 166 }, outside: { x: 172, y: 166 } },
+    rect: { x: 8, y: 129, w: 109, h: 86 },
+    door: { inside: { x: 113, y: 166 }, outside: { x: 126, y: 166 } },
     seats: [],
-    idle: { x: 240, y: 204 },
+    idle: { x: 90, y: 152 },
+  },
+  {
+    id: 'terminal',
+    label: '터미널실 · CI',
+    tag: '#8a939c',
+    rect: { x: 190, y: 129, w: 102, h: 86 },
+    door: { inside: { x: 194, y: 166 }, outside: { x: 180, y: 166 } },
+    // 왼쪽·오른쪽 일자 책상 뒤
+    seats: [seat('terminal', 0, 216.25, 187.5, 210, 190), seat('terminal', 1, 278, 187.5, 272, 190)],
+    idle: { x: 246, y: 176 },
   },
 ];
 
 export const ROOM_BY_ID = Object.fromEntries(ROOMS.map((r) => [r.id, r])) as Record<RoomId, RoomDef>;
 
-/** 휴게실 쉬는 자리. 소파 앞 3자리, 안락의자 2자리, 바닥 2자리. */
+/** 휴게실 쉬는 자리. 커피 카운터 앞 2자리, 바닥·러그 6자리(소파·탁자에 가리지 않게). */
 export const LOUNGE_SPOTS: Point[] = [
-  { x: 231, y: 171 },
-  { x: 244, y: 171 },
-  { x: 257, y: 171 },
-  { x: 218, y: 187 },
-  { x: 283, y: 187 },
-  { x: 265, y: 204 },
-  { x: 205, y: 205 },
-  // v0.7.53 Firecrawl이 들어와 8명: 쉴 자리 하나 더
-  { x: 235, y: 205 },
+  { x: 40, y: 165 },
+  { x: 54, y: 165 },
+  { x: 72, y: 172 },
+  { x: 86, y: 176 },
+  { x: 104, y: 178 },
+  { x: 80, y: 192 },
+  { x: 68, y: 201 },
+  { x: 84, y: 210 },
 ];
 
-/** 복도 메모 보드 바로 위(가로 복도 쪽), 미니엉이 서는 자리. 보드 아래에 서면 대기열을 가려서 옮겼다(v0.4.30). */
-export const RECEPTION: Point = { x: 150, y: 140 };
+/** 미배정 캐릭터를 사무실에 세울 때 서는 자리(가로 복도, 문 앞 길은 비움). */
+export const SPARE_SPOTS: Point[] = [
+  { x: 22, y: 120 },
+  { x: 75, y: 120 },
+  { x: 108, y: 120 },
+  { x: 196, y: 120 },
+  { x: 222, y: 120 },
+  { x: 272, y: 120 },
+];
+
+/** 접수 데스크 뒤, 미니엉이 서는 자리(데스크가 가슴 아래를 가린다). */
+export const RECEPTION: Point = { x: 153, y: 136 };
 /** 사무실 아래쪽 출입문. 휴가 가는 AI는 여기로 나가 사라지고, 돌아오면 여기서 들어온다(v0.4.39). */
-export const EXIT: Point = { x: 150, y: 222 };
+export const EXIT: Point = { x: 153, y: 222 };
 /** 복도 메모 보드(HTML 오버레이) 위치. */
-export const MEMO_BOARD = { x: 122, y: 143, w: 52, h: 34 };
+export const MEMO_BOARD = { x: 127, y: 150, w: 52, h: 34 };
 
 export type Zone = RoomId | 'corridor';
 
