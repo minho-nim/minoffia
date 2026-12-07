@@ -2,13 +2,21 @@
 # 세션 노트를 옵시디언 보관함(minoffia-notes)의 '50 기록/세션/'에 올린다. main에는 직접 쓰지 않고 브랜치로 push한다
 # (보관함 Actions '세션 기록 받기'가 그 폴더의 노트만 main으로 옮긴다). 강제 push 없음.
 # 사용: save.sh <노트 파일> <파일 이름.md> [브랜치] [폴더]
-# 폴더: 기본 "50 기록/세션", 그 밖에 "40 지식/코드 레시피"·"40 지식/오류 해결"·"40 지식/소유자 결정"만 허용
+# 폴더: 기본 "50 기록/세션", 그 밖에 "40 지식/코드 레시피"·"40 지식/오류 해결"·"40 지식/소유자 결정",
+#       그리고 "10 프로젝트/<프로젝트>[/<앱>]"(파일 이름이 '… 지금 상태.md'일 때만)
 set -euo pipefail
 note="${1:?노트 파일을 주세요}"
 name="${2:?파일 이름을 주세요}"
 branch="${3:-session-log/$(date -u +%Y%m%d-%H%M)-$RANDOM}"
 folder="${4:-50 기록/세션}"
-case "$folder" in "50 기록/세션"|"40 지식/코드 레시피"|"40 지식/오류 해결"|"40 지식/소유자 결정") ;; *) echo "폴더는 '50 기록/세션'·'40 지식/코드 레시피'·'40 지식/오류 해결'·'40 지식/소유자 결정'만 돼요" >&2; exit 2;; esac
+case "$folder" in
+  "50 기록/세션"|"40 지식/코드 레시피"|"40 지식/오류 해결"|"40 지식/소유자 결정") ;;
+  "10 프로젝트/"*)
+    case "$folder" in *..*|*//*|*/) echo "폴더가 올바르지 않아요: $folder" >&2; exit 2;; esac
+    case "$name" in *" 지금 상태.md"|*" 지금 상태") ;; *) echo "프로젝트 폴더에는 '… 지금 상태.md'만 올려요" >&2; exit 2;; esac
+    [ "$(printf '%s' "$folder" | tr -cd '/' | wc -c)" -le 2 ] || { echo "프로젝트 폴더는 두 단계까지만 돼요" >&2; exit 2; };;
+  *) echo "폴더는 '50 기록/세션'·'40 지식/코드 레시피'·'40 지식/오류 해결'·'40 지식/소유자 결정'·'10 프로젝트/…'(지금 상태)만 돼요" >&2; exit 2;;
+esac
 repo_url="${NOTES_REPO_URL:-https://github.com/minho-nim/minoffia-notes.git}"
 dir="${NOTES_DIR:-${TMPDIR:-/tmp}/minoffia-notes-session}"
 
@@ -28,6 +36,8 @@ git -C "$dir" fetch -q origin +refs/heads/main:refs/remotes/origin/main || { ech
 if git -C "$dir" ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
   git -C "$dir" fetch -q origin "$branch"
   git -C "$dir" checkout -q -B "$branch" FETCH_HEAD
+  # main의 최신을 받아 둔다(보관함 Actions가 '지금 상태'를 덮지 않으려고 갈라진 지점을 본다). 충돌하면 그대로 둔다
+  git -C "$dir" -c user.name=minoffia -c user.email=minoffia@users.noreply.github.com merge -q --no-edit origin/main >/dev/null 2>&1 || git -C "$dir" merge --abort >/dev/null 2>&1 || true
 else
   git -C "$dir" checkout -q -B "$branch" origin/main
 fi
