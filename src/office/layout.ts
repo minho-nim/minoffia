@@ -142,6 +142,37 @@ export interface Spot extends Point {
   zone: Zone;
 }
 
+/** 접수 데스크 앞판(걸어서 지나가면 안 되는 곳). 미니엉은 그 뒤(y 136)에 선다. */
+export const RECEPTION_DESK = { x: 134, y: 138, w: 38, h: 11 };
+
+function crossesDesk(a: Point, b: Point): boolean {
+  const d = RECEPTION_DESK;
+  const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y));
+  for (let i = 0; i <= n; i++) {
+    const t = n ? i / n : 0;
+    const x = a.x + (b.x - a.x) * t;
+    const y = a.y + (b.y - a.y) * t;
+    if (x > d.x && x < d.x + d.w && y > d.y && y < d.y + d.h) return true;
+  }
+  return false;
+}
+
+/** 데스크를 가로지르는 구간은 가까운 쪽(왼쪽·오른쪽) 옆길로 돌아간다(2026-12-07 소유자 "데스크 좌우로 갈라져서"). */
+function aroundDesk(start: Point, pts: Point[]): Point[] {
+  const d = RECEPTION_DESK;
+  const out: Point[] = [];
+  let prev = start;
+  for (const p of pts) {
+    if (crossesDesk(prev, p)) {
+      const lane = (prev.x + p.x) / 2 <= d.x + d.w / 2 ? d.x - 6 : d.x + d.w + 6;
+      out.push({ x: lane, y: prev.y }, { x: lane, y: p.y });
+    }
+    out.push(p);
+    prev = p;
+  }
+  return out;
+}
+
 /** 방과 방 사이는 문 → 복도(가로 복도 경유) → 문 순서로 걷는다. */
 export function pathBetween(from: Spot, to: Spot): Point[] {
   if (from.zone === to.zone) return [{ x: to.x, y: to.y }];
@@ -167,5 +198,5 @@ export function pathBetween(from: Spot, to: Spot): Point[] {
     if (end.y !== HALL_Y) pts.push({ x: end.x, y: HALL_Y });
   }
   pts.push(...tail, { x: to.x, y: to.y });
-  return pts;
+  return aroundDesk(from, pts);
 }
