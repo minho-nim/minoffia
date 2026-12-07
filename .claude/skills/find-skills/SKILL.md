@@ -1,6 +1,8 @@
 ---
 name: find-skills
 description: 스킬 찾기. "~하는 스킬 있어?", "~ 스킬 찾아줘", "이런 것도 할 수 있어?"처럼 할 일을 돕는 스킬을 찾거나 기능을 늘리고 싶어 할 때 쓴다. skills.sh와 `npx skills find`로 찾아 설치 수·출처·라이선스·위험을 보여 주고, 설치는 소유자 승인 뒤에만 한다.
+metadata:
+  minoffia-category: 도구
 ---
 
 # 스킬 찾기
