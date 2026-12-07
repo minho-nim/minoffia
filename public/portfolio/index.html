@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@600&display=swap">
 <style>
-/* 레이아웃: 앱 그대로의 갈색 머리띠 + 크림 바탕, 픽셀 캐릭터가 등장인물. 인재상(혁신가·도전가·성취가) 순서로 읽힌다 */
+/* 레이아웃: 앱 그대로의 갈색 머리띠 + 크림 바탕, 픽셀 캐릭터가 등장인물. 바꾸고 싶었던 것 → 직접 부딪힌 것 → 결과 순서로 읽힌다 */
 :root {
   --bg:#fbf6ec; --panel:#fffdf8; --ink:#2a2420; --muted:#6f6359; --line:#e6dccb; --accent:#c8652a; --head:#3b2a1f; --head-ink:#fbf1e3; --gate:#fde6d3;
   --display:"IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif; --body:"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif; --num:"JetBrains Mono",ui-monospace,monospace;
@@ -198,7 +198,7 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
   </div>
 </section>
 <section>
-  <span class="tag">혁신가 · 바꾸고 싶었던 것</span>
+  <span class="tag">바꾸고 싶었던 것</span>
   <h2>AI를 쓰는 방식부터 바꾸고 싶었습니다</h2>
   <p class="quote">"AI를 효율적으로 쓰고, 토큰을 아끼고, 더 고도화하고 싶었습니다."</p>
   <p>AI가 여럿인데 사람이 그 사이를 오가며 글을 옮기고 같은 설명을 몇 번씩 다시 했고, 결과가 맞는지 혼자 확인했습니다. 코딩을 몰라도 AI에게 일을 맡길 수는 있지만, <b>맡기는 방식</b>이 비효율이었습니다. 그래서 사람은 결정만 하고, 나머지는 AI끼리 나눠 하는 사무실을 만들었습니다.</p>
@@ -386,14 +386,14 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
 </div>
 
 <section>
-  <span class="tag">도전가 · 직접 부딪힌 것</span>
+  <span class="tag">직접 부딪힌 것</span>
   <h2>모르는 것은 배우면서, 안 되면 방향을 바꾸면서 만들었습니다</h2>
   <p>항목마다 그때 쓴 역량을 붙였습니다.</p>
   <ol class="timeline"><li><h3>시작 <span class="skill">문제 정의</span></h3><p>여러 AI 사이에서 글을 옮기고 같은 설명을 되풀이하는 시간이 가장 아까웠습니다. 코딩 지식 없이, 제 역할은 요청과 승인으로 좁히고 나머지는 AI에게 나눠 맡기는 사무실을 만들기로 했습니다.</p></li><li><h3>승인은 고칠 수 없는 기록으로 <span class="skill">절차 설계</span></h3><p>승인·기획서·결과는 추가만 되는 기록으로 쌓고 순서는 DB가 지키게 했습니다. "배정했다"와 "실행됐다"를 나눠 확인한 상태만 화면에 보여 줍니다.</p></li><li><h3>토큰(AI 사용량) 아끼기 <span class="skill">비용 관리</span></h3><p>늘 지킬 규칙은 각 저장소에 두고 지시서에는 할 일만 쓰게 바꿨습니다. 지시서가 4,144자에서 909자로 줄었습니다. 규칙으로 판단할 수 있는 일에는 AI를 부르지 않습니다.</p></li><li><h3>직접 시험하고 방향 바꾸기 <span class="skill">직접 검증</span></h3><p>무료 Gemini 키로 웹 검색이 되는지 모델 24개를 직접 시험했지만 모두 안 됐습니다. 그래서 찾기는 Tavily, 본문 읽기는 Firecrawl, 정리는 Gemini로 나눴습니다. 카드 등록이 필요한 Exa와 써 보니 쓰이지 않던 Grok·"Gemini 쉬운 개발"은 뺐습니다.</p></li><li><h3>일하는 방법을 한곳에 <span class="skill">재사용 설계</span></h3><p>AI가 꺼내 쓰는 작업 설명서(스킬) 34개를 한 저장소에서 관리합니다. 원본을 고치면 버튼 한 번으로 11개 프로젝트가 최신이 되고 모든 프로젝트의 PR(변경 묶음)에는 UI 코드 검사가 돌아 빠진 상태·접근성 문제를 알려 줍니다.</p></li><li><h3>기억을 위키로 <span class="skill">운영 중 문제 해결</span></h3><p>배포할 때마다 버전 노트가 옵시디언 보관함에 쌓이고 AI는 목차부터 읽어 필요한 노트만 엽니다. 처음 돌렸을 때 점검이 멀쩡한 노트를 문제로 잡아 업무 노트를 지우는 버그가 있었는데 실제 운영 기록을 보고 고쳤습니다.</p></li><li><h3>보기 전에 고르기 <span class="skill">선택과 결정</span></h3><p>화면을 바꾸기 전에 시안 두세 개를 먼저 그려 보고 하나를 골라 만듭니다. 점검 결과의 근거 바구니와 관계 지도의 별자리 보기가 이렇게 나왔습니다.</p></li><li><h3>직접 보안 감사 <span class="skill">보안</span></h3><p>정찰 → 취약점 찾기 → 검증 순서로 감사를 돌려 기획 제출 API가 다른 종류의 제출표까지 받던 문제를 찾아 고치고 배포했습니다.</p></li><li><h3>그림도 출처부터 <span class="skill">저작권 판단</span></h3><p>사무실 그림을 새로 만들면서 출처가 분명하지 않은 원본 그림은 분위기만 참고하고 픽셀은 가져오지 않았습니다. 가구를 한 점씩 따로 얹어 캐릭터가 책상 뒤에 서면 책상이 앞을 가리게 했고 어울리지 않는 소품은 넣었다가 뺐습니다.</p></li><li><h3>앱 밖으로 <span class="skill">확장</span></h3><p>앱을 쓰지 않는 개발에서도 같은 스킬과 기억을 쓰도록 키트로 묶어 9개 프로젝트에 설치했습니다. PR 첫 줄에 '왜'를 쓰게 해 그렇게 한 이유까지 남깁니다.</p></li></ol>
 </section>
 
 <section>
-  <span class="tag">성취가 · 결과</span>
+  <span class="tag">결과</span>
   <h2>40일 동안 한 것</h2>
   <div class="stats"><div class="stat"><b>40일</b><span>매일 쓰며 고친 기간</span></div><div class="stat"><b>881</b><span>자동 시험</span></div><div class="stat"><b>6건</b><span>요청부터 배포까지 끝낸 업무</span></div><div class="stat"><b>0원</b><span>추가 비용</span></div></div>
   <p class="small-stats">변경 568번(PR) · 버전 기록 305 · 코드 약 5.3만 줄 · 서버 함수 36 · DB 변경 72 · 코드 레시피 60</p>
