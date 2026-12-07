@@ -11,7 +11,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/추가_비용-0원-e07a3a?style=flat-square" alt="추가 비용 0원">
   <img src="https://img.shields.io/badge/사람_승인-3번-3b2a1e?style=flat-square" alt="사람 승인 3번">
-  <img src="https://img.shields.io/badge/AI_팀원-7명-4a7bd0?style=flat-square" alt="AI 팀원 7명">
+  <img src="https://img.shields.io/badge/AI_팀원-8명-4a7bd0?style=flat-square" alt="AI 팀원 8명">
   <img src="https://img.shields.io/badge/코딩_경험-없음-6e5a48?style=flat-square" alt="코딩 경험 없음">
 </p>
 
@@ -22,8 +22,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/office.gif" width="720" alt="미노피아 사무실 — 체험 업무가 진행되는 동안 말풍선(조사 → 기획 → 계획 → 개발)이 실제 업무 상태를 따라 바뀝니다">
-  <br><sub>데모판에서 녹화한 실제 화면. 캐릭터 위치와 말풍선은 꾸며낸 움직임 없이 업무 상태만 따릅니다.</sub>
+  <img src="docs/screenshots/office.png" width="720" alt="미노피아 사무실 — 방마다 AI가 맡은 일을 하고, 접수 데스크 옆에 기다리는 업무가 쌓입니다">
+  <br><sub>데모판의 실제 화면(예시 데이터, v0.8.39). 캐릭터 위치와 말풍선은 꾸며낸 움직임 없이 업무 상태만 따릅니다.</sub>
 </p>
 
 ## 한눈에
@@ -33,7 +33,8 @@
 - **AI가 AI를 검증** — 결과 하나를 AI 셋이 같은 항목, 다른 관점으로 채점하고, 기준 미달이면 사람에게 오기 전에 다시 개발합니다.
 - **그림부터 고르기** — 기획서가 나오면 Gemini 둘이 화면 시안을 하나씩 그리고 서로 평가합니다. 사람은 하나를 고르기만 합니다.
 - **확인한 것만 표시** — "배정됨"과 "실행됨"을 나누고, 승인·기획서·결과는 고칠 수 없는 기록으로 남깁니다.
-- **0원으로 운영** — 이미 쓰는 구독(Claude, ChatGPT)과 무료 API(Gemini, Exa)만 씁니다.
+- **기억하는 사무실** — 업무·결정·세션 기록이 옵시디언 보관함에 쌓이고, AI는 목차부터 읽어 필요한 노트만 엽니다.
+- **0원으로 운영** — 이미 쓰는 구독(Claude, ChatGPT)과 무료 API(Gemini, Tavily, Firecrawl)만 씁니다.
 
 ## 왜 만들었나
 
@@ -41,7 +42,7 @@
 
 AI가 여럿인데 사람이 그 사이를 오가며 글을 옮기고, 같은 설명을 몇 번씩 다시 하고, 결과가 맞는지 혼자 확인했습니다. 코딩을 몰라도 AI에게 일을 맡길 수는 있지만, **맡기는 방식**이 비효율이었습니다.
 
-그래서 사람은 결정만 하고, 나머지는 AI끼리 나눠 하는 사무실을 만들었습니다. 코딩 지식 없이 19일 동안 만들었고, 추가 비용은 0원입니다.
+그래서 사람은 결정만 하고, 나머지는 AI끼리 나눠 하는 사무실을 만들었습니다. 코딩 지식 없이 19일 만에 처음 돌렸고, 40일째 매일 쓰며 고칩니다. 추가 비용은 0원입니다.
 
 ### AI 하나에 다 맡길 때와 무엇이 다른가
 
@@ -57,21 +58,23 @@ AI가 여럿인데 사람이 그 사이를 오가며 글을 옮기고, 같은 �
 
 <table>
 <tr>
-<td align="center" width="14%"><img src="src/assets/office/characters/mina-stand.png" height="72" alt="미니엉"><br><b>미니엉</b><br><sub>접수</sub></td>
-<td align="center" width="14%"><img src="src/assets/office/characters/claude-stand.png" height="72" alt="Claude"><br><b>Claude</b><br><sub>PM·기획 + 보조 개발</sub></td>
-<td align="center" width="14%"><img src="src/assets/office/characters/codex-stand.png" height="72" alt="Codex"><br><b>Codex</b><br><sub>주 개발</sub></td>
-<td align="center" width="14%"><img src="src/assets/office/characters/studioA-stand.png" height="72" alt="Studio A"><br><b>Studio A</b><br><sub>Gemini · 평가①·시안</sub></td>
-<td align="center" width="14%"><img src="src/assets/office/characters/studioB-stand.png" height="72" alt="Studio B"><br><b>Studio B</b><br><sub>Gemini · 평가②·시안</sub></td>
-<td align="center" width="14%"><img src="src/assets/office/characters/exa-stand.png" height="72" alt="Exa"><br><b>Exa</b><br><sub>웹 조사</sub></td>
-<td align="center" width="14%"><img src="src/assets/office/characters/ci-stand.png" height="72" alt="미노"><br><b>미노</b><br><sub>검수·배포</sub></td>
+<td align="center" width="12%"><img src="src/assets/office/characters/mina-stand.png" height="72" alt="미니엉"><br><b>미니엉</b><br><sub>접수</sub></td>
+<td align="center" width="12%"><img src="src/assets/office/characters/claude-stand.png" height="72" alt="Claude"><br><b>Claude</b><br><sub>PM·계획 + 보조 개발</sub></td>
+<td align="center" width="12%"><img src="src/assets/office/characters/codex-stand.png" height="72" alt="Codex"><br><b>Codex</b><br><sub>주 개발</sub></td>
+<td align="center" width="12%"><img src="src/assets/office/characters/studioA-stand.png" height="72" alt="Studio A"><br><b>Studio A</b><br><sub>Gemini · 대화·평가①</sub></td>
+<td align="center" width="12%"><img src="src/assets/office/characters/studioB-stand.png" height="72" alt="Studio B"><br><b>Studio B</b><br><sub>Gemini · 기획·평가②</sub></td>
+<td align="center" width="12%"><img src="src/assets/office/characters/search-stand.png" height="72" alt="Tavily"><br><b>Tavily</b><br><sub>웹 찾기</sub></td>
+<td align="center" width="12%"><img src="src/assets/office/characters/firecrawl-stand.png" height="72" alt="Firecrawl"><br><b>Firecrawl</b><br><sub>본문 읽기</sub></td>
+<td align="center" width="12%"><img src="src/assets/office/characters/ci-stand.png" height="72" alt="미노"><br><b>미노</b><br><sub>검수·배포</sub></td>
 </tr>
 <tr>
 <td valign="top"><sub>말을 받아 넘기고 승인을 알림. <b>규칙으로만</b> 움직여 토큰 0</sub></td>
-<td valign="top"><sub>요청을 기획서와 작업으로 나눔. Codex가 못 하면 대신 개발하고 PR을 엶</sub></td>
+<td valign="top"><sub>기획서를 작업으로 나눔. Codex가 못 하면 대신 개발하고 PR을 엶</sub></td>
 <td valign="top"><sub>Linear로 업무를 받아 클라우드에서 개발·시험</sub></td>
-<td valign="top"><sub><b>요청·사용자</b> 관점으로 채점, 질문 답. 무료 키 A</sub></td>
-<td valign="top"><sub><b>코드 품질·안전</b> 관점으로 채점. 무료 키 B</sub></td>
-<td valign="top"><sub>웹에서 글을 찾아 오면 Gemini가 정리</sub></td>
+<td valign="top"><sub>질문 답·웹 조사 정리, <b>요청·사용자</b> 관점으로 채점. 무료 키 A</sub></td>
+<td valign="top"><sub>기획서 초안·화면 시안, <b>코드 품질·안전</b> 관점으로 채점. 무료 키 B</sub></td>
+<td valign="top"><sub>웹에서 알맞은 글을 찾음(무료 한도)</sub></td>
+<td valign="top"><sub>찾은 글의 본문을 읽어 옴(무료 한도). 정리는 Gemini</sub></td>
 <td valign="top"><sub>GitHub Actions에서 검사·배포, 구조도·앱 지도</sub></td>
 </tr>
 </table>
@@ -113,13 +116,13 @@ sequenceDiagram
 
 | 문제 | 시도 | 결과 | 결정 |
 | --- | --- | --- | --- |
-| 무료 Gemini로 웹 검색 | 무료 키로 모델 24개를 직접 시험 | 모두 실패 | 검색은 Exa, 정리는 Gemini로 나눔. 안 될 땐 누를 때만 Claude |
+| 무료 Gemini로 웹 검색 | 무료 키로 모델 24개를 직접 시험 | 모두 실패 | 찾기는 Tavily, 본문 읽기는 Firecrawl, 정리는 Gemini로 나눔. 카드 등록이 필요한 Exa는 뺌 |
 | 지시서가 길어 토큰 낭비 | 늘 지킬 규칙을 각 저장소로 옮김 | 4,144자 → 909자 | 지시서에는 할 일만 |
 | 결과가 맞는지 혼자 확인 | AI 하나로 채점 | 한 관점만 봄 | 같은 항목, 다른 관점 3중 평가 + 기준 미달은 자동 다시 개발 |
 | "배정됨"과 "실행됨"이 섞임 | 상태를 화면에만 표시 | 확인 안 된 상태가 보임 | 확인한 상태와 출처만 표시, 승인 순서는 DB가 지킴 |
 | 안 쓰이는 AI·기능 | 써 보며 기록 | Grok·"Gemini 쉬운 개발"은 한 번도 안 쓰임 | 뺌 |
 
-그 밖에 AI가 꺼내 쓰는 작업 설명서(스킬) 13개를 11개 프로젝트에 넣었고, 배포할 때마다 버전 노트가 Obsidian 지식 그래프에 자동으로 쌓입니다.
+그 밖에 AI가 꺼내 쓰는 작업 설명서(스킬) 35개를 한 저장소에서 관리해 11개 프로젝트에 넣었고, 배포할 때마다 버전 노트가 옵시디언 보관함에 자동으로 쌓입니다.
 
 ## 바꾼 효과
 
@@ -130,13 +133,13 @@ sequenceDiagram
 | 채점 | AI 하나 | **AI 셋**(관점이 다른 Gemini 둘 + 동료 개발 AI) |
 | 추가 비용 | — | **0원** |
 
-## 19일 동안 쌓은 것
+## 40일 동안 쌓은 것
 
-| 19일 | 416 | 241 | 3.3만 줄 | 528 | 32 | 60 | 14 | 0원 |
+| 40일 | 571 | 305 | 약 5.3만 줄 | 883 | 36 | 72 | 11 | 0원 |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 2026.10.29 → 11.16 | 합친 변경(PR) | 버전 기록 | 코드 | 자동 시험 | 서버 함수 | DB 변경 기록 | 관리하는 프로젝트 | 추가 비용 |
+| 2026.10.29 → 12.07 | 합친 변경(PR) | 버전 기록 | 코드 | 자동 시험 | 서버 함수 | DB 변경 기록 | 관리하는 프로젝트 | 추가 비용 |
 
-숫자는 저장소와 운영 DB 기록에서 센 값입니다(2026-11-16, [포트폴리오](https://minlab-ai-office.pages.dev/portfolio)와 같음). 앱 대부분은 Claude와 대화하며 만들었습니다. 앱 안에서 요청부터 배포까지 끝까지 돈 업무는 아직 3건이고, 지금도 실제로 쓰면서 검증하고 있습니다.
+숫자는 저장소에서 센 값입니다(2026-12-07, [포트폴리오](https://minlab-ai-office.pages.dev/portfolio) 기준에 그 뒤 병합한 PR·시험을 더함). 앱 대부분은 Claude와 대화하며 만들었습니다. 앱 안에서 요청부터 배포까지 끝까지 돈 업무는 아직 6건이고(운영 DB, 12-01), 지금도 실제로 쓰면서 검증하고 있습니다.
 
 ## 데모 직접 써 보기
 
@@ -146,11 +149,10 @@ sequenceDiagram
 
 ## 새 소식
 
-- **v0.7.21** — 스킬 원본을 고치면 버튼 한 번으로 모든 프로젝트 최신으로, 모든 프로젝트 PR에 UI 코드 검사(알림만)
-- **v0.7.17~19** — 디스코드식 대화창(말한 AI의 얼굴·이름·시각, 업무 알림 카드), 업무 카드 맨 위 진행 단계 칩
-- **v0.7.14~16** — 진행 단계와 사장님이 누른 승인을 대화창에 바로 알림
-- **v0.7.13** — Gemini 시안: 두 Gemini가 화면 시안을 그리고 서로 평가, 사람이 고름
-- **v0.7.8** — 코드 3중 평가: Gemini A·B + 동료 개발 AI, 각 점수와 평균
+- **v0.8.38~39** — 새 사무실 그림과 캐릭터 그림 고르기, 캐릭터가 접수 데스크를 돌아서 걸음
+- **v0.8.31~36** — 에이전트 탭(역할별 권한·AI가 나눈 일), 관계 지도 '별자리' 보기, 점검 근거 바구니
+- **v0.8.22~30** — 옵시디언을 LLM 위키로: 노트 찾아 답하기·자료 정리·위키 점검·세션 기록
+- **v0.8.15~21** — 채팅에 문서 첨부, 결과물 탭 묶기, 승인 버튼 고정·지운 대화 되돌리기
 
 전체 기록은 [변경 기록](CHANGELOG.md)에 있습니다.
 
@@ -160,7 +162,7 @@ sequenceDiagram
 네. 앱 대부분은 Claude와 대화하며 만들었습니다. 저는 무엇을 만들지 정하고, 결과를 보고, 승인하고, 안 되면 방향을 바꿨습니다.
 
 **정말 추가 비용이 0원인가요?**
-네. 유료 API와 크레딧은 쓰지 않는 것이 규칙입니다. Claude·ChatGPT는 원래 쓰던 구독 안에서, Gemini·Exa는 무료 사용량 안에서만 씁니다.
+네. 유료 API와 크레딧은 쓰지 않는 것이 규칙입니다. Claude·ChatGPT는 원래 쓰던 구독 안에서, Gemini·Tavily·Firecrawl은 무료 사용량 안에서만 씁니다.
 
 **AI가 멋대로 배포하지는 않나요?**
 아닙니다. 운영 배포는 사람의 배포 승인 뒤에만 됩니다. 승인 순서는 화면뿐 아니라 DB가 막고, 시험(CI)을 통과해야 배포 승인 버튼이 켜집니다.
@@ -170,8 +172,9 @@ sequenceDiagram
 
 ## 앞으로
 
-- 실제 업무로 새 기능(시안·동료 평가·UI 코드 검사)을 끝까지 돌려 검증하기
-- 다른 사람도 쓸 수 있는 버전
+- 끝까지 도는 업무 늘리기: 실제 업무로 요청부터 배포까지 더 많이 돌려 검증하기
+- 뜻으로 찾는 지난 업무: 글자가 달라도 비슷한 지난 업무를 찾아 참고하기
+- 0원 원칙 지키기: 새 기능도 무료 한도 안에서만
 
 ## 기술 스택
 
@@ -179,7 +182,7 @@ sequenceDiagram
 | --- | --- |
 | 화면 | React 18, TypeScript, Vite, PWA(휴대폰 홈 화면) |
 | 서버 | Supabase(PostgreSQL, RLS, Auth, Realtime, Storage), Edge Functions(Deno) |
-| AI 연결 | Claude Code 루틴, Codex(Linear), Gemini API 무료 키, Exa |
+| AI 연결 | Claude Code 루틴, Codex(Linear), Gemini API 무료 키, Tavily·Firecrawl |
 | 검사·배포 | GitHub Actions(타입 검사·시험·빌드·DB 시험·함수 배포), Cloudflare Pages |
 | 시험 | Vitest, 로컬 PostgreSQL DB 시험, Playwright 화면 확인(휴대폰 400px·데스크톱 1400px) |
 
