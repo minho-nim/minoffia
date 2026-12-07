@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ARCHIVE, AREAS, BOARDS, INBOX, KNOWLEDGE, LOGS, PROJECTS, SHARED_DIRS, SOURCES, SUB_PROJECTS, WIKI_SKIP, mapLinks, projectDir } from './vaultLayout.mjs';
+import { ARCHIVE, AREAS, BOARDS, INBOX, KNOWLEDGE, LOGS, PROJECTS, SHARED_DIRS, SOURCES, SUB_PROJECTS, WIKI_SKIP, canonicalProject, mapLinks, projectDir } from './vaultLayout.mjs';
 /** 다른 프로젝트 아래 둔 프로젝트의 윗 폴더 이름(지우지 않게) */
 const SUB_PROJECTS_DIRS = Object.fromEntries(Object.entries(SUB_PROJECTS).map(([k, v]) => [k, v.split('/')[0]]));
 
@@ -403,9 +403,9 @@ function removeOrphans(notes, names) {
   }
 }
 function writeBackfill(notes, data) {
-  removeOrphans(notes, new Set((data.projects ?? []).map((p) => safeName(p.name))));
+  removeOrphans(notes, new Set((data.projects ?? []).map((p) => canonicalProject(safeName(p.name)))));
   for (const p of data.projects ?? []) {
-    const project = safeName(p.name);
+    const project = canonicalProject(safeName(p.name));
     const dir = path.join(notes, projectDir(project));
     const vdir = path.join(dir, '버전');
     fs.mkdirSync(vdir, { recursive: true });
@@ -435,7 +435,7 @@ function writeBackfill(notes, data) {
   fs.mkdirSync(SKILLS, { recursive: true });
   for (const s of data.skills ?? []) {
     if (!SKILL_RE.test(s.name)) continue;
-    const users = (data.projects ?? []).filter((p) => (p.skills ?? []).includes(s.name)).map((p) => safeName(p.name));
+    const users = (data.projects ?? []).filter((p) => (p.skills ?? []).includes(s.name)).map((p) => canonicalProject(safeName(p.name)));
     writeOut(path.join(SKILLS, `${s.name}.md`), skillNote(s, users));
   }
   for (const n of new Set((data.projects ?? []).flatMap((p) => (p.versions ?? []).flatMap((v) => v.mcp ?? [])))) {
@@ -480,7 +480,7 @@ const copyIf = (from, to) => from && fs.existsSync(from) && fs.copyFileSync(from
 
 function main([cmd, notes, projectRaw, ...rest]) {
   if (!notes || !fs.existsSync(notes) || !projectRaw) throw new Error('사용법을 확인하세요');
-  const project = safeName(projectRaw);
+  const project = canonicalProject(safeName(projectRaw));
   // 위키에 보내지 않는 프로젝트(v0.8.37): 시험용·아카이브에 없는 것은 쓰지 않는다(지우기는 그대로 허용)
   if (WIKI_SKIP.includes(project) && cmd !== 'remove') {
     console.log(`건너뜀: ${project}는 위키에 보내지 않는 프로젝트`);
