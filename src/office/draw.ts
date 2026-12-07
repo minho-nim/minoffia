@@ -9,8 +9,8 @@ export interface DrawState {
   alarm: boolean;
 }
 
-/** 터미널실 경고등 위치(참고 배경의 빨간 램프 자리) */
-const ALARM = { x: 208, y: 46 };
+/** 터미널실 경고등 위치(새 배경: 터미널실 오른쪽 벽, 서버 랙 옆) */
+const ALARM = { x: 284, y: 140 };
 
 const C = {
   frame: '#3b2416',
@@ -318,11 +318,11 @@ function frame(ctx: Ctx) {
   }
   // 문: 벽을 지우고 복도 바닥으로 잇는다.
   const doors: [number, number, number, number][] = [
-    [46, 87, 18, 8], // 리서치실
-    [142, 87, 18, 8], // 개발실
-    [242, 87, 18, 8], // 터미널실
-    [114, 157, 6, 18], // 기획실
-    [178, 157, 6, 18], // 휴게실
+    [41, 87, 18, 8], // 리서치실
+    [137, 87, 18, 8], // 기획실
+    [237, 87, 18, 8], // 개발실
+    [114, 157, 6, 18], // 휴게실
+    [184, 157, 6, 18], // 터미널실
   ];
   doors.forEach(([dx, dy, dw, dh]) => rect(ctx, dx, dy, dw, dh, C.hall));
 }
@@ -336,14 +336,7 @@ export function drawOffice(ctx: Ctx, state: DrawState, background?: HTMLImageEle
   if (background) {
     ctx.drawImage(background, 0, 0, ctx.canvas.width, ctx.canvas.height);
     ctx.setTransform(sx, 0, 0, sy, 0, 0);
-    // 이미지 모드: 실제 작업 중인 자리 모니터에만 불빛을 얹는다.
-    for (const r of ROOMS) {
-      for (const st of r.seats) {
-        if (!st.glow || !state.litSeats.has(st.id)) continue;
-        ctx.fillStyle = 'rgba(134, 227, 209, 0.5)';
-        ctx.fillRect(st.glow.x, st.glow.y, st.glow.w, st.glow.h);
-      }
-    }
+    // 이미지 모드: 모니터 불빛은 책상(가구 층) 위에 얹어야 해서 OfficeView가 HTML로 그린다.
     if (state.alarm) {
       ctx.fillStyle = 'rgba(255, 75, 62, 0.75)';
       ctx.beginPath();

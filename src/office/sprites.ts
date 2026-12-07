@@ -1,5 +1,6 @@
 import type { Agent } from '../domain/agents';
 import { characterUrl } from './assets';
+import { AGENT_SKINS, currentSkin, skinUrl } from './skins';
 
 export const SPRITE_W = 10;
 export const SPRITE_H = 14;
@@ -106,6 +107,10 @@ export interface SpriteInfo {
 
 /** 넣어둔 캐릭터 그림이 있으면 그것을, 없으면 코드로 그린 도트를 쓴다. */
 export function spriteFor(agent: Agent, frame: Frame): SpriteInfo {
+  // 팀 탭에서 고른 스킨(2026-12)이 기본 그림이 아니면 그 그림을 쓴다.
+  const skin = currentSkin(agent.id);
+  const alt = skin !== AGENT_SKINS[agent.id]?.[0] ? skinUrl(skin, frame) : null;
+  if (alt) return { src: alt, art: true, hasWalk: skinUrl(skin, 'walk') !== skinUrl(skin, 'stand') };
   const art = characterUrl(agent.id, frame);
   if (art) {
     return { src: art, art: true, hasWalk: characterUrl(agent.id, 'walk') !== characterUrl(agent.id, 'stand') };
