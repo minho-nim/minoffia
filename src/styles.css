@@ -1191,6 +1191,29 @@ a {
   height: calc(18 * 100cqw / 300);
   image-rendering: pixelated;
   filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35));
+  transform: scaleX(var(--agent-facing, 1));
+  transform-origin: 50% 100%;
+}
+
+.agent[data-facing='left'] {
+  --agent-facing: -1;
+}
+
+.agent[data-facing='right'] {
+  --agent-facing: 1;
+}
+
+.agent[data-walking='true'] img {
+  animation: agent-walk 0.38s steps(2, jump-none) infinite;
+}
+
+@keyframes agent-walk {
+  0% {
+    transform: translate(-0.7px, 0) rotate(-1.5deg) scaleX(var(--agent-facing, 1));
+  }
+  100% {
+    transform: translate(0.7px, -0.8px) rotate(1.5deg) scaleX(var(--agent-facing, 1));
+  }
 }
 
 .agent.is-art img {
@@ -1278,6 +1301,10 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .agent[data-walking='true'] img {
+    animation: none;
+  }
+
   .agent-speech {
     animation: none;
   }
