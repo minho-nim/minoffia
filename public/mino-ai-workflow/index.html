@@ -34,6 +34,14 @@
   .message { margin:0 0 12px; padding:10px 14px; background:#f3f5f2; border-radius:8px }
   .message.user { width:fit-content; margin-left:auto; background:var(--soft) }
   .speaker { display:block; font-size:.8rem; color:var(--green); font-weight:700; margin-bottom:2px }
+  .message p { white-space:pre-line }
+  .checklist { margin:0 0 12px; padding:12px; border:1px solid var(--line); border-radius:8px }
+  .checklist[hidden] { display:none }
+  .checklist legend { color:var(--green); font-weight:700; padding-inline:4px }
+  .checklist label { display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer }
+  .checklist input { width:18px; height:18px; margin:0; accent-color:var(--green) }
+  .checklist input:focus-visible { outline:3px solid var(--green); outline-offset:3px }
+  .checklist output { display:block; margin-top:6px; color:var(--green); font-weight:700 }
   .status { margin-top:8px; font-size:.9rem; color:var(--muted) }
   footer { padding:20px 0 36px; color:var(--muted) }
   @media(max-width:620px) { header { padding:32px 0 } .grid { grid-template-columns:1fr } }
@@ -164,16 +172,23 @@
   </section>
   <section id="demo">
     <h2>채팅으로 구조 체험하기</h2>
-    <p class="subtle">미리 작성한 질문과 답변으로 보는 체험입니다. 실제 AI 호출이나 회사 자료 전송 없이 브라우저에서 진행됩니다.</p>
+    <p class="subtle">가상의 회의 메모로 진행하는 체험입니다. 실제 AI를 호출하지 않습니다.</p>
     <div class="chat">
-      <div class="choices" aria-label="예시 질문 선택">
-        <button type="button" data-example="0" aria-pressed="false">AI로 회의록을 정리하려면 어떻게 하면 돼?</button>
+      <div class="choices" aria-label="체험 예시 선택">
+        <button type="button" data-example="0" aria-pressed="false">사내 설명회 준비 회의 체험</button>
         <button type="button" data-example="1" aria-pressed="false">지난번에 정한 회의록 정리 방식이 뭐였지?</button>
       </div>
       <div class="chat-body">
         <div id="messages" role="log" aria-label="예시 대화"></div>
+        <fieldset class="checklist" hidden>
+          <legend>설명회 준비 체크리스트</legend>
+          <label><input type="checkbox"> 발표 자료 준비 · 수요일까지</label>
+          <label><input type="checkbox"> 회의실 예약 여부 확인</label>
+          <p class="subtle">미정 · 녹화 여부</p>
+          <output>준비 완료 0/2</output>
+        </fieldset>
         <button class="next" type="button" hidden>일시 정지</button>
-        <p class="status" role="status">질문을 고르면 대화가 시작됩니다.</p>
+        <p class="status" role="status">예시를 고르면 대화가 시작됩니다.</p>
         <noscript><p>채팅 체험을 하려면 브라우저에서 JavaScript를 사용 설정해 주세요.</p></noscript>
       </div>
     </div>
@@ -181,12 +196,14 @@
 </main>
 <footer class="wrap">이민호 · 미노피아 개발 중</footer>
 <script>
+  const meetingRequest = '회의 메모를 정리하고 준비 체크리스트를 만들어 줘.\n설명회는 30분으로 진행. 발표 자료는 수요일까지 준비. 회의실 예약 여부를 확인하고, 녹화 여부는 나중에 결정.';
   const examples = [
     [
-      ['앱(Minoffia) · 스킬 선택', '회의록 정리 스킬을 참고합니다. 결정 사항과 할 일을 구분해서 적는 절차예요.'],
-      ['Gemini A (Studio A) · 답변 작성', '회의 메모에서 결정 사항과 후속 작업을 나누고, 할 일마다 담당자와 기한을 정리하는 방법을 제안했어요.'],
-      ['Gemini B (Studio B) · 답변 검토', '담당자나 기한이 메모에 없으면 추측하지 말고 ‘확인 필요’로 표시하자고 제안했어요.'],
-      ['Gemini A (Studio A) · 최종 답변', '회의 메모를 결정 사항, 할 일(담당자·기한), 확인 필요 항목으로 나눠 정리해 보세요. 정보가 없는 칸은 ‘확인 필요’로 남기고 공유 전에 원문과 대조하세요.'],
+      ['앱(Minoffia) · 접수와 연결', '회의록 정리 스킬을 골라 Gemini A에 메모와 함께 전달합니다.'],
+      ['Gemini A (Studio A) · 회의록 정리', '결정 사항 · 설명회는 30분 진행\n할 일 · 수요일까지 발표 자료 준비, 회의실 예약 여부 확인\n미정 · 녹화 여부'],
+      ['앱(Minoffia) · 다음 작업 전달', '회의록에서 준비할 일을 골라 체크리스트를 만들어 달라는 요청과 함께 Claude에 전달합니다.'],
+      ['Claude · 작업 계획', '발표 자료와 회의실 확인을 체크 항목으로 만들고, 완료한 수를 표시합니다. 녹화 여부는 미정으로 따로 둡니다.'],
+      ['Codex · 화면 제작', '준비 체크리스트를 만들었습니다. 항목을 체크하면 완료한 수가 바뀝니다.'],
     ],
     [
       ['앱(Minoffia) · 노트 찾기', '준비된 예시 노트 ‘회의록 작성 기준’을 찾았어요. 최신 예시 결정은 결정 사항·할 일·미정 항목 순서예요.'],
@@ -197,6 +214,9 @@
   ];
   const choices = [...document.querySelectorAll('[data-example]')];
   const messages = document.querySelector('#messages');
+  const checklist = document.querySelector('.checklist');
+  const tasks = [...checklist.querySelectorAll('input')];
+  const progress = checklist.querySelector('output');
   const pause = document.querySelector('.next');
   const status = document.querySelector('.status');
   let selected = 0;
@@ -215,6 +235,12 @@
     messages.append(message);
   }
 
+  function updateProgress() {
+    progress.textContent = '준비 완료 ' + tasks.filter((task) => task.checked).length + '/' + tasks.length;
+  }
+
+  checklist.addEventListener('change', updateProgress);
+
   function readingDelay(content) {
     return Math.min(6800, Math.max(2400, 950 + content.length * 55));
   }
@@ -226,7 +252,10 @@
       appendMessage(speaker, content);
       if (step === replies.length) {
         pause.hidden = true;
-        status.textContent = '체험이 끝났습니다. 위에서 질문을 다시 고를 수 있습니다.';
+        checklist.hidden = selected !== 0;
+        status.textContent = checklist.hidden
+          ? '체험이 끝났습니다. 위에서 예시를 다시 고를 수 있습니다.'
+          : '체크리스트를 눌러 진행률이 바뀌는지 확인해 보세요.';
         return;
       }
       scheduleNext(readingDelay(content));
@@ -239,11 +268,15 @@
     step = 0;
     choices.forEach((choice) => choice.setAttribute('aria-pressed', String(choice === button)));
     messages.replaceChildren();
-    appendMessage('질문', button.textContent.trim(), 'user');
+    checklist.hidden = true;
+    tasks.forEach((task) => { task.checked = false; });
+    updateProgress();
+    const request = selected === 0 ? meetingRequest : button.textContent.trim();
+    appendMessage('요청', request, 'user');
     pause.hidden = false;
     pause.textContent = '일시 정지';
     status.textContent = '메시지가 순서대로 표시됩니다.';
-    scheduleNext(readingDelay(button.textContent.trim()));
+    scheduleNext(readingDelay(request));
   }));
 
   pause.addEventListener('click', () => {
