@@ -105,34 +105,34 @@
         <li class="map-phase">
           <h3>요청과 기획</h3>
           <div class="map-chain">
-            <div class="map-node"><b>요청 접수</b><span>미노피아 앱</span></div>
+            <div class="map-node"><b>요청 접수</b><span>미노피아 앱 · 요청 등록</span></div>
             <div class="map-link" aria-hidden="true"></div>
-            <div class="map-node"><b>기획 초안</b><span>Gemini</span></div>
+            <div class="map-node"><b>기획 초안</b><span>Gemini · 범위와 완료 기준 정리</span></div>
             <div class="map-link" aria-hidden="true"></div>
-            <div class="map-node map-approval"><b>① 기획 승인</b><span>사람</span></div>
+            <div class="map-node map-approval"><b>① 기획 승인</b><span>사람 · 진행 여부 결정</span></div>
           </div>
         </li>
         <li class="map-phase">
           <h3>개발과 검증</h3>
           <div class="map-chain">
-            <div class="map-node"><b>작업 계획</b><span>Claude</span></div>
+            <div class="map-node"><b>작업 계획</b><span>Claude · 승인된 기획을 개발 작업으로 나눔</span></div>
             <div class="map-link" aria-hidden="true"></div>
-            <div class="map-node"><b>코드 개발</b><span>Codex 또는 Claude</span></div>
+            <div class="map-node"><b>코드 개발</b><span>Codex 또는 Claude · 코드 수정·테스트</span></div>
             <div class="map-link" aria-hidden="true"></div>
-            <div class="map-node"><b>결과 검증</b><span>규칙 검사 → Gemini A·B 평가</span></div>
+            <div class="map-node"><b>결과 검증</b><span>규칙 검사 → Gemini A·B 평가</span><span>테스트 기록과 완료 기준 확인</span></div>
           </div>
           <p class="map-return"><span aria-hidden="true">↶</span> 기준에 미달하면 개발로 돌려보내거나 사람 검토로 넘깁니다.</p>
         </li>
         <li class="map-phase">
           <h3>승인과 배포</h3>
           <div class="map-chain">
-            <div class="map-node map-approval"><b>② 결과 승인</b><span>사람</span></div>
+            <div class="map-node map-approval"><b>② 결과 승인</b><span>사람 · 수정 결과 확인</span></div>
             <div class="map-link" aria-hidden="true"></div>
-            <div class="map-node"><b>변경 제출·검사</b><span>GitHub</span></div>
+            <div class="map-node"><b>변경 제출·검사</b><span>GitHub · 변경 제출 후 자동 검사</span></div>
             <div class="map-link" aria-hidden="true"></div>
-            <div class="map-node map-approval"><b>③ 배포 승인</b><span>사람</span></div>
+            <div class="map-node map-approval"><b>③ 배포 승인</b><span>사람 · 배포 여부 결정</span></div>
             <div class="map-link" aria-hidden="true"></div>
-            <div class="map-node"><b>운영 반영</b><span>Cloudflare Pages</span></div>
+            <div class="map-node"><b>운영 반영</b><span>Cloudflare Pages · 새 버전 게시</span></div>
           </div>
         </li>
       </ol>
@@ -143,7 +143,7 @@
     <p>앱은 요청과 진행 상황을 보여주고, 서버는 승인과 결과를 기록하며 외부 AI와 개발 도구를 연결합니다.</p>
     <figure class="system-map" aria-labelledby="server-title">
       <div class="map-node map-center"><b>미노피아 앱</b><span>Cloudflare Pages가 화면 제공</span></div>
-      <div class="map-exchange"><span>↓ 요청·승인</span><span>↑ 상태·결과</span></div>
+      <div class="map-exchange"><span>↓ 요청·승인</span><span>↑ 진행 상태·결과</span></div>
       <div class="map-server" role="group" aria-label="Supabase 서버와 데이터베이스">
         <h3>Supabase</h3>
         <div class="map-chain">
@@ -152,7 +152,7 @@
           <div class="map-node"><b>데이터베이스</b><span>권한·승인 순서 확인, 결과 기록</span></div>
         </div>
       </div>
-      <div class="map-exchange"><span>↓ 작업 요청</span><span>↑ 실행 결과</span></div>
+      <div class="map-exchange"><span>↓ 작업 지시</span><span>↑ 실행 결과</span></div>
       <ul class="map-services" aria-label="서버가 연결하는 외부 서비스">
         <li class="map-node"><b>Gemini · Claude</b><span>기획·계획·평가 등 AI 작업</span></li>
         <li class="map-node"><b>Linear → Codex</b><span>개발 업무 전달과 상태 수신</span></li>
