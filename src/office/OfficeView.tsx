@@ -15,6 +15,7 @@ import { speechFor, type Speech } from './speech';
 import { spriteFor } from './sprites';
 import { BACKGROUND_URL } from './assets';
 import type { Lamp } from '../domain/serviceLamps';
+import { facingAfterMove, type Facing } from './movement';
 
 interface Props {
   tasks: Task[];
@@ -38,6 +39,7 @@ interface Mover {
   zone: Spot['zone'];
   path: Point[];
   target: Spot | null;
+  facing: Facing;
 }
 
 const SPEED = 22; // 논리 픽셀/초. 천천히 걷는다.
@@ -128,7 +130,7 @@ export function OfficeView({ tasks, assignments = [], selected, onSelect, workfl
     for (const s of scene) {
       const m = movers.current.get(s.agent);
       if (!m) {
-        movers.current.set(s.agent, { x: s.spot.x, y: s.spot.y, zone: s.spot.zone, path: [], target: s.spot });
+        movers.current.set(s.agent, { x: s.spot.x, y: s.spot.y, zone: s.spot.zone, path: [], target: s.spot, facing: 'right' });
         continue;
       }
       const t = m.target;
@@ -164,6 +166,7 @@ export function OfficeView({ tasks, assignments = [], selected, onSelect, workfl
         if (!m || !el) continue;
         let walking = false;
         if (m.path.length) {
+          const previousX = m.x;
           // 웹 조사(v0.7.60): 검색은 몇 초 만에 끝나서 Tavily·Firecrawl은 리서치실로 뛰어간다(3배)
           let budget = SPEED * dt * (s.spot.zone === 'research' && !s.task && (s.agent === 'search' || s.agent === 'firecrawl' || s.agent === 'studioA' || s.agent === 'studioB') && s.activity !== 'resting' ? 3 : 1);
           while (budget > 0 && m.path.length) {
@@ -183,6 +186,7 @@ export function OfficeView({ tasks, assignments = [], selected, onSelect, workfl
             }
           }
           walking = m.path.length > 0;
+          m.facing = facingAfterMove(previousX, m.x, m.facing);
           if (!m.path.length && m.target) m.zone = m.target.zone;
         }
         // 실제로 작업 중일 때만 살짝 흔들린다.
@@ -202,6 +206,7 @@ export function OfficeView({ tasks, assignments = [], selected, onSelect, workfl
           if (img) img.src = sprite.src;
         }
         el.dataset.walking = walking ? 'true' : 'false';
+        el.dataset.facing = m.facing;
         // 휴가: 문에 닿으면 사라진다. 돌아오면 문에서 다시 보인다.
         const gone = leaveRef.current.includes(s.agent) && !walking && m.x === EXIT.x && m.y === EXIT.y;
         el.classList.toggle('is-away', gone);
