@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="이민호의 AI 활용과 구현. 미노피아의 AI 처리 구조와 서버 구조를 소개합니다.">
+<meta name="description" content="이민호가 만든 미노피아에서 AI가 업무를 나눠 하고 사람이 결과를 확인하는 과정을 소개합니다.">
 <title>Mino AI Workflow</title>
 <link rel="icon" href="../icons/icon-192.png">
 <style>
@@ -178,16 +178,16 @@
   <div class="wrap">
     <p class="author">이민호 · 개인 프로젝트</p>
     <h1>Mino AI Workflow</h1>
-    <p>AI마다 잘하는 일이 달라 역할을 나눴습니다. 만든 AI가 자기 결과를 평가하면 놓치는 부분이 있을 수 있어서, 다른 AI가 검토하도록 했습니다. 이런 판단을 실제 작업 흐름으로 옮긴 것이 미노피아입니다.</p>
+    <p>공사 준비 회의에서 나온 할 일과 기한을 정리하는 상황을 떠올려 보세요. 제가 만든 미노피아는 여러 AI에 일을 나눠 맡깁니다. 한 AI가 계획을 세우고 다른 AI가 화면을 만들고, 별도의 AI가 빠진 내용이나 잘못된 동작을 확인합니다.</p>
     <nav aria-label="페이지 목차">
-      <a class="demo-cta" href="#demo">회의록 체험하기</a><a href="#principles">AI 활용 방식</a><a href="#processing">처리 구조</a><a href="#server">서버 구조</a>
+      <a class="demo-cta" href="#demo">회의록 체험하기</a><a href="#principles">AI 활용 방식</a><a href="#processing">업무 진행 순서</a><a href="#server">앱과 서버의 역할</a>
     </nav>
   </div>
 </header>
 <main class="wrap">
   <section id="demo">
     <h2>회의 메모를 체크리스트로</h2>
-    <p class="subtle">가상의 회의 메모와 평가 점수로 진행하는 체험입니다. 실제 AI를 호출하지 않습니다.</p>
+    <p class="subtle">설명회 준비 회의 메모를 예로 들어, 할 일을 정리하고 체크리스트를 만드는 과정을 보여줍니다. 대화와 점수는 미리 준비한 예시이며, 실제 AI 호출은 없습니다.</p>
     <div class="chat">
       <div class="choices" aria-label="체험 예시 선택">
         <button type="button" data-example="0" aria-pressed="false">설명회 준비 예시 시작</button>
@@ -210,39 +210,39 @@
   </section>
   <section id="principles">
     <h2>AI 활용 방식</h2>
-    <p>AI 오케스트레이션은 여러 AI가 한 업무를 함께 처리하도록 역할, 순서, 전달할 정보와 검증 방법을 정하는 일입니다. 저는 아래 세 가지를 설계하고 AI의 도움을 받아 개발하고 있습니다.</p>
+    <p>저는 어떤 AI가 무엇을 맡는지, 다음 담당 AI에 어떤 자료를 넘기는지, 사람이 어디서 확인하는지 정했습니다. 여러 AI가 이 순서대로 일을 이어가게 하는 것을 AI 오케스트레이션이라고 합니다.</p>
     <div class="grid">
-      <article><h3>미노피아 · 역할과 검증</h3><p>기획·개발·평가를 나눕니다. 검토를 맡은 AI는 결과에 빠진 내용이 있는지 다른 관점에서 살핍니다. 중요한 승인과 배포 결정은 사람이 합니다.</p></article>
-      <article><h3>스킬 · 반복해서 쓰는 작업 방법</h3><p>같은 절차를 매번 설명하지 않도록 작업 지침을 모았습니다. AI는 필요한 스킬만 참고하고, 여러 프로젝트에 적용하는 지침은 한 곳에서 관리합니다.</p></article>
-      <article><h3>노트 · 다음 작업에 이어 쓰는 기록</h3><p>지난 작업과 결정, 문제를 해결한 방법을 남깁니다. 다음 작업에서는 필요한 기록만 찾아 전달해 같은 배경을 반복해서 설명하는 일을 줄입니다.</p></article>
+      <article><h3>미노피아 · 역할과 검증</h3><p>기획, 제작, 검토를 나눠 맡깁니다. 검토 AI가 마감일이나 빠진 항목을 확인하고, 사람은 일을 시작할지와 결과를 쓸지 결정합니다.</p></article>
+      <article><h3>스킬 · 반복해서 쓰는 작업 방법</h3><p>회의록을 ‘결정 사항, 할 일, 미정 항목’ 순으로 쓰는 것처럼 자주 쓰는 방법을 모아둡니다. AI는 이번 작업에 필요한 방법만 골라 씁니다.</p></article>
+      <article><h3>노트 · 다음 작업에 이어 쓰는 기록</h3><p>지난 회의에서 무엇을 정했고 무엇을 확인해야 하는지 기록합니다. 다음에 관련 일이 들어오면 AI가 필요한 기록만 찾아 참고합니다.</p></article>
     </div>
     <figure class="design-flow" id="design-flow">
   <figcaption>회의 메모가 체크리스트가 되기까지</figcaption>
   <p class="design-flow-summary"><b>AI 오케스트레이션</b> · 미노피아가 각 AI에 일을 넘기고, 사람의 승인이 필요한 곳에서 기다립니다.</p>
   <ol class="flow" aria-label="작업 진행 순서">
-    <li class="stage"><div class="stage-head"><b class="stage-title">요청 접수</b><small>사람 · Gemini</small></div><p>회의 메모를 정리한 뒤 체크리스트 제작을 요청합니다.</p></li>
+    <li class="stage"><div class="stage-head"><b class="stage-title">요청 접수</b><small>사람 · 미노피아</small></div><p>사람이 회의 메모와 함께 체크리스트를 만들어 달라고 요청합니다.</p></li>
     <li class="stage"><div class="stage-head"><b class="stage-title">기획 초안</b><small>Gemini</small></div><p>체크리스트에 넣을 항목과 기능을 정리합니다.</p></li>
     <li class="stage approval"><div class="stage-head"><b class="stage-title">기획 승인</b><small>사람</small></div><p>사람이 체크리스트에 넣을 범위를 확인합니다.</p><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-harness">하네스 엔지니어링</button><p>사람이 승인해야 제작을 시작할 수 있습니다.</p><div class="term-note" id="term-harness" role="region" aria-labelledby="term-harness-title" hidden>
             <div class="term-note-head"><b id="term-harness-title">하네스 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
-            <p>AI가 쓸 도구와 권한, 실행 규칙과 검사 절차를 정해 작업 환경을 구성하는 방법입니다.</p>
+            <p>AI가 쓸 수 있는 도구와 권한, 일을 시작하기 전에 확인할 규칙을 정하는 방법입니다.</p>
           </div></div></li>
     <li class="stage" id="workflow-replan" tabindex="-1"><div class="stage-head"><b class="stage-title">준비 계획</b><small>Claude</small></div><p>회의실과 발표 자료를 확인할 일로 나눕니다.</p><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-prompt">프롬프트 엔지니어링</button><p>완료한 항목 수를 표시하도록 지시합니다.</p><div class="term-note" id="term-prompt" role="region" aria-labelledby="term-prompt-title" hidden>
             <div class="term-note-head"><b id="term-prompt-title">프롬프트 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
-            <p>AI가 원하는 일을 수행하도록 입력할 지시, 예시, 답변 형식을 설계하는 방법입니다.</p>
+            <p>AI에 맡길 일, 따라 할 예시, 결과를 어떤 형식으로 줄지 정하는 방법입니다.</p>
           </div></div></li>
     <li class="stage"><div class="stage-head"><b class="stage-title">체크리스트 제작</b><small>Codex</small></div><p>할 일을 체크하는 화면을 만듭니다.</p><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-context">컨텍스트 엔지니어링</button><p>회의록과 마감일을 제작 AI에 함께 넘깁니다.</p><div class="term-note" id="term-context" role="region" aria-labelledby="term-context-title" hidden>
             <div class="term-note-head"><b id="term-context-title">컨텍스트 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
-            <p>AI가 작업에 필요한 정보와 자료를 적절한 시점에 받아볼 수 있도록 고르고 구성하는 방법입니다.</p>
+            <p>AI가 일을 할 때 꼭 필요한 자료를 골라 제때 전달하는 방법입니다.</p>
           </div></div></li>
-    <li class="stage"><div class="stage-head"><b class="stage-title">결과 검토</b><small>Gemini A·B · Claude</small></div><p>마감일과 체크 동작이 맞는지 확인합니다.</p><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-graph">그래프 엔지니어링</button><p>통과하면 사람 검토, 미달이면 재작업으로 보냅니다.</p><div class="term-note" id="term-graph" role="region" aria-labelledby="term-graph-title" hidden>
+    <li class="stage"><div class="stage-head"><b class="stage-title">결과 검토</b><small>Gemini A·B · Claude</small></div><p>마감일과 체크 동작이 맞는지 확인합니다.</p><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-graph">그래프 엔지니어링</button><p>기준을 통과하면 사람이 결과를 확인합니다. 기준에 못 미치면 다시 고칩니다.</p><div class="term-note" id="term-graph" role="region" aria-labelledby="term-graph-title" hidden>
             <div class="term-note-head"><b id="term-graph-title">그래프 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
-            <p>작업을 단계로 나누고, 조건에 따라 다음 단계로 넘어가거나 앞 단계로 돌아가는 연결을 설계하는 방법입니다.</p>
+            <p>일의 순서를 그려 두고, 확인 결과에 따라 다음 단계로 갈지 앞 단계로 돌아갈지 정하는 방법입니다.</p>
           </div></div></li>
   </ol>
   <div class="revision">
-    <div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-loop">루프 엔지니어링</button><p>Gemini A는 마감일, B는 미정 항목, Claude는 체크 동작을 각각 채점합니다.</p><p>기준에 못 미치거나 사람이 수정을 요청하면 고칠 내용을 반영해 다시 계획합니다.</p><div class="term-note" id="term-loop" role="region" aria-labelledby="term-loop-title" hidden>
+    <div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-loop">루프 엔지니어링</button><p>Gemini A는 마감일, B는 미정 항목, Claude는 체크 표시와 완료 개수가 맞는지 채점합니다.</p><p>기준에 못 미치거나 사람이 수정을 요청하면 고칠 내용을 반영해 다시 계획합니다.</p><div class="term-note" id="term-loop" role="region" aria-labelledby="term-loop-title" hidden>
             <div class="term-note-head"><b id="term-loop-title">루프 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
-            <p>결과를 평가하고 그 피드백을 다음 시도에 반영하는 반복 과정을 설계하는 방법입니다.</p>
+            <p>결과를 확인하고, 발견한 문제를 고친 뒤 다시 확인하는 과정을 설계하는 방법입니다.</p>
           </div></div>
     <a class="revision-back-link" href="#workflow-replan">↶ Claude 준비 계획으로 돌아가기</a>
   </div>
@@ -251,8 +251,8 @@
     <p><a href="#demo">회의록 체험으로 보기</a></p>
   </section>
   <section id="processing">
-    <h2 id="processing-title">처리 구조</h2>
-    <p>개발 업무는 기획, 결과, 배포의 세 지점에서 사람이 승인합니다.</p>
+    <h2 id="processing-title">요청부터 결과를 쓰기까지</h2>
+    <p>사람이 세 번 결정합니다. 어떤 작업을 할지, 결과가 맞는지, 새 화면을 실제로 공개할지 확인합니다.</p>
     <figure class="system-map" aria-labelledby="processing-title">
       <ol class="map-rows" aria-label="요청에서 운영 배포까지">
         <li class="map-phase">
@@ -272,51 +272,51 @@
           <div class="map-chain">
             <div class="map-node"><b>작업 계획</b><span class="map-role">Claude</span><span>승인된 기획을 개발 작업으로 나눔</span></div>
             <div class="map-link" aria-hidden="true"></div>
-            <div class="map-node"><b>코드 개발</b><span class="map-role">Codex 또는 Claude</span><span>코드 수정·테스트</span></div>
+            <div class="map-node"><b>화면·기능 제작</b><span class="map-role">Codex 또는 Claude</span><span>기능을 만들고 제대로 작동하는지 확인</span></div>
             <div class="map-link" aria-hidden="true"></div>
-            <div class="map-node"><b>결과 검증</b><span>규칙 검사 → Gemini A·B 채점</span><span>Codex 결과는 동료 Claude도 채점 가능</span></div>
+            <div class="map-node"><b>결과 검증</b><span>기본 점검 후 Gemini A·B가 채점</span><span>Codex가 만든 결과는 Claude도 채점할 수 있음</span></div>
           </div>
-          <p class="map-return"><span aria-hidden="true">↶</span> 기준에 미달하면 개발로 돌려보내거나 사람 검토로 넘깁니다.</p>
+          <p class="map-return"><span aria-hidden="true">↶</span> 기준에 못 미치면 고칠 점을 전달합니다. 사람이 직접 확인해야 하는 경우에는 그 단계에서 기다립니다.</p>
         </li>
         <li class="map-phase">
-          <h3>승인과 배포</h3>
+          <h3>결과 확인과 공개</h3>
           <div class="map-chain">
             <div class="map-node map-approval"><b>② 결과 승인</b><span class="map-role">사람</span><span>수정 결과 확인</span></div>
             <div class="map-link" aria-hidden="true"></div>
-            <div class="map-node"><b>변경 제출·검사</b><span class="map-role">GitHub</span><span>변경 제출 후 자동 검사</span></div>
+            <div class="map-node"><b>자동 검사</b><span class="map-role">GitHub</span><span>바뀐 기능에 문제가 없는지 검사</span></div>
             <div class="map-link" aria-hidden="true"></div>
-            <div class="map-node map-approval"><b>③ 배포 승인</b><span class="map-role">사람</span><span>배포 여부 결정</span></div>
+            <div class="map-node map-approval"><b>③ 공개 승인</b><span class="map-role">사람</span><span>새 화면을 실제로 공개할지 결정</span></div>
             <div class="map-link" aria-hidden="true"></div>
-            <div class="map-node"><b>운영 반영</b><span class="map-role">Cloudflare Pages</span><span>새 버전 게시</span></div>
+            <div class="map-node"><b>새 화면 공개</b><span class="map-role">Cloudflare Pages</span><span>사용자가 보는 화면에 반영</span></div>
           </div>
         </li>
       </ol>
     </figure>
   </section>
   <section id="server">
-    <h2 id="server-title">서버 구조</h2>
-    <p>앱은 요청과 진행 상황을 보여주고, 서버는 승인과 결과를 기록하며 외부 AI와 개발 도구를 연결합니다.</p>
+    <h2 id="server-title">앱과 서버가 하는 일</h2>
+    <p>팀원에게 보이는 곳은 미노피아 앱입니다. 그 뒤의 서버가 요청을 받아 일을 전달하고, 승인과 결과를 기록해 앱에 보여줍니다.</p>
     <figure class="system-map" aria-labelledby="server-title">
       <div class="server-diagram">
         <div class="server-card server-client">
           <h3>미노피아 앱</h3>
           <span class="server-role">사용자 화면</span>
-          <p>요청을 보내고 진행 상황을 봅니다. 화면은 Cloudflare Pages에서 열립니다.</p>
+          <p>팀원이 요청을 보내고, 지금 어디까지 진행됐는지 봅니다.</p>
         </div>
         <div class="server-traffic" aria-label="요청과 승인은 앱에서 서버로, 진행 상태와 결과는 서버에서 앱으로">
           <span>요청·승인 <b class="server-horizontal">→</b><b class="server-vertical">↓</b></span>
           <span><b class="server-horizontal">←</b><b class="server-vertical">↑</b> 상태·결과</span>
         </div>
         <div class="server-card server-hub">
-          <h3>Supabase 서버 함수</h3>
-          <span class="server-role">업무 연결</span>
-          <p>요청을 받고 기록, AI 작업, 검사에 필요한 서비스로 보냅니다.</p>
+          <h3>업무를 전달하는 서버</h3>
+          <span class="server-role">Supabase</span>
+          <p>요청을 받으면 기록을 남기고, 작업할 AI나 검사 도구에 필요한 내용을 넘깁니다.</p>
         </div>
         <div class="server-bridge" aria-hidden="true"></div>
         <ul class="server-branches" aria-label="서버가 연결하는 세 경로">
           <li class="server-card server-storage">
-            <h4>Supabase Postgres</h4>
-            <span class="server-role">기록 저장</span>
+            <h4>요청과 승인 기록</h4>
+            <span class="server-role">Supabase Postgres</span>
             <p>무슨 일을 요청했고 어디까지 승인했는지 남깁니다.</p>
             <p class="server-data">↔ 요청·승인·결과 기록</p>
           </li>
@@ -327,10 +327,10 @@
             <p class="server-data">업무 지시 → · ← 상태·결과</p>
           </li>
           <li class="server-card server-github">
-            <h4>GitHub · Cloudflare Pages</h4>
-            <span class="server-role">코드 검사·배포</span>
-            <p>GitHub가 변경을 검사하고, 승인 뒤 Cloudflare Pages에 반영합니다.</p>
-            <p class="server-data">변경 제출 → · ← 검사 상태</p>
+            <h4>자동 검사와 화면 공개</h4>
+            <span class="server-role">GitHub · Cloudflare Pages</span>
+            <p>바뀐 기능을 자동으로 검사하고, 사람이 승인하면 새 화면을 공개합니다.</p>
+            <p class="server-data">검사 요청 → · ← 검사 결과</p>
           </li>
         </ul>
       </div>
@@ -404,10 +404,11 @@
     [
       ['요청 접수 · 앱(Minoffia)', '회의록 정리 스킬을 골라 Gemini A에 메모와 함께 전달합니다.'],
       ['회의록 정리 · Gemini A', '결정 사항 · 설명회는 30분 진행\n할 일 · 수요일까지 발표 자료 준비, 회의실 예약 여부 확인\n미정 · 녹화 여부'],
-      ['준비 작업 전달 · 앱(Minoffia)', '회의록에서 준비할 일을 골라 체크리스트를 만들어 달라는 요청과 함께 Claude에 전달합니다.'],
+      ['준비 작업 전달 · 앱(Minoffia)', 'Gemini가 정리한 내용에서 체크리스트에 넣을 항목과 마감일을 보여줍니다.'],
+      ['기획 승인 · 사람', '발표 자료와 회의실 확인을 체크 항목으로 만드는 데 동의합니다. 녹화 여부는 미정으로 두세요.'],
       ['준비 계획 · Claude', '발표 자료와 회의실 확인을 체크 항목으로 만들고, 완료한 수를 표시합니다. 녹화 여부는 미정으로 따로 둡니다.'],
       ['체크리스트 제작 · Codex', '아래 항목을 눌러 준비 완료 수를 바꿔보세요.', true],
-      ['기본 확인 · 앱(Minoffia)', '변경 내용과 테스트 기록이 있는지 먼저 확인한 뒤 AI 평가로 넘깁니다.'],
+      ['기본 확인 · 앱(Minoffia)', '작업 결과와 작동 확인 기록이 있는지 살핀 뒤 검토할 AI에 넘깁니다.'],
       ['다른 AI의 검토', '발표 자료 마감이 회의록과 일치합니다. — Gemini A 96점\n녹화 여부는 미정으로 남겼습니다. — Gemini B 91점\n체크와 해제에 따라 완료 수가 바뀝니다. — Claude 95점'],
       ['평가 결과 · 앱(Minoffia)', '평균 94점 / 100점 · 기준 80점 통과. 결과는 사람이 확인합니다.'],
     ],
