@@ -31,6 +31,9 @@ export const PM_HABITS: readonly string[] = [
   '작업이 4개 이상이면 2~3개마다 "확인 지점"(앱이 돌아가고 핵심 흐름이 되는지)을 다음 작업의 완료 기준 첫 줄로 넣는다.',
   '각 작업의 dependencies에는 그 작업을 실제로 막는(먼저 끝나야 하는) 작업만 적는다. 서로 막지 않는 작업은 비워 둬 동시에 할 수 있게 한다.',
   '바꾸기 어려운 곳이면 먼저 "바꾸기 쉽게 정리하는 작은 작업"(동작은 그대로)을 앞에 두고, 그다음 실제 변경을 한다.',
+  // v0.8.43(2026-12-10 소유자 승인, obra/superpowers writing-plans MIT 방법): 맥락 없는 개발 AI도 그대로 할 수 있게 작업마다 파일·이름·확인 방법을 적는다
+  '각 작업 goal에는 바꿀 파일 경로(저장소 파일 목록에 있는 그대로)와 쓰거나 새로 만들 함수·컴포넌트 이름을 적는다. 정하지 않은 말("적절히 처리"·"필요하면")은 쓰지 않는다.',
+  'acceptance_tests는 "잘 된다" 대신 돌릴 명령(npm test 등)이나 열어 볼 화면과 그때 보여야 하는 결과로 적는다. 시험이 안 잡는 위험한 입력(빈 값·아주 긴 글·권한 없는 사용자 등)이 있으면 그 확인도 한 줄 넣는다.',
 ];
 
 /**
@@ -157,5 +160,6 @@ export function devGuide(text: string, bugHint: boolean | undefined, slim: boole
     ...(isBugWork(text, bugHint) ? ['- 버그라서: 스킬 debugging-and-error-recovery 순서대로(먼저 실패하는 확인 명령을 만든다).'] : []),
     ...(has('ui') || has('design') ? ['- 화면 일이라서: 스킬 ui-check로 1400·400px을 확인한다.'] : []),
     ...(has('db') || has('security') ? ['- DB·보안 일이라서: 스킬 db-security-check를 따른다.'] : []),
+    '- 끝났다고 보고하기 전에 확인 명령을 지금 다시 돌려 출력으로 증명한다(스킬 verification-before-completion이 있으면 그 순서대로).',
   ];
 }

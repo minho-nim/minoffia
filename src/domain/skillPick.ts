@@ -24,6 +24,11 @@ export const SKILL_HINTS: [RegExp, string[]][] = [
   // 깊은 보안 감사는 소유자가 요청할 때만(토큰을 많이 씀)
   [/보안\s?감사|취약점\s?(전체|전부|점검)|침투\s?(시험|테스트)/i, ['security-audit']],
   [/db|테이블|마이그레이션|supabase|rls|로그인|권한|토큰|결제|비밀/i, ['db-security-check', 'security-and-hardening']],
+  // v0.8.43(2026-12-10 소유자 승인): 새로 넣은 스킬(도표·최근 반응·계획·리뷰 받기·시험 먼저)
+  [/도표|다이어그램|구조도|순서도|시퀀스|간트|플로차트|diagram/i, ['diagram-design']],
+  [/요즘\s?반응|최근\s?(30일|한\s?달|이슈|반응)|사람들\s?반응|트렌드/i, ['last30days']],
+  [/리뷰\s?(의견|댓글|지적)|검토\s?의견/i, ['receiving-code-review']],
+  [/새\s?기능|기능\s?(추가|만들)|구현/i, ['test-driven-development']],
   [/여러\s?파일|구조|리팩|전체|정리|옮기/i, ['code-graph']],
   [/지도|floorplan|설계도/i, ['floorplan']],
   [/브라우저|스크린샷|자동\s?조작|크롤/i, ['agent-browser']],
