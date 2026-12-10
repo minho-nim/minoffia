@@ -266,24 +266,23 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
   .server-diagram .server-branches::before { top:0; bottom:28px }
   .server-diagram .server-branches .server-card::before { width:15px }
 }
-/* 두 재작업 경로는 재계획에서 합류한다. */
-.design-flow .revision-sources,.design-flow .revision-steps { list-style:none; padding:0; margin:0; display:grid; gap:12px }
-.design-flow .revision-sources { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:6px }
-.design-flow .revision-steps { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px }
+/* 두 수정 경로가 합쳐져 위의 계획 상자로 되돌아간다. */
+.design-flow .revision-sources { list-style:none; padding:0; margin:6px 0 0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
 .design-flow .revision-node { position:relative; min-width:0; padding:7px 8px; border:1px solid var(--line); border-radius:7px; background:var(--diagram-bg); color:var(--ink); font-size:.81rem; line-height:1.45; text-align:center }
 .design-flow .revision-node span { display:block; color:var(--muted); font-size:.75rem; margin-top:2px }
-.design-flow .revision-sources .revision-auto { border-style:dashed }
-.design-flow .revision-sources .revision-human { border-color:var(--diagram-accent) }
-.design-flow .revision-sources .revision-node::after { content:""; position:absolute; top:100%; left:50%; height:8px; border-left:1px solid var(--diagram-accent) }
-.design-flow .revision-merge { position:relative; height:22px }
-.design-flow .revision-merge::before { content:""; position:absolute; top:7px; left:calc((100% - 36px)/6); right:calc(25% - 3px); border-top:1px solid var(--diagram-accent) }
-.design-flow .revision-merge::after { content:"↓"; position:absolute; top:4px; left:calc((100% - 36px)/6); transform:translateX(-50%); color:var(--diagram-accent); line-height:18px; font-weight:700 }
-.design-flow .revision-steps .revision-node:not(:last-child)::after { content:"→"; position:absolute; left:100%; top:50%; width:18px; transform:translateY(-50%); color:var(--diagram-accent); font-weight:700 }
-@media (max-width:440px) {
-  .design-flow .revision-merge::before { left:calc(25% - 3px) }
-  .design-flow .revision-merge::after { left:50% }
-  .design-flow .revision-steps { grid-template-columns:1fr; gap:12px }
-  .design-flow .revision-steps .revision-node:not(:last-child)::after { content:"↓"; top:100%; left:50%; transform:translateX(-50%); line-height:12px }
+.design-flow .revision-auto { border-style:dashed }
+.design-flow .revision-human { border-color:var(--diagram-accent) }
+.design-flow .revision-node::after { content:""; position:absolute; top:100%; left:50%; height:8px; border-left:1px solid var(--diagram-accent) }
+.design-flow .revision-merge { position:relative; height:17px }
+.design-flow .revision-merge::before { content:""; position:absolute; top:7px; left:calc(25% - 3px); right:calc(25% - 3px); border-top:1px solid var(--diagram-accent) }
+.design-flow .revision-merge::after { content:""; position:absolute; top:7px; bottom:0; left:50%; border-left:1px solid var(--diagram-accent) }
+.design-flow .revision-back-link { display:block; padding:7px 8px; border:1px solid var(--diagram-accent); border-radius:7px; color:var(--diagram-accent); background:var(--diagram-bg); font-size:.83rem; text-align:center; font-weight:700; text-underline-offset:3px }
+.design-flow .stage:target { outline:2px solid var(--diagram-accent); outline-offset:3px }
+@media (min-width:761px) {
+  .design-flow .layers { position:relative }
+  .design-flow .revision-rail { position:absolute; pointer-events:none; left:calc((100% - 64px)*.4 + 24px); top:-34px; bottom:28px; width:9px; border-top:2px solid var(--diagram-accent); border-left:2px solid var(--diagram-accent); border-top-left-radius:5px }
+  .design-flow .revision-rail::before { content:""; position:absolute; left:-2px; bottom:0; width:19px; border-bottom:2px solid var(--diagram-accent) }
+  .design-flow .revision-rail::after { content:""; position:absolute; top:-4px; right:0; width:6px; height:6px; border-top:2px solid var(--diagram-accent); border-right:2px solid var(--diagram-accent); transform:rotate(45deg) }
 }
 </style>
 </head>
@@ -368,7 +367,7 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
  <p class="design-flow-transition">↓ 접수한 개발 업무</p>
  <ol class="flow" aria-label="작업 진행 순서"><li class="stage"><small>Gemini</small><strong>기획 초안</strong><p>수정 범위와 완료 기준을 정리합니다.</p></li>
     <li class="stage"><small>사람</small><strong>① 기획 승인</strong><p>기획을 확인한 뒤 개발을 승인합니다.</p></li>
-    <li class="stage"><small>Claude</small><strong>작업 계획</strong><p>승인된 기획을 개발할 일로 나눕니다.</p></li>
+    <li class="stage" id="portfolio-replan" tabindex="-1"><small>Claude</small><strong>작업 계획</strong><p>승인된 기획을 개발할 일로 나눕니다.</p></li>
     <li class="stage"><small>Codex 또는 Claude</small><strong>화면 수정</strong><p>저장 버튼을 고치고 테스트 기록을 남깁니다.</p></li>
     <li class="stage"><small>Gemini A·B · 동료 AI(가능한 경우)</small><strong>결과 검증</strong><p>바뀐 화면과 테스트 기록을 대조합니다.</p></li></ol>
  <div class="layers">
@@ -376,6 +375,7 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
  <div class="card handoff"><strong class="design-ref">프롬프트 엔지니어링</strong><p>휴대폰에서 저장 버튼이 보이고 눌려야 합니다.</p><strong class="design-ref">컨텍스트 엔지니어링</strong><p>승인된 기획서와 화면 점검 스킬을 같이 넘깁니다.</p></div>
  <div class="review-connector" aria-hidden="true"></div>
  <div class="card paths"><strong class="design-ref">그래프 엔지니어링</strong><p>검토 결과를 본 사람이 승인하거나 수정 요청을 보낼 수 있습니다.</p><span class="pass">기준 통과 → 사람 검토 ↓ 올리기 승인</span></div>
+ <div class="revision-rail" aria-hidden="true"></div>
  <div class="card return">
     <strong>↶ 수정 후 다시 검토</strong>
     <strong class="design-ref">루프 엔지니어링</strong>
@@ -384,11 +384,7 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
       <li class="revision-node revision-human"><b>사람의 수정 요청</b><span>고칠 점 제출</span></li>
     </ul>
     <div class="revision-merge" aria-hidden="true"></div>
-    <ol class="revision-steps" aria-label="수정 요청 이후 다시 검토하는 순서">
-      <li class="revision-node"><b>Claude 재계획</b></li>
-      <li class="revision-node"><b>다시 개발</b></li>
-      <li class="revision-node"><b>새 결과 재검토</b></li>
-    </ol>
+    <a class="revision-back-link" href="#portfolio-replan">↶ Claude 작업 계획으로 돌아가기</a>
   </div>
  </div>
  <ol class="strip-flow release" aria-label="작업 연결 순서"><li><b>사람</b><span>② 올리기 승인</span></li>
