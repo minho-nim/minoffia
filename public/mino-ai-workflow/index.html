@@ -26,16 +26,12 @@
   section { padding:32px 0; border-bottom:1px solid var(--line) }
   .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:16px }
   .grid article { padding:14px; border-top:2px solid #7c9e87; background:white }
-  .design-terms { margin-top:22px }
-  .design-terms ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 24px; list-style:none; margin:8px 0 0; padding:0 }
   .design-term { position:relative }
   .design-term button[aria-controls] { padding-inline:4px; border:0; background:transparent; font-weight:700; text-decoration:underline dotted; text-underline-offset:4px }
   .term-example { padding:0 4px 6px }
   .term-note { position:absolute; inset:100% 0 auto; z-index:2; margin:0; min-width:0; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:white; box-shadow:0 6px 18px #2029232c; font-size:.9rem }
   .term-note-head { display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:700 }
   .term-note .term-close { min-height:44px; padding:4px 10px }
-  .design-connection { margin-top:20px }
-  @media(max-width:440px) { .design-terms ul { grid-template-columns:1fr } }
   @media(hover:none), (max-width:440px) {
     .term-note { position:fixed; inset:auto 16px 16px auto; width:min(460px, calc(100% - 32px)); z-index:5; max-height:calc(100dvh - 32px); overflow:auto }
   }
@@ -96,6 +92,48 @@
   .map-both::before { top:1px; left:-3px; transform:rotate(-45deg) }
   .map-services { grid-template-columns:1fr }
 }
+.design-flow { --diagram-panel:#fff; --diagram-bg:var(--soft); --diagram-accent:var(--green) }
+
+/* 설계 이름을 실제 작업 흐름에 연결 */
+.design-flow { margin:16px 0 0; padding:16px; border:1px solid var(--line); border-radius:12px; background:var(--diagram-panel); color:var(--ink); word-break:keep-all; overflow-wrap:anywhere }
+.design-flow figcaption { color:var(--diagram-accent); font-size:1.15rem; font-weight:700; margin:0 0 4px }
+.design-flow .lead { margin:0 0 12px; color:var(--muted); font-size:.9rem }
+.design-flow .strip-flow,.design-flow .flow { list-style:none; padding:0; margin:0 }
+.design-flow .strip-flow { display:flex; flex-wrap:wrap; gap:4px 8px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--diagram-bg) }
+.design-flow .strip-flow li { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 5px; font-size:.83rem; min-width:0 }
+.design-flow .strip-flow li:not(:last-child)::after { content:"→"; color:var(--diagram-accent); font-weight:700; margin-left:4px }
+.design-flow .strip-flow b,.design-flow .stage small,.design-flow .design-ref { color:var(--diagram-accent); font-weight:700 }
+.design-flow .flow,.design-flow .layers { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px; margin-top:16px }
+.design-flow .flow .stage { display:block; position:relative; min-width:0; padding:9px 10px; border:1px solid var(--line); border-top:2px solid var(--diagram-accent); border-radius:8px; background:var(--diagram-bg) }
+.design-flow .stage:not(:last-child)::after { content:"→"; position:absolute; left:100%; top:21px; width:16px; text-align:center; color:var(--diagram-accent); font-weight:700 }
+.design-flow p.design-flow-transition { margin:6px 0 0; color:var(--diagram-accent); font-size:.82rem }
+.design-flow .design-flow-transition + .flow { margin-top:5px }
+.design-flow .stage strong { display:block; font-size:.94rem; margin-block:2px }
+.design-flow .stage p,.design-flow .card p { margin:3px 0 0; font-size:.82rem; color:var(--muted) }
+.design-flow .card { position:relative; min-width:0; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--diagram-panel) }
+.design-flow .gate { grid-column:2 / span 1 }
+.design-flow .handoff { grid-column:3 / span 2 }
+.design-flow .paths { grid-column:1 / span 3; background:var(--diagram-bg) }
+.design-flow .return { grid-column:4 / span 2; border:1px dashed var(--diagram-accent) }
+.design-flow .gate::before,.design-flow .handoff::before,.design-flow .return::before { content:""; position:absolute; top:-17px; height:16px; border-left:1px solid var(--diagram-accent) }
+.design-flow .gate::before { left:50% }
+.design-flow .handoff::before { left:50% }
+.design-flow .return::before { right:16px }
+.design-flow .release { margin-top:8px }
+.design-flow p.footer { margin:12px 0 0; padding:8px 10px; color:var(--ink); background:var(--diagram-bg); border-radius:8px; font-size:.88rem; max-width:none }
+.design-flow .pass { display:block; margin-top:6px; color:var(--diagram-accent); font-size:.88rem }
+.design-flow .design-ref { display:block; font-size:.82rem }
+.design-flow .design-term + .design-term { margin-top:6px }
+.design-flow .design-term button[aria-controls] { font-size:.86rem; min-height:44px; padding-block:5px; padding-inline:0 }
+.design-flow .term-note { min-width:min(255px,100%); z-index:6 }
+@media (max-width:760px) {
+  .design-flow { padding:12px }
+  .design-flow .flow,.design-flow .layers { grid-template-columns:minmax(0,1fr); gap:14px }
+  .design-flow .flow .stage { margin:0 }
+  .design-flow .stage:not(:last-child)::after { content:"↓"; left:50%; top:100%; line-height:14px }
+  .design-flow .card { grid-column:1 / -1 }
+  .design-flow .card::before { display:none }
+}
 </style>
 </head>
 <body>
@@ -141,57 +179,43 @@
       <article><h3>스킬 · 반복해서 쓰는 작업 방법</h3><p>같은 절차를 매번 설명하지 않도록 작업 지침을 모았습니다. AI는 필요한 스킬만 참고하고, 여러 프로젝트에 적용하는 지침은 한 곳에서 관리합니다.</p></article>
       <article><h3>노트 · 다음 작업에 이어 쓰는 기록</h3><p>지난 작업과 결정, 문제를 해결한 방법을 남깁니다. 다음 작업에서는 필요한 기록만 찾아 전달해 같은 배경을 반복해서 설명하는 일을 줄입니다.</p></article>
     </div>
-    <div class="design-terms">
-      <h3>AI가 함께 일하도록 설계한 방법</h3>
-      <p class="subtle">각 항목은 미노피아에 적용한 방법입니다. 밑줄 친 용어에 마우스를 올리거나 누르면 뜻풀이가 열립니다.</p>
-      <ul>
-        <li class="design-term">
-          <button type="button" aria-expanded="false" aria-controls="term-prompt">프롬프트 엔지니어링</button>
-          <p class="term-example">AI마다 맡을 일과 어디까지 하면 완료인지 알려줍니다.</p>
-          <div class="term-note" id="term-prompt" role="region" aria-labelledby="term-prompt-title" hidden>
-            <div class="term-note-head"><b id="term-prompt-title">프롬프트 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
-            <p>AI가 원하는 일을 수행하도록 입력할 지시, 예시, 답변 형식을 설계하는 방법입니다.</p>
-          </div>
-        </li>
-        <li class="design-term">
-          <button type="button" aria-expanded="false" aria-controls="term-context">컨텍스트 엔지니어링</button>
-          <p class="term-example">승인된 기획서와 작업 규칙, 필요한 스킬과 지난 결정을 건넵니다.</p>
-          <div class="term-note" id="term-context" role="region" aria-labelledby="term-context-title" hidden>
-            <div class="term-note-head"><b id="term-context-title">컨텍스트 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
-            <p>AI가 작업에 필요한 정보와 자료를 적절한 시점에 받아볼 수 있도록 고르고 구성하는 방법입니다.</p>
-          </div>
-        </li>
-        <li class="design-term">
-          <button type="button" aria-expanded="false" aria-controls="term-harness">하네스 엔지니어링</button>
-          <p class="term-example">승인 순서를 확인하고 위험한 명령은 실행 전에 막습니다.</p>
-          <div class="term-note" id="term-harness" role="region" aria-labelledby="term-harness-title" hidden>
+    <figure class="design-flow" id="design-flow">
+<figcaption>회의 메모가 체크리스트가 되기까지</figcaption>
+ <p class="lead">밑줄 친 용어에 마우스를 올리거나 눌러 뜻을 볼 수 있습니다.</p><p class="lead">설명회 준비를 소재로 실제 앱의 역할 분담을 보여주는 가상 체험입니다. 대화와 점수는 예시이며 AI를 실제로 호출하지 않습니다.</p>
+ <ol class="strip-flow" aria-label="일반 채팅에서 개발 업무로 연결"><li><b>사람</b><span>설명회 회의 메모를 보냄</span></li>
+    <li><b>Gemini</b><span>일반 채팅에서 회의록 정리</span></li>
+    <li><b>사람</b><span>체크리스트 제작을 따로 요청하고 업무로 접수</span></li></ol>
+ <p class="design-flow-transition">↓ 접수한 개발 업무</p>
+ <ol class="flow" aria-label="작업 진행 순서"><li class="stage"><small>Gemini</small><strong>기획 초안</strong><p>체크리스트에 어떤 기능을 넣을지 정리합니다.</p></li>
+    <li class="stage"><small>사람</small><strong>기획 승인</strong><p>정리한 내용을 확인하고 제작 여부를 결정합니다.</p></li>
+    <li class="stage"><small>Claude</small><strong>준비 계획</strong><p>발표 자료와 회의실 확인을 할 일로 정합니다.</p></li>
+    <li class="stage"><small>Codex</small><strong>체크리스트 제작</strong><p>항목을 누르면 완료 수가 바뀌는 화면을 만듭니다.</p></li>
+    <li class="stage"><small>검토 AI</small><strong>결과 검토</strong><p>마감일과 미정 항목이 맞는지 확인합니다.</p></li></ol>
+ <div class="layers">
+ <div class="card gate"><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-harness">하네스 엔지니어링</button><p class="term-example">기획을 승인해야 체크리스트 제작으로 넘어갑니다.</p><div class="term-note" id="term-harness" role="region" aria-labelledby="term-harness-title" hidden>
             <div class="term-note-head"><b id="term-harness-title">하네스 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
             <p>AI가 쓸 도구와 권한, 실행 규칙과 검사 절차를 정해 작업 환경을 구성하는 방법입니다.</p>
-          </div>
-        </li>
-        <li class="design-term">
-          <button type="button" aria-expanded="false" aria-controls="term-loop">루프 엔지니어링</button>
-          <p class="term-example">다른 AI가 결과를 검토합니다. 고칠 점은 개발 AI에 다시 전달합니다.</p>
-          <div class="term-note" id="term-loop" role="region" aria-labelledby="term-loop-title" hidden>
-            <div class="term-note-head"><b id="term-loop-title">루프 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
-            <p>결과를 평가하고 그 피드백을 다음 시도에 반영하는 반복 과정을 설계하는 방법입니다.</p>
-          </div>
-        </li>
-        <li class="design-term">
-          <button type="button" aria-expanded="false" aria-controls="term-graph">그래프 엔지니어링</button>
-          <p class="term-example">승인되면 다음 단계로 넘기고, 검토에서 문제가 나오면 재작업이나 사람 검토로 보냅니다.</p>
-          <div class="term-note" id="term-graph" role="region" aria-labelledby="term-graph-title" hidden>
+          </div></div></div>
+ <div class="card handoff"><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-prompt">프롬프트 엔지니어링</button><p class="term-example">발표 자료와 회의실 예약을 체크할 수 있게 요청합니다.</p><div class="term-note" id="term-prompt" role="region" aria-labelledby="term-prompt-title" hidden>
+            <div class="term-note-head"><b id="term-prompt-title">프롬프트 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
+            <p>AI가 원하는 일을 수행하도록 입력할 지시, 예시, 답변 형식을 설계하는 방법입니다.</p>
+          </div></div><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-context">컨텍스트 엔지니어링</button><p class="term-example">회의록과 수요일 마감일을 함께 넘깁니다.</p><div class="term-note" id="term-context" role="region" aria-labelledby="term-context-title" hidden>
+            <div class="term-note-head"><b id="term-context-title">컨텍스트 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
+            <p>AI가 작업에 필요한 정보와 자료를 적절한 시점에 받아볼 수 있도록 고르고 구성하는 방법입니다.</p>
+          </div></div></div>
+ <div class="card paths"><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-graph">그래프 엔지니어링</button><p class="term-example">검토 결과에 따라 승인, 재작업 또는 사람 검토로 갈립니다.</p><div class="term-note" id="term-graph" role="region" aria-labelledby="term-graph-title" hidden>
             <div class="term-note-head"><b id="term-graph-title">그래프 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
             <p>작업을 단계로 나누고, 조건에 따라 다음 단계로 넘어가거나 앞 단계로 돌아가는 연결을 설계하는 방법입니다.</p>
-          </div>
-        </li>
-      </ul>
-    </div>
-    <div class="design-connection">
-      <h3>한 작업에서 어떻게 이어지나요?</h3>
-      <p>정리한 회의록은 다음 AI가 체크리스트를 계획할 때 쓰입니다. 검토에서 나온 수정 사항은 작업한 AI에게 돌려보냅니다. 다음 업무에서는 남겨 둔 결정과 작업 기록을 다시 찾아 쓸 수 있습니다.</p>
-      <a href="#demo">회의록 체험으로 보기</a>
-    </div>
+          </div></div><span class="pass">통과 → 사람이 체크리스트를 확인</span></div>
+ <div class="card return"><strong>↶ 검토에서 제작으로</strong><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-loop">루프 엔지니어링</button><p class="term-example">녹화 여부가 확정으로 적혔다면 제작 단계에 수정을 요청합니다.</p><div class="term-note" id="term-loop" role="region" aria-labelledby="term-loop-title" hidden>
+            <div class="term-note-head"><b id="term-loop-title">루프 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
+            <p>결과를 평가하고 그 피드백을 다음 시도에 반영하는 반복 과정을 설계하는 방법입니다.</p>
+          </div></div></div>
+ </div>
+
+ <p class="footer"><b>AI 오케스트레이션</b> · 사람이 업무로 접수하고 승인하면 미노피아가 필요한 자료를 다음 담당 AI에 넘깁니다.</p>
+</figure>
+    <p><a href="#demo">회의록 체험으로 보기</a></p>
   </section>
   <section id="processing">
     <h2 id="processing-title">처리 구조</h2>
