@@ -184,35 +184,42 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
   .map-link::after { right:-3px; top:auto; bottom:1px; transform:rotate(135deg) }
 
 }
-.design-flow { --diagram-panel:var(--panel); --diagram-bg:var(--bg); --diagram-accent:var(--ink) }
+.design-flow { --diagram-panel:var(--panel); --diagram-bg:var(--bg); --diagram-accent:var(--accent); --diagram-tint:var(--gate) }
 
 /* 설계 이름을 실제 작업 흐름에 연결 */
-.design-flow { margin:16px 0 0; padding:16px; border:1px solid var(--line); border-radius:12px; background:var(--diagram-panel); color:var(--ink); word-break:keep-all; overflow-wrap:anywhere }
-.design-flow figcaption { font-size:1.15rem; font-weight:700 }
-.design-flow .design-flow-summary { max-width:none; margin:6px 0 14px; color:var(--muted); font-size:.9rem }
+.design-flow { margin: margin:16px 0 0; padding:20px; border:1px solid var(--line); border-radius:20px; background:var(--diagram-bg); color:var(--ink); word-break:keep-all; overflow-wrap:anywhere }
+.design-flow figcaption { color:var(--ink); font-size:clamp(1.2rem,2vw,1.55rem); font-weight:750; line-height:1.35; letter-spacing:-.025em }
+.design-flow .design-flow-summary { max-width:none; margin:8px 0 20px; color:var(--muted); font-size:.9rem }
 .design-flow .flow { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:14px }
-.design-flow .flow .stage { position:relative; min-width:0; padding:10px; border:1px solid var(--line); border-top:2px solid var(--diagram-accent); border-radius:8px; background:var(--diagram-bg) }
-.design-flow .stage:not(:last-child)::after { content:"→"; position:absolute; left:100%; top:24px; width:14px; text-align:center; color:var(--diagram-accent); font-weight:700 }
-.design-flow .stage small,.design-flow .design-ref { display:block; color:var(--diagram-accent); font-weight:700; font-size:.8rem }
-.design-flow .stage-title { display:block; margin:2px 0 4px; font-size:1rem }
+.design-flow .flow .stage { position:relative; min-width:0; padding:12px 10px; border:1px solid var(--line); border-radius:12px; background:var(--diagram-panel); box-shadow:0 2px 4px color-mix(in srgb,var(--ink) 5%,transparent) }
+.design-flow .stage:not(:last-child)::after { content:"→"; position:absolute; left:100%; top:14px; width:14px; text-align:center; color:var(--muted); font-size:.9rem; font-weight:700 }
+.design-flow .stage small,.design-flow .design-ref { display:inline-block; max-width:100%; border-radius:5px; color:var(--ink); font-size:.75rem; line-height:1.4; font-weight:650 }
+.design-flow .stage small { width:fit-content; margin-bottom:8px; padding:3px 6px; background:var(--diagram-tint) }
+.design-flow .flow .stage.approval { border-color:var(--diagram-accent) }
+.design-flow .approval small { background:var(--head); color:var(--head-ink) }
+.design-flow .stage-title { display:block; margin:0 0 5px; font-size:1rem; line-height:1.35; letter-spacing:-.025em }
 .design-flow .stage p,.design-flow .revision p,.design-flow .diagram-note { margin:0; color:var(--muted); font-size:.82rem }
-.design-flow .stage .design-term:first-of-type { margin-top:8px; padding-top:6px; border-top:1px solid var(--line) }
+.design-flow .stage .design-term:first-of-type { margin-top:10px; padding-top:8px; border-top:1px solid var(--line) }
 .design-flow .design-term + .design-term { margin-top:6px }
-.design-flow .design-term button[aria-controls] { font-size:.8rem; line-height:1.35; min-height:44px; padding:0; display:inline-flex; align-items:center }
-.design-flow .stage:target { outline:2px solid var(--diagram-accent); outline-offset:3px }
-.design-flow .revision { position:relative; margin-top:24px; margin-left:calc(50% + 7px); padding:8px 10px; border:1px solid var(--line); border-radius:8px }
-.design-flow .revision-back-link { display:inline-block; color:var(--diagram-accent); font-size:.9rem; font-weight:700; text-underline-offset:3px }
-.design-flow .revision .design-term { margin-top:4px }
-.design-flow .diagram-note { max-width:none; margin-top:10px }
+.design-flow .design-term button[aria-controls] { max-width:100%; color:var(--diagram-accent); font-size:.76rem; line-height:1.35; min-height:44px; padding:5px 0; display:inline-flex; align-items:center; text-align:left }
+.design-flow .stage:target { outline:2px solid var(--diagram-accent); outline-offset:2px; background:var(--diagram-tint) }
+.design-flow .revision { position:relative; display:grid; grid-template-areas:"link term" "reason term"; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:2px 12px; margin-top:28px; margin-left:calc(50% + 7px); padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--diagram-tint) }
+.design-flow .revision-back-link { grid-area:link; justify-self:start; color:var(--ink); font-size:.88rem; font-weight:750; line-height:1.4; text-underline-offset:3px }
+.design-flow .revision > p { grid-area:reason }
+.design-flow .revision .design-term { grid-area:term }
+.design-flow .diagram-note { max-width:none; margin-top:14px; color:var(--muted); font-size:.78rem }
+@media (min-width:1100px) {
+  .design-flow { margin-inline:-40px }
+}
 @media (min-width:841px) {
-  .design-flow .revision::before { content:""; position:absolute; top:-25px; height:20px; left:calc((100% - 28px) / 6); right:calc((100% - 28px) / 6); border:1px solid var(--diagram-accent); border-top:0; border-radius:0 0 5px 5px }
-  .design-flow .revision::after { content:""; position:absolute; top:-25px; left:calc((100% - 28px) / 6 - 3px); width:6px; height:6px; border-top:1px solid var(--diagram-accent); border-left:1px solid var(--diagram-accent); transform:rotate(45deg) }
+  .design-flow .revision::before { content:""; position:absolute; top:-29px; height:22px; left:calc((100% - 28px) / 6); right:calc((100% - 28px) / 6); border:1px solid var(--diagram-accent); border-top:0; border-radius:0 0 5px 5px }
+  .design-flow .revision::after { content:""; position:absolute; top:-29px; left:calc((100% - 28px) / 6 - 3px); width:6px; height:6px; border-top:1px solid var(--diagram-accent); border-left:1px solid var(--diagram-accent); transform:rotate(45deg) }
 }
 @media (max-width:840px) {
-  .design-flow { padding:12px }
+  .design-flow { padding:14px; border-radius:16px }
   .design-flow .flow { grid-template-columns:minmax(0,1fr) }
   .design-flow .stage:not(:last-child)::after { content:"↓"; left:calc(50% - 7px); top:100%; line-height:14px }
-  .design-flow .revision { margin:12px 0 0 }
+  .design-flow .revision { margin:14px 0 0; grid-template-areas:"link" "reason" "term"; grid-template-columns:minmax(0,1fr) }
 }
 .server-diagram { --server-panel:var(--panel); --server-hub:var(--gate) }
 
@@ -331,12 +338,12 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
   <figcaption>저장 버튼 수정 요청이 지나가는 길</figcaption>
   <p class="design-flow-summary"><b>AI 오케스트레이션</b> · 미노피아가 각 AI에 일을 넘기고, 사람의 승인이 필요한 곳에서 기다립니다.</p>
   <ol class="flow" aria-label="작업 진행 순서">
-    <li class="stage"><small>사람 · 미노피아</small><b class="stage-title">요청 접수</b><p>채팅에서 프로젝트를 고르고 저장 버튼 수정 요청을 접수합니다.</p></li>
-    <li class="stage"><small>Gemini</small><b class="stage-title">기획 초안</b><p>고칠 범위와 완료 기준을 정합니다.</p></li>
-    <li class="stage"><small>사람</small><b class="stage-title">기획 승인</b><p>승인해야 개발이 시작됩니다.</p><div class="design-term"><b class="design-ref">하네스 엔지니어링</b></div></li>
-    <li class="stage" id="portfolio-replan" tabindex="-1"><small>Claude</small><b class="stage-title">작업 계획</b><p>기획을 개발할 일로 나눕니다.</p><div class="design-term"><b class="design-ref">프롬프트 엔지니어링</b><p>지시 · 저장 버튼이 보이고 눌리게</p></div></li>
-    <li class="stage"><small>Codex 또는 Claude</small><b class="stage-title">화면 수정</b><p>저장 버튼을 고치고 테스트합니다.</p><div class="design-term"><b class="design-ref">컨텍스트 엔지니어링</b><p>자료 · 기획서와 화면 점검 스킬</p></div></li>
-    <li class="stage"><small>Gemini A·B · 동료 AI</small><b class="stage-title">결과 검토</b><p>기준 통과 → 사람 승인 후 배포 절차</p><div class="design-term"><b class="design-ref">그래프 엔지니어링</b></div></li>
+    <li class="stage"><b class="stage-title">요청 접수</b><small>사람 · 미노피아</small><p>채팅에서 프로젝트를 고르고 저장 버튼 수정 요청을 접수합니다.</p></li>
+    <li class="stage"><b class="stage-title">기획 초안</b><small>Gemini</small><p>고칠 범위와 완료 기준을 정합니다.</p></li>
+    <li class="stage approval"><b class="stage-title">기획 승인</b><small>사람</small><p>승인해야 개발이 시작됩니다.</p><div class="design-term"><b class="design-ref">하네스 엔지니어링</b></div></li>
+    <li class="stage" id="portfolio-replan" tabindex="-1"><b class="stage-title">작업 계획</b><small>Claude</small><p>기획을 개발할 일로 나눕니다.</p><div class="design-term"><b class="design-ref">프롬프트 엔지니어링</b><p>지시 · 저장 버튼이 보이고 눌리게</p></div></li>
+    <li class="stage"><b class="stage-title">화면 수정</b><small>Codex 또는 Claude</small><p>저장 버튼을 고치고 테스트합니다.</p><div class="design-term"><b class="design-ref">컨텍스트 엔지니어링</b><p>자료 · 기획서와 화면 점검 스킬</p></div></li>
+    <li class="stage"><b class="stage-title">결과 검토</b><small>Gemini A·B · 동료 AI</small><p>기준 통과 → 사람 승인 후 배포 절차</p><div class="design-term"><b class="design-ref">그래프 엔지니어링</b></div></li>
   </ol>
   <div class="revision">
     <a class="revision-back-link" href="#portfolio-replan">↶ Claude 작업 계획으로 돌아가기</a>
