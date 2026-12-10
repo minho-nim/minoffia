@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sampleSnapshot } from '../data/sample';
-import { answerStatus, chatGptFollowup, matchProjects, priorChatText, questionProject, replyIntent, titleFrom, triage } from './triage';
+import { answerStatus, chatGptFollowup, matchProjects, priorChatText, questionProject, researchRequest, replyIntent, titleFrom, triage } from './triage';
 
 const snap = sampleSnapshot();
 const now = new Date('2026-10-29T03:00:00Z');
@@ -106,4 +106,15 @@ describe('웹 조사 요청은 사용량 안내로 가지 않는다(v0.7.2)', ()
     expect(answerStatus('요즘 Gemini 무료 한도 얼마야? 찾아줘', snap)).toBeNull();
     expect(answerStatus('Claude 한도 몇 번 남았어?', snap)).toBeNull();
   });
+});
+
+it('긴 검색 답변도 출처와 선택한 방향을 요청 원문에 남긴다', () => {
+  const source = { title: '가입 사례', uri: 'https://example.org/sample' };
+  const answer = '조사 결과'.repeat(800);
+  const request = researchRequest('샘플부터 보여줘', { question: '가입 방식은?', answer, sources: [source] });
+  expect(request.description.length).toBeLessThanOrEqual(2000);
+  expect(request.description).toContain(source.uri);
+  expect(request.originalText).toMatch(/^샘플부터 보여줘/);
+  expect(request.originalText).toContain(source.title);
+  expect(request.originalText).toContain(answer);
 });

@@ -9,6 +9,10 @@ on:
       functions:
         description: '배포할 함수 이름(쉼표로 구분, 예: draft-spec,key-status)'
         required: true
+      work_chat_title:
+        description: '업무 대화 제목 저장 칸 추가 (0073)'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency: deploy-functions
@@ -18,6 +22,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: 업무 대화 제목 저장 칸 추가
+        if: inputs.work_chat_title
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          jq -Rs '{query: .}' supabase/migrations/0073_work_chat_title.sql |
+            curl --silent --show-error --fail --output /dev/null \
+              -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+              -H 'Content-Type: application/json' --data-binary @- \
+              https://api.supabase.com/v1/projects/kmmicksimbredbyvdmvx/database/query
       - name: 함수 배포
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}

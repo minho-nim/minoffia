@@ -10,6 +10,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { AgentRoster, ReviewLog } from './components/AgentPanel';
 import { DevlogPanel } from './components/DevlogPanel';
 import { ProjectHistory } from './components/ProjectHistory';
+import type { ResearchContext } from './domain/triage';
 import { Inbox } from './components/Inbox';
 import { MyTurnList } from './components/MyTurn';
 import { Login } from './components/Login';
@@ -82,7 +83,7 @@ import { DesignStandard } from './components/DesignStandard';
 import { serviceLamps } from './domain/serviceLamps';
 import { installPopupClose } from './components/popupClose';
 import { ChatBot } from './components/ChatBot';
-import { ChatDrawer } from './components/ChatDrawer';
+import { ChatDrawer, workChatTitle } from './components/ChatDrawer';
 import { Dashboard } from './components/Dashboard';
 import { ResultsPane } from './components/ResultsPane';
 import { COPY_RULE_MARK } from './domain/workInsights';
@@ -819,7 +820,7 @@ export function App() {
   /** 업무 카드에서 확인 질문에 답한 것을 대화창에도 올린다(v0.4.90) */
   const [chatEcho, setChatEcho] = useState<{ n: number; taskId: string; projectId: string; text: string } | null>(null);
   /** 다른 탭에서 대화 입력칸으로 넘기는 초안 */
-  const [draft, setDraft] = useState<{ text: string; n: number; taskId?: string; send?: boolean } | null>(null);
+  const [draft, setDraft] = useState<{ text: string; n: number; taskId?: string; send?: boolean; research?: ResearchContext } | null>(null);
   // 얇은 머리·작은 사무실(v0.4.14~, v0.4.35): 켜기 = 위 머리가 화면 밖으로 나갔고, 사무실이 줄어든 뒤에도
   // 페이지가 머리 높이 넘게 내려갈 수 있을 때(짧은 페이지에서 아래 빈 공간이 생기거나 깜빡이지 않게).
   // 끄기 = 맨 위에 닿았을 때만.
@@ -1157,7 +1158,7 @@ export function App() {
     const route = routeTask(d, snap.usage, new Date(), snap.leave ?? []);
     const now = new Date().toISOString();
     const task: Task = {
-      id: newId(),
+      id: d.requestId ?? newId(),
       projectId: d.projectId,
       title: d.title,
       description: d.description,
@@ -1173,7 +1174,7 @@ export function App() {
       createdAt: now,
       updatedAt: now,
     };
-    if (!(await mutate(() => store.saveTask(task), `${AGENT_BY_ID[route.assignee].name}에게 배정했습니다.`))) return null;
+    if (!(await mutate(() => store.saveTask(task, { createOnly: !!d.requestId }), `${AGENT_BY_ID[route.assignee].name}에게 배정했습니다.`))) return null;
     if (images.length) {
       const errors = await uploadImages(task.id, 'request', null, images, 0);
       setSnap(await store.load());
@@ -1986,7 +1987,7 @@ export function App() {
         ? async (a) => {
             try {
               const n = await store.codexLinearStatus(a.id);
-              say(n.kind === 'error' ? 'error' : 'ok', n.kind === 'none' ? '아직 Codex 소식이 없어요.' : `Codex 소식: ${n.last}`);
+              say(n.kind === 'error' || n.kind === 'failed' ? 'error' : 'ok', n.kind === 'none' ? '아직 Codex 소식이 없어요.' : `Codex 소식: ${n.last}`);
             } catch (e) {
               say('error', `Codex 소식을 읽지 못했어요: ${(e as Error).message}`);
             } finally {
@@ -2622,7 +2623,7 @@ export function App() {
               </button>
               <b className="chat-head-title">
                 {chatMode === 'work'
-                  ? `${chatProjectId ? (snap.projects.find((p) => p.id === chatProjectId)?.name ?? '') : '예전 기본 대화'} · 업무 대화`
+                  ? `${chatProjectId ? workChatTitle(snap.projects.find((p) => p.id === chatProjectId), snap.tasks) : '예전 기본 대화'}`
                   : `${botCurrent.projectId ? `${snap.projects.find((p) => p.id === botCurrent.projectId)?.name ?? ''} · ` : ''}${chatTitle}`}
               </b>
               {narrow && (
@@ -2641,6 +2642,7 @@ export function App() {
               onClose={closeDrawer}
               sel={chatMode === 'work' ? { kind: 'work', projectId: chatProjectId } : { kind: 'bot', threadId: botCurrent.id, projectId: botCurrent.projectId }}
               onPick={(sel) => (sel.kind === 'work' ? openWork(sel.projectId) : openBot(sel.threadId, sel.projectId))}
+              onRename={(id, title) => mutate(() => store.renameWorkChat(id, title), '제목을 저장했어요.')}
               threads={threadList}
               onRemove={(id) => {
                 // v0.8.21 소유자 "화면도 ㄱ"(5): 바로 지우지 않고 5초 동안 [되돌리기]를 띄운 뒤 지운다
@@ -2760,9 +2762,9 @@ export function App() {
                 }}
                 onWarm={() => store.warmGemini?.()}
                 onCommand={runCommand}
-                onToTask={(text, pid) => {
+                onToTask={(text, pid, research) => {
                   openWork(pid);
-                  setDraft((d) => ({ text, n: (d?.n ?? 0) + 1, send: true }));
+                  setDraft((d) => ({ text, research, n: (d?.n ?? 0) + 1, send: true }));
                 }}
                 ask={async (q, history, images, onDelta, opts) => {
                   try {
@@ -2855,6 +2857,7 @@ export function App() {
                 currentProject={chatProjectId ? (snap.projects.find((p) => p.id === chatProjectId) ?? null) : null}
                 onCommand={runCommand}
                 draft={draft}
+                onResearchReceived={() => setDraft(null)}
                 echo={chatEcho}
               />
             </div>

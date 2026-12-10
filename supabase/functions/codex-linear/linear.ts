@@ -97,6 +97,9 @@ export function readNews(data: Status, since?: string | null): CodexNews {
   const body = (lastC?.body ?? '').replace(/\s+/g, ' ').trim();
   const all = fromCodex.map((c) => c.body ?? '').join('\n');
   const taskUrl = all.match(/https:\/\/chatgpt\.com\/codex\/tasks\/[A-Za-z0-9_-]+/)?.[0] ?? null;
+  if (fromCodex.some((c) => /^\s*(?:[-*]\s*)?\[작업공간 연결 필요\]/m.test(c.body ?? ''))) {
+    return { last: '작업공간 연결 필요 — 대상 저장소를 연결한 뒤 다시 시작하세요.', kind: 'failed', taskUrl, issueState: data.issue?.state?.name ?? '', environment: null };
+  }
   const kind: CodexNews['kind'] = !lastC
     ? 'none'
     : /couldn'?t start|cannot start|usage limits?|no available environments/i.test(body)
@@ -116,6 +119,7 @@ export function readNews(data: Status, since?: string | null): CodexNews {
  */
 export function envMismatch(environment: string | null, repo: string | null | undefined): boolean {
   if (!environment || !repo) return false;
+  if (environment.includes('/') && repo.includes('/')) return environment.toLowerCase() !== repo.toLowerCase();
   const norm = (s: string) => s.toLowerCase().split('/').pop()!.replace(/[^a-z0-9]/g, '');
   const e = norm(environment), r = norm(repo);
   return !!e && !!r && !e.includes(r) && !r.includes(e);
@@ -123,5 +127,10 @@ export function envMismatch(environment: string | null, repo: string | null | un
 
 /** 경고 문구(작업 상태 앞에 붙인다) */
 export function envWarning(environment: string, repo: string): string {
-  return `환경 확인 — Codex가 '${environment}' 환경에서 시작했어요(업무 저장소 ${repo}). 그 저장소가 아니면 Codex 설정 → 환경에 ${repo}를 추가하고 다시 시도하세요. `;
+  return `환경 확인 — ${environment} 환경에서 대상 저장소 ${repo}를 확인 중이에요. `;
+}
+
+/** Linear는 실행 전 체크아웃을 제공하지 않으므로 작업자가 편집 전에 확인한다. */
+export function checkoutCheck(repo: string): string {
+  return `파일을 수정하기 전에 현재 체크아웃의 Git 원격 저장소가 GitHub의 ${repo}인지 확인한다(HTTPS·SSH 주소, .git 접미사 허용). origin이 없으면 실행 환경이 제공하는 실제 체크아웃의 저장소 식별자를 확인한다. 폴더명이나 이 지시서만으로 판단하지 않는다. 다르거나 확인할 수 없으면 수정·커밋·결과 제출을 중단하고, 마지막 답변 첫 줄에 [작업공간 연결 필요]를 그대로 적는다. 원격 주소나 인증정보는 출력하지 않는다.`;
 }

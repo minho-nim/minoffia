@@ -3,7 +3,9 @@
 // 이미 가진 기록만(모델 0). 누르면 그 업무 카드로.
 import type { Snapshot } from '../domain/types';
 import { changeLines } from '../domain/approvalSummary';
-import { deriveWorkflow } from '../domain/workflow';
+import { nowInfo } from '../domain/nowAction';
+import { STAGE_LABEL } from '../domain/workflow-types';
+import { deriveWorkflow, latestPrCheck, prCheckPasses, latestDeployment } from '../domain/workflow';
 import { ago } from '../domain/dashboard';
 import { appsOf, byApp } from '../domain/resultGroups';
 import { afterDeploy } from '../domain/fileHeat';
@@ -11,9 +13,6 @@ import { afterDeploy } from '../domain/fileHeat';
 type Result = Snapshot['workflow']['results'][number];
 type Task = Snapshot['tasks'][number];
 type Row = { r: Result; t: Task; turn: boolean; state: string; after: { title: string; files: string[] }[] | null };
-
-/** 프로젝트 하나에서 보일 결과 수 */
-const PER_PROJECT = 8;
 
 export function ResultsPane({ snap, onTask }: { snap: Snapshot; onTask: (id: string) => void }) {
   const latest = new Map<string, Result>();
@@ -27,11 +26,21 @@ export function ResultsPane({ snap, onTask }: { snap: Snapshot; onTask: (id: str
     .sort((a, b) => b.r.createdAt.localeCompare(a.r.createdAt))
     .map(({ r, t }) => {
       const v = deriveWorkflow(t, snap.workflow);
+      const now = nowInfo(v, { done: t.status === 'done', prUrl: t.prUrl, ciPassed: prCheckPasses(latestPrCheck(t, snap.workflow)), deploy: latestDeployment(t, snap.workflow) });
+      const approval = now.primary?.action.kind;
+      const turn = approval === 'approveB' || approval === 'approveC';
+      let state = STAGE_LABEL[v.stage];
+      if (v.stage === 'cancelled') state = '취소';
+      else if (turn) state = approval === 'approveC' ? '배포 승인 차례' : '올리기 승인 차례';
+      else if (v.cApproved) state = now.tone === 'failed' ? '배포 실패' : now.tone === 'working' ? '배포 중' : '완료';
+      else if (v.bApproved) state = t.prUrl ? 'PR 검사 확인 중' : 'PR 준비 중';
+      else if (v.waitingWork.length) state = '다른 작업 대기';
+      else if (v.stage === 'github_approval_pending') state = '결과 확인 필요';
       return {
         r,
         t,
-        turn: !v.cApproved,
-        state: v.cApproved ? '배포 승인됨' : v.bApproved ? '배포 승인 차례' : '올리기 승인 차례',
+        turn,
+        state,
         // 배포 뒤 7일 일지(v0.8.17, Whaatcher 'PR 일지'): 같은 파일을 곧 다시 고쳤으면 알린다
         after: v.cApproved ? afterDeploy(t, snap.workflow.deployments, snap.workflow.results, snap.tasks) : null,
       };
@@ -78,8 +87,7 @@ export function ResultsPane({ snap, onTask }: { snap: Snapshot; onTask: (id: str
     <div className="results-groups">
       {groups.map((g, gi) => {
         const apps = appsOf(g.project?.description ?? '');
-        const shown = g.items.slice(0, PER_PROJECT);
-        const parts = byApp(apps, shown, (x) => ({ title: x.t.title, diff: x.r.diff }));
+        const parts = byApp(apps, g.items, (x) => ({ title: x.t.title, diff: x.r.diff }));
         return (
           <details key={g.id || 'none'} className="results-project" open={g.turns > 0 || gi === 0}>
             <summary>
@@ -104,7 +112,6 @@ export function ResultsPane({ snap, onTask }: { snap: Snapshot; onTask: (id: str
                 </ul>
               ),
             )}
-            {g.items.length > shown.length && <p className="muted small">앞 {shown.length}개만 보여요. 나머지는 업무 탭에서.</p>}
           </details>
         );
       })}

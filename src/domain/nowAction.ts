@@ -57,7 +57,10 @@ export function nowInfo(view: WorkflowView, opts: { done: boolean; review?: Resu
       return { tone: 'stalled', text: `${who(view.assignments.find((a) => a.dispatchStatus === 'blocked_quota'))} 한도가 차서 기다리는 중이에요.`, secondary: { label: '작업 보기', action: { kind: 'jump', step: 'E' } } };
     case 'agent_handoff_pending':
     case 'executing':
+      if (failed?.actualProviderStatus?.includes('작업공간 연결 필요')) return { tone: 'stalled', text: '대상 저장소를 연결한 뒤 다시 시작하세요.', primary: { label: '작업공간 확인', action: { kind: 'jump', step: 'E' } } };
       if (failed) return { tone: 'failed', text: `${who(failed)}가 시작하지 못했어요: ${(failed.actualProviderStatus || '이유 확인 필요').replace(/^linear: /, '').slice(0, 90)}`, primary: { label: '작업 보기·다시 시작', action: { kind: 'jump', step: 'E' } } };
+      if (running?.actualProviderStatus?.includes('환경 확인 —')) return { tone: 'working', text: 'Codex가 작업 저장소를 확인하고 있어요.' };
+      if (running?.assignee === 'codex' && (running.actualProviderStatus?.includes('Codex 소식 기다리는 중') || running.actualProviderStatus === 'linear: Codex 소식 아직 없음')) return { tone: 'working', text: 'Codex에 맡겼어요. 시작 소식을 기다려요.' };
       if (running) return { tone: 'working', text: `${who(running)}가 개발하는 중이에요. 끝나면 결과와 점수가 여기 와요.`, secondary: { label: '작업 보기', action: { kind: 'jump', step: 'E' } } };
       return { tone: 'working', text: '개발을 시작하는 중이에요(자동).', secondary: { label: '작업 보기', action: { kind: 'jump', step: 'E' } } };
     case 'result_review':

@@ -7,7 +7,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ChatThread, ChatThreadInfo, ChatTurn, OfficeStore } from '../data/store';
 import type { Snapshot } from '../domain/types';
-import { triage } from '../domain/triage';
+import { triage, type ResearchContext } from '../domain/triage';
 import { projectContext } from '../domain/aiRoute';
 import { needsResearch } from '../domain/research';
 import { youtubeUrl } from '../domain/youtube';
@@ -177,7 +177,7 @@ export function ChatBot({
   /** 지난 대화를 불러왔을 때(묶인 프로젝트를 머리에 보이게) */
   onLoaded?: (info: ChatThreadInfo) => void;
   /** 업무로 접수: 그 프로젝트 업무 대화로 글을 넘긴다 */
-  onToTask?: (text: string, projectId: string) => void;
+  onToTask?: (text: string, projectId: string, research?: ResearchContext) => void;
   /** 빠른 명령(v0.8.5): 화면 이동·대화 열기 */
   onCommand?: (p: Parsed) => void;
   /** "새 프로젝트 만들어줘"(v0.8.14): 기본 업무 대화로 넘겨 평소처럼 만든다 */
@@ -403,7 +403,7 @@ export function ChatBot({
           <li className="chatbot-empty">
             <p>{project ? `${project.name}에 대해 무엇이든 물어보세요.` : '무엇이든 물어보세요.'}</p>
             <p className="muted small">
-              Gemini가 앞 대화 30번을 기억하며 답해요. 개발할 일로 보이면 답 아래에서 바로 업무로 접수할 수 있어요. 무료 Gemini라 Google 한도에 걸리면 잠시 뒤 다시 보내 주세요.
+              검색한 답은 개발 업무로 이어갈 수 있어요.
             </p>
           </li>
         )}
@@ -455,7 +455,10 @@ export function ChatBot({
                   </button>
                 </div>
               )}
-              {m.suggest && <Suggest s={m.suggest} snap={snap} onSend={(pid) => (setSuggest(i, { ...m.suggest!, state: 'sent', projectId: pid }), onToTask?.(prevQ, pid))} onDismiss={() => setSuggest(i, { ...m.suggest!, state: 'dismissed' })} />}
+              {m.sources?.length && onToTask && snap.projects.length ? (
+                <ResearchTask projects={snap.projects} initialProject={project?.id ?? m.suggest?.candidates[0]}
+                  onSend={(direction, pid) => onToTask(direction, pid, { question: prevQ, answer: m.text, sources: m.sources! })} />
+              ) : m.suggest && <Suggest s={m.suggest} snap={snap} onSend={(pid) => (setSuggest(i, { ...m.suggest!, state: 'sent', projectId: pid }), onToTask?.(prevQ, pid))} onDismiss={() => setSuggest(i, { ...m.suggest!, state: 'dismissed' })} />}
               {m.by !== 'office' && (
                 <div className="chatbot-tools">
                   <button type="button" onClick={() => void navigator.clipboard?.writeText(m.text).catch(() => undefined)}>
@@ -602,6 +605,36 @@ export function ChatBot({
         </div>
       </form>
     </section>
+  );
+}
+
+function ResearchTask({ projects, initialProject, onSend }: {
+  projects: Snapshot['projects'];
+  initialProject?: string;
+  onSend: (direction: string, projectId: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [direction, setDirection] = useState('');
+  const [pick, setPick] = useState(initialProject ?? '');
+  const projectId = projects.some((p) => p.id === pick) ? pick : projects.length === 1 ? projects[0].id : '';
+  if (!open) return <button type="button" className="btn btn-small" onClick={() => setOpen(true)}>이 결과로 개발</button>;
+  return (
+    <form className="chatbot-suggest" aria-label="검색 결과로 개발" onSubmit={(e) => {
+      e.preventDefault();
+      if (direction.trim() && projectId) onSend(direction.trim(), projectId);
+    }}>
+      <label className="field">개발 방향
+        <textarea autoFocus rows={2} value={direction} onChange={(e) => setDirection(e.target.value)} placeholder="어떻게 만들까요?" required />
+      </label>
+      <div className="chatbot-suggest-row">
+        <select aria-label="접수할 프로젝트" required value={projectId} onChange={(e) => setPick(e.target.value)}>
+          <option disabled value="">프로젝트 선택</option>
+          {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+        <button className="btn btn-small btn-primary" disabled={!direction.trim() || !projectId}>업무로 접수</button>
+        <button type="button" className="btn btn-small btn-ghost" onClick={() => setOpen(false)}>취소</button>
+      </div>
+    </form>
   );
 }
 
