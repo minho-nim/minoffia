@@ -138,6 +138,9 @@ export function createLocalStore(): OfficeStore {
     async load() {
       return state;
     },
+    async renameWorkChat(id, title) {
+      commit({ ...state, projects: state.projects.map((p) => p.id === id ? { ...p, workChatTitle: title } : p) });
+    },
     async saveProject(project) {
       const exists = state.projects.some((p) => p.id === project.id);
       commit({
@@ -187,8 +190,9 @@ export function createLocalStore(): OfficeStore {
       const alive = new Set(state.tasks.map((t) => t.id));
       dropOrphans(alive);
     },
-    async saveTask(task) {
+    async saveTask(task, options) {
       const exists = state.tasks.some((t) => t.id === task.id);
+      if (exists && options?.createOnly) return;
       commit({
         ...state,
         tasks: exists ? state.tasks.map((t) => (t.id === task.id ? task : t)) : [task, ...state.tasks],

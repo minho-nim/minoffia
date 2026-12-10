@@ -12,7 +12,7 @@ import { setResearchPhase } from '../office/webResearch';
 import { CRITERIA_TAGS, insertCriterion, splitCriteria } from '../domain/criteriaTag';
 import { Fragment, useEffect, useRef, useState, useMemo } from 'react';
 import { repoNameError, toRepoSlug } from '../../supabase/functions/create-repo/naming';
-import { chatGptFollowup, chatGptQuestion, matchProjects, priorChatText, questionProject, replyIntent, titleFrom, triage, type PriorChat } from '../domain/triage';
+import { chatGptFollowup, chatGptQuestion, matchProjects, priorChatText, questionProject, replyIntent, titleFrom, triage, type PriorChat, type ResearchContext, researchRequest } from '../domain/triage';
 import { ACCEPT_REQUEST, isImage, isRaster, MAX_REQUEST_FILES, MIME_EXT, prepareFile, validateFile } from '../domain/attachments';
 import type { Project, Snapshot, Task } from '../domain/types';
 import { SkillPick } from './SkillPick';
@@ -31,7 +31,7 @@ import { ApprovalSummary, approvalGate, type ShotImage } from './ApprovalSummary
 import { PointFix } from './PointFix';
 import { DESIGN_WORDS, addDesignWord } from '../domain/designWords';
 import type { DesignDraft } from '../domain/designDraft';
-import type { InboxState, NewChatEntry } from '../data/store';
+import { newId, type InboxState, type NewChatEntry } from '../data/store';
 import type { PendingImage } from './Attachments';
 import { ImageZoom } from './ImageZoom';
 import { RepoCreate } from './RepoCreate';
@@ -72,6 +72,7 @@ interface Msg {
   weather?: WeatherData;
   /** 업무 접수 확인 카드(v0.4.58): 한 메시지에 업무가 여럿이어도 카드마다 따로 접수·취소한다 */
   offer?: Offer;
+  research?: ResearchContext;
   /** 기획서 전에 되묻기(v0.7.97): 질문에 답하면 요청에 붙여 접수, [그냥 접수]면 그대로 */
   clarify?: { text: string; projectId: string; context?: PriorChat; whole?: string; questions: string[]; state: 'open' | 'done' | 'dropped' };
   /** 유튜브 링크(v0.8.4): Gemini 앱에서 요약 버튼(원문) */
@@ -147,7 +148,8 @@ interface Props {
   /** 다른 탭에서 넘겨준 입력 초안(업무 카드 "대화로 묻기", 프로젝트 "요청하기"). n이 바뀔 때마다 채운다 */
   /** 다른 탭에서 넘어온 입력 초안. taskId가 있으면 그 업무에 대한 질문(보낼 때 업무 상태를 참고로 붙임, v0.5.1) */
   /** send = 채우고 바로 보낸다(스킬 입력 창, v0.6.57) */
-  draft?: { text: string; n: number; taskId?: string; send?: boolean } | null;
+  onResearchReceived?: () => void;
+  draft?: { text: string; n: number; taskId?: string; send?: boolean; research?: ResearchContext } | null;
   /** 체험 모드: 웹 조사 말이면 정해진 체험 답(v0.7.60) */
   demoResearch?: boolean;
   onAskGemini: (
@@ -307,7 +309,7 @@ function readSeen(): Record<string, string> | null {
 
 const ACTION_LABEL: Record<NoticeAction, string> = { open: '업무 보기', A: '기획 승인', B: '결과 승인' };
 
-export function Inbox({ snap, canAskGemini, demoResearch, geminiAway, gptAway, onAskClaude, onWarmGemini, onCreateTask, onCreateProject, onAskGemini, onCopy, onCreateRepo, sync, onArchive, onCancelTask, skillPick, onShowTask, onAddFollowup, onApprove, onReviseSpec, onRedo, onDeployApprove, onPickDraft, onResultImages, onDrawDesign, active, onAutoDraft, onClarify, currentProject, draft, echo, onCommand }: Props) {
+export function Inbox({ snap, canAskGemini, demoResearch, geminiAway, gptAway, onAskClaude, onWarmGemini, onCreateTask, onCreateProject, onAskGemini, onCopy, onCreateRepo, sync, onArchive, onCancelTask, skillPick, onShowTask, onAddFollowup, onApprove, onReviseSpec, onRedo, onDeployApprove, onPickDraft, onResultImages, onDrawDesign, active, onAutoDraft, onClarify, currentProject, draft, onResearchReceived, echo, onCommand }: Props) {
   const [log, setLog] = useState<Msg[]>(readLog);
   // v0.4.66: 기본 대화창('')과 프로젝트별 대화창. 기본창에서 물어본 것도 프로젝트로 확인되면 그 프로젝트 창에 같이 보인다.
   const thread = currentProject?.id ?? '';
@@ -991,9 +993,20 @@ export function Inbox({ snap, canAskGemini, demoResearch, geminiAway, gptAway, o
     archive({ role: 'me', text: echo.text, projectId: echo.projectId, taskId: echo.taskId });
   }, [echo?.n]);
 
+  const lastResearch = useRef<ResearchContext | undefined>(undefined);
   // 다른 탭에서 넘어온 초안을 입력칸에 채우고 바로 쓸 수 있게 한다.
   useEffect(() => {
     if (!draft) return;
+    if (draft.research) {
+      if (lastResearch.current === draft.research) return;
+      lastResearch.current = draft.research;
+      if (!currentProject) return say('office', '프로젝트를 찾을 수 없어요.');
+      const message: Msg = { id: newId(), from: 'me', text: draft.text, home: currentProject.id, research: draft.research };
+      setLog((l) => [...l, message].slice(-KEEP));
+      onResearchReceived?.();
+      void submitResearch(message, currentProject);
+      return;
+    }
     if (draft.send) {
       // 다른 탭의 입력 창에서 다 쓴 글: 입력칸을 거치지 않고 바로 보낸다
       window.setTimeout(() => submit(draft.text), 60);
@@ -1432,10 +1445,10 @@ export function Inbox({ snap, canAskGemini, demoResearch, geminiAway, gptAway, o
     } else say('office', 'GitHub 저장소는 아직 연결되지 않았습니다(프로젝트 탭에서 owner/repo 입력).');
   };
 
-  const create = async (text: string, project: Project, context?: PriorChat, whole?: string) => {
+  const create = async (text: string, project: Project, context?: PriorChat, whole?: string, research?: ResearchContext, requestId?: string) => {
     const title = titleFrom(text);
-    const images: PendingImage[] = photoStore.held.map((file, i) => ({ key: `${i}-${file.name}`, file, role: isImage(file.type) ? 'reference' : 'document', note: '' }));
-    photoStore.held = [];
+    const images: PendingImage[] = research ? [] : photoStore.held.map((file, i) => ({ key: `${i}-${file.name}`, file, role: isImage(file.type) ? 'reference' : 'document', note: '' }));
+    if (!research) photoStore.held = [];
     const task = await onCreateTask({
       projectId: project.id,
       title,
@@ -1446,9 +1459,11 @@ export function Inbox({ snap, canAskGemini, demoResearch, geminiAway, gptAway, o
           : text === title
             ? ''
             : text,
-      requestedType: 'auto',
+      requestId,
+      requestedType: research ? 'dev' : 'auto',
       priority: 'normal',
       originalText: text,
+      ...(research && researchRequest(text, research)),
     }, images);
     if (!task) return say('office', '업무를 저장하지 못했습니다. 위쪽 알림의 이유를 확인하세요.');
     // v0.4.66: 대화창은 그대로 두고, 이 요청에 얽힌 말(요청·앞 대화·접수 카드)을 그 프로젝트 대화창에도 올린다.
@@ -1470,8 +1485,20 @@ export function Inbox({ snap, canAskGemini, demoResearch, geminiAway, gptAway, o
       }${thread === project.id ? '' : `\n'${project.name}' 프로젝트 대화창에도 올렸어요.`}`,
       { projectId: project.id, taskId: task.id, created: true },
     );
+    if (requestId) setLog((l) => l.map((m) => m.id === requestId ? { ...m, research: undefined, taskId: task.id } : m));
     onAutoDraft?.(task);
     if (images.length) say('office', `첨부 ${images.length}개를 이 업무의 요청 자료로 올렸어요(이미지 역할은 '기타 참고', 업무 카드에서 바꿀 수 있어요).`);
+  };
+
+  const submitting = useRef(new Set<string>());
+  const submitResearch = async (message: Msg, project: Project) => {
+    if (!message.research || submitting.current.has(message.id)) return;
+    submitting.current.add(message.id);
+    try {
+      await run(() => create(message.text, project, undefined, undefined, message.research, message.id));
+    } finally {
+      submitting.current.delete(message.id);
+    }
   };
 
   const choose = (project: Project) => {
@@ -1738,8 +1765,8 @@ export function Inbox({ snap, canAskGemini, demoResearch, geminiAway, gptAway, o
           <p className="inbox-hello">무엇을 도와드릴까요?</p>
           <p className="muted small inbox-note">
             {currentProject
-              ? `이 창에서 한 질문은 ${currentProject.name} 기준으로 답하고, 요청은 ${currentProject.name} 업무로 접수 카드를 만듭니다.`
-              : '예: "MuscleMap에 다크 모드 추가해줘", "Claude 오늘 몇 번 남았어?", "useEffect가 뭐야?" — 업무로 만들기 전에 프로젝트를 꼭 확인합니다.'}
+              ? `${currentProject.name}에 관해 묻거나 개발을 요청하세요.`
+              : '예: “MuscleMap에 다크 모드를 추가해줘.”'}
           </p>
         </div>
       )}
@@ -1937,6 +1964,11 @@ export function Inbox({ snap, canAskGemini, demoResearch, geminiAway, gptAway, o
                     ) : null;
                   })()}
                 </span>
+              )}
+              {m.research && currentProject?.id === m.home && currentProject && (
+                <button type="button" className="btn btn-small" disabled={busy} onClick={() => void submitResearch(m, currentProject)}>
+                  {submitting.current.has(m.id) ? '접수 중' : '접수 다시 시도'}
+                </button>
               )}
               {m.offer?.state === 'open' && (() => {
                 const o = m.offer;

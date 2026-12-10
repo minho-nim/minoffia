@@ -69,3 +69,11 @@ describe('다른 저장소 환경 경고(v0.6.86)', () => {
     expect(envMismatch(null, 'minho-nim/x')).toBe(false);
   });
 });
+
+it('작업자가 체크아웃 확인 실패를 보고하면 다음 소식이 와도 실패로 남긴다', () => {
+  const report = { body: '[작업공간 연결 필요] 대상 저장소가 없습니다.', user: { name: 'Codex' } };
+  const news = readNews({ issue: { comments: { nodes: [report, { ...report, body: 'Summary' }] } } });
+  expect(news.kind).toBe('failed');
+  expect(news.last).toContain('작업공간 연결 필요');
+  expect(envMismatch('one/app', 'two/app')).toBe(true);
+});

@@ -10,6 +10,7 @@ export type Priority = 'low' | 'normal' | 'high';
 export type DispatchState = 'none' | 'dispatching' | 'dispatched' | 'failed';
 
 export interface Project {
+  workChatTitle?: string | null;
   id: string;
   name: string;
   /** GitHub `owner/repo`. 없으면 연결되지 않은 프로젝트. */

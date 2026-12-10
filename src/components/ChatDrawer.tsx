@@ -15,6 +15,15 @@ const when = (iso: string) => {
   return today ? d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' });
 };
 
+export function workChatTitle(project: Project | undefined, tasks: Task[]): string {
+  if (project?.workChatTitle) return project.workChatTitle;
+  let latest: Task | undefined;
+  for (const task of tasks) {
+    if (task.projectId === project?.id && (!latest || task.createdAt > latest.createdAt)) latest = task;
+  }
+  return latest?.title || '업무 대화';
+}
+
 export function ChatDrawer({
   open,
   onClose,
@@ -26,6 +35,7 @@ export function ChatDrawer({
   tasks,
   turnsByProject,
   hasLegacy,
+  onRename,
   assignments = [],
 }: {
   open: boolean;
@@ -41,9 +51,13 @@ export function ChatDrawer({
   hasLegacy: boolean;
   /** 일하는 중 한 줄(v0.8.21) */
   assignments?: AgentAssignment[];
+  onRename: (id: string, title: string | null) => Promise<boolean>;
 }) {
   // 펼친 프로젝트: 고른 대화의 프로젝트는 늘 펼친다
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [editing, setEditing] = useState('');
+  const [draftTitle, setDraftTitle] = useState('');
+  const [saving, setSaving] = useState(false);
   const selProject = sel.projectId;
   useEffect(() => {
     if (open && selProject) setExpanded((s) => (s.has(selProject) ? s : new Set(s).add(selProject)));
@@ -119,7 +133,7 @@ export function ChatDrawer({
                   {working > 0 && <span className="cd-busy" title={`일하는 중 ${working}`} aria-label={`일하는 중 ${working}`} />}
                   {turn > 0 && <span className="cd-turn" title={`내 차례 ${turn}`}>{turn}</span>}
                 </button>
-                {workingNow(p.id, tasks, assignments).slice(0, 2).map((w) => (
+                {on && workingNow(p.id, tasks, assignments).slice(0, 2).map((w) => (
                   <small key={w.taskId + w.text} className="cd-working">
                     {w.text}
                   </small>
@@ -128,10 +142,26 @@ export function ChatDrawer({
                   <ul className="cd-sub">
                     <li className={`cd-item${workOn ? ' is-on' : ''}`}>
                       <button type="button" className="cd-link" aria-current={workOn ? 'page' : undefined} onClick={() => pick({ kind: 'work', projectId: p.id })}>
-                        <span className="cd-name">업무 대화</span>
+                        <span className="cd-name">{workChatTitle(p, tasks)}</span>
                         {turn > 0 && <small className="cd-turn-text">내 차례 {turn}</small>}
                       </button>
+                      <button type="button" className="cd-del" aria-label={p.name + ' 업무 대화 제목 수정'} onClick={() => {
+                        setDraftTitle(workChatTitle(p, tasks));
+                        setEditing(p.id);
+                      }}>✎</button>
                     </li>
+                    {editing === p.id && <li><form className="cd-rename" onSubmit={async (e) => {
+                      e.preventDefault();
+                      if (saving) return;
+                      setSaving(true);
+                      try {
+                        if (await onRename(p.id, draftTitle.trim() || null)) setEditing('');
+                      } finally { setSaving(false); }
+                    }}>
+                      <input autoFocus aria-label="업무 대화 제목" placeholder="비우면 자동 제목" maxLength={80} value={draftTitle} onChange={(e) => setDraftTitle(e.target.value)} />
+                      <button disabled={saving}>저장</button>
+                      <button type="button" disabled={saving} onClick={() => setEditing('')}>취소</button>
+                    </form></li>}
                     {mine.map(row)}
                     <li>
                       <button type="button" className="cd-link cd-subnew" onClick={() => pick({ kind: 'bot', threadId: null, projectId: p.id })}>

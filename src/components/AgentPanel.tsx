@@ -134,7 +134,7 @@ export function AgentPanel({ agentId, tasks, usage, onOpenTask, aiCalls = [], se
   const adapter = ADAPTER_OF[agentId] === 'gemini_vision' ? geminiAdapter(aiCalls, serverMode) : ADAPTERS.find((x) => x.agent === ADAPTER_OF[agentId]);
   // 미니엉은 담당자가 아니라 접수 데스크를 지킨다: 사무실과 같은 기준(끝나지 않았고 진행 중이 아닌 업무)으로 보여 준다(v0.4.65).
   const isDesk = agentId === 'mina';
-  const mine = isDesk ? tasks.filter((t) => t.status !== 'done' && t.status !== 'in_progress') : tasks.filter((t) => t.assignee === agentId);
+  const mine = isDesk ? tasks.filter((t) => t.status !== 'done' && t.stage !== 'cancelled' && t.status !== 'in_progress') : tasks.filter((t) => t.assignee === agentId && t.status !== 'done' && t.stage !== 'cancelled');
   const used = runsToday(usage, agentId);
   const left = remainingToday(usage, agentId);
 
@@ -213,12 +213,8 @@ export function AgentPanel({ agentId, tasks, usage, onOpenTask, aiCalls = [], se
           결과 평가 통과 <b className="num">{card.passed}</b> / {card.total}건{card.avg !== null && <> · 평균 <b className="num">{card.avg}</b>점</>}
         </p>
       )}
-      <h4>
-        {isDesk ? '접수 데스크의 업무' : '맡은 업무'} {mine.length}
-      </h4>
-      {mine.length === 0 ? (
-        <p className="empty">{isDesk ? '접수·검토·막힌 업무가 없어 휴게실에서 쉬고 있습니다.' : '맡은 업무가 없어 휴게실에서 쉬고 있습니다.'}</p>
-      ) : (
+      {mine.length > 0 && <>
+        <h4>{isDesk ? '접수할 일' : '남은 업무'} {mine.length}</h4>
         <ul className="mini-list">
           {mine.map((t) => (
             <li key={t.id}>
@@ -228,7 +224,7 @@ export function AgentPanel({ agentId, tasks, usage, onOpenTask, aiCalls = [], se
             </li>
           ))}
         </ul>
-      )}
+      </>}
     </div>
   );
 }

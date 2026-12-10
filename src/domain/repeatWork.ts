@@ -53,5 +53,5 @@ export function repeatedWork(tasks: Task[], now: Date = new Date(), dismissed: s
 /** 스킬 만들기 업무로 보낼 글 */
 export function skillRequest(g: RepeatGroup, projectName: (id: string) => string): string {
   const lines = g.tasks.slice(-5).map((t) => `- ${t.createdAt.slice(0, 10)} [${projectName(t.projectId)}] ${t.title}${t.userOriginalText ? `: ${t.userOriginalText.replace(/\s+/g, ' ').slice(0, 120)}` : ''}`);
-  return [`스킬 만들기: 최근 ${g.tasks.length}번 시킨 '${g.title}' 같은 일을 스킬로 만들어 주세요(skill-creator 사용).`, '같은 일로 본 업무:', ...lines, '완료 기준: 이 일을 할 때 AI가 꺼내 쓸 SKILL.md(제목·설명은 쉬운 한국어, 짧게), README 표에 출처 "미노피아가 만듦".'].join('\n');
+  return [`스킬 만들기: 최근 ${g.tasks.length}번 시킨 '${g.title}' 같은 일을 스킬로 만들어 주세요(skill-creator 사용).`, '같은 일로 본 업무:', ...lines, '완료 기준: 이 일을 할 때 AI가 꺼내 쓸 SKILL.md(쉬운 한국어로 짧게, 한 줄에 한 단계), README 표에 출처 "미노피아가 만듦".'].join('\n');
 }

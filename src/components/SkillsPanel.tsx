@@ -202,7 +202,7 @@ export function SkillsPanel({ load, onSend, canRequest, projects = [], status, i
       </div>
       {refreshMsg && <p className="small">{refreshMsg}</p>}
       <p className="muted small">
-        AI가 개발할 때 꺼내 쓰는 작업 설명서예요(원본: minoffia-skills 저장소). 만들기·찾기에 짧게 적어 보내면 대화로 접수되고, Claude가 만든 스킬은 올리기 승인 뒤 PR로 들어와요.
+        스킬은 AI가 쓰는 작업 설명서예요. 새 스킬은 업무로 접수하고, 승인하면 PR을 열어요.
       </p>
       {/* 프로젝트에 넣기 창(v0.6.58) */}
       <div className="project-sections skill-form-pop">

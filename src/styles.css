@@ -7121,6 +7121,7 @@ html.popup-open .project-sections > details[open] * {
   overflow: hidden;
 }
 .form-pop-head {
+  flex: none;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -7184,7 +7185,8 @@ html.popup-open .project-sections > details[open] * {
   display: flex;
   flex-direction: column;
   padding: 0;
-  overflow: hidden;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 /* … 버튼(v0.6.74) */
@@ -8629,7 +8631,9 @@ html.popup-open .project-sections > details[open] * {
 .results-head { display: flex; gap: 8px; align-items: center; justify-content: space-between; min-width: 0; }
 .results-head b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .results-groups { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.results-project { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 8px 10px; min-width: 0; }
+.results-project { min-width: 0; }
+.form-pop-body > .results-groups { flex: none; padding: 12px 16px 16px; }
+.results-project + .results-project { border-top: 1px solid var(--line); padding-top: 10px; }
 .results-project > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; cursor: pointer; padding: 2px 0; list-style-position: inside; }
 .results-project > summary b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .results-project[open] > summary { margin-bottom: 8px; }
@@ -8865,3 +8869,6 @@ html.popup-open .project-sections > details[open] * {
   .layout:not(.tab-chat) > .panel { padding-bottom: 64px; }
 }
 @media (prefers-reduced-motion: reduce) { .layout > .office-dock { transition: none; } }
+
+.cd-rename { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px; }
+.cd-rename input { min-width: 0; flex: 1 1 100%; font: inherit; }
