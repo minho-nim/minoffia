@@ -196,6 +196,48 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
   .map-both::before { top:1px; left:-3px; transform:rotate(-45deg) }
   .map-services { grid-template-columns:1fr }
 }
+.design-flow { --diagram-panel:var(--panel); --diagram-bg:var(--bg); --diagram-accent:var(--ink) }
+
+/* 설계 이름을 실제 작업 흐름에 연결 */
+.design-flow { margin:16px 0 0; padding:16px; border:1px solid var(--line); border-radius:12px; background:var(--diagram-panel); color:var(--ink); word-break:keep-all; overflow-wrap:anywhere }
+.design-flow figcaption { color:var(--diagram-accent); font-size:1.15rem; font-weight:700; margin:0 0 4px }
+.design-flow .lead { margin:0 0 12px; color:var(--muted); font-size:.9rem }
+.design-flow .strip-flow,.design-flow .flow { list-style:none; padding:0; margin:0 }
+.design-flow .strip-flow { display:flex; flex-wrap:wrap; gap:4px 8px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--diagram-bg) }
+.design-flow .strip-flow li { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 5px; font-size:.83rem; min-width:0 }
+.design-flow .strip-flow li:not(:last-child)::after { content:"→"; color:var(--diagram-accent); font-weight:700; margin-left:4px }
+.design-flow .strip-flow b,.design-flow .stage small,.design-flow .design-ref { color:var(--diagram-accent); font-weight:700 }
+.design-flow .flow,.design-flow .layers { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px; margin-top:16px }
+.design-flow .flow .stage { display:block; position:relative; min-width:0; padding:9px 10px; border:1px solid var(--line); border-top:2px solid var(--diagram-accent); border-radius:8px; background:var(--diagram-bg) }
+.design-flow .stage:not(:last-child)::after { content:"→"; position:absolute; left:100%; top:21px; width:16px; text-align:center; color:var(--diagram-accent); font-weight:700 }
+.design-flow p.design-flow-transition { margin:6px 0 0; color:var(--diagram-accent); font-size:.82rem }
+.design-flow .design-flow-transition + .flow { margin-top:5px }
+.design-flow .stage strong { display:block; font-size:.94rem; margin-block:2px }
+.design-flow .stage p,.design-flow .card p { margin:3px 0 0; font-size:.82rem; color:var(--muted) }
+.design-flow .card { position:relative; min-width:0; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--diagram-panel) }
+.design-flow .gate { grid-column:2 / span 1 }
+.design-flow .handoff { grid-column:3 / span 2 }
+.design-flow .paths { grid-column:1 / span 3; background:var(--diagram-bg) }
+.design-flow .return { grid-column:4 / span 2; border:1px dashed var(--diagram-accent) }
+.design-flow .gate::before,.design-flow .handoff::before,.design-flow .return::before { content:""; position:absolute; top:-17px; height:16px; border-left:1px solid var(--diagram-accent) }
+.design-flow .gate::before { left:50% }
+.design-flow .handoff::before { left:50% }
+.design-flow .return::before { right:16px }
+.design-flow .release { margin-top:8px }
+.design-flow p.footer { margin:12px 0 0; padding:8px 10px; color:var(--ink); background:var(--diagram-bg); border-radius:8px; font-size:.88rem; max-width:none }
+.design-flow .pass { display:block; margin-top:6px; color:var(--diagram-accent); font-size:.88rem }
+.design-flow .design-ref { display:block; font-size:.82rem }
+.design-flow .design-term + .design-term { margin-top:6px }
+.design-flow .design-term button[aria-controls] { font-size:.86rem; min-height:44px; padding-block:5px; padding-inline:0 }
+.design-flow .term-note { min-width:min(255px,100%); z-index:6 }
+@media (max-width:760px) {
+  .design-flow { padding:12px }
+  .design-flow .flow,.design-flow .layers { grid-template-columns:minmax(0,1fr); gap:14px }
+  .design-flow .flow .stage { margin:0 }
+  .design-flow .stage:not(:last-child)::after { content:"↓"; left:50%; top:100%; line-height:14px }
+  .design-flow .card { grid-column:1 / -1 }
+  .design-flow .card::before { display:none }
+}
 </style>
 </head>
 <body>
@@ -270,18 +312,29 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
 <section id="ai-orchestration">
   <span class="tag">AI 설계</span>
   <h2>AI 오케스트레이션과 다섯 가지 설계</h2>
-  <p><b>AI 오케스트레이션</b>은 여러 AI와 도구가 한 업무를 처리하도록 역할, 작업 순서, 정보 전달, 검증과 승인을 연결하는 설계입니다. 미노피아에서는 사람이 요청하면 Gemini가 기획 초안을 만들고, 승인 후 Claude가 작업을 나눕니다. Codex나 Claude가 개발하면 앱은 결과를 검증에 넘기고, 사람이 결과와 배포를 차례로 승인합니다.</p>
-  <h3 class="aie-sub">AI가 일하는 환경과 절차</h3>
-  <div class="table-wrap"><table>
-    <thead><tr><th scope="col">설계 영역</th><th scope="col">해결하려는 문제</th><th scope="col">미노피아에 적용한 방법</th></tr></thead>
-    <tbody>
-      <tr><td><b>1. 프롬프트 엔지니어링</b><br><span class="mono">역할과 지시 설계</span></td><td data-label="해결하려는 문제">기획부터 검토까지 한 AI가 맡으면 역할이 섞이고 자기 결과의 문제를 놓치기 쉽습니다.</td><td data-label="미노피아에 적용한 방법">기획·계획·개발·평가를 나눕니다. 역할마다 <b>할 일, 작업 범위, 완료 기준, 결과 보고 형식</b>을 정해 전달합니다.</td></tr>
-      <tr><td><b>2. 컨텍스트 엔지니어링</b><br><span class="mono">필요한 정보 전달</span></td><td data-label="해결하려는 문제">작업마다 같은 배경과 규칙을 설명하면 지시가 길어지고 이전 결정도 빠지기 쉽습니다.</td><td data-label="미노피아에 적용한 방법"><b>승인된 기획서, 선택한 시안과 스킬, 프로젝트 규칙과 위키</b>에서 필요한 내용을 지시서에 붙입니다.</td></tr>
-      <tr><td><b>3. 하네스 엔지니어링</b><br><span class="mono">실행 환경과 제약 설계</span></td><td data-label="해결하려는 문제">지시서에 금지 사항을 적어도 실행 단계에서 그 규칙이 지켜진다는 보장은 없습니다.</td><td data-label="미노피아에 적용한 방법"><b>승인 순서는 데이터베이스에서 검사</b>하고, 외부 서비스 키는 서버에서 관리합니다. 저장소에는 위험 명령을 실행 전에 막는 훅을 적용했습니다.</td></tr>
-      <tr><td><b>4. 루프 엔지니어링</b><br><span class="mono">결과 검증과 재작업</span></td><td data-label="해결하려는 문제">완료 보고만으로는 요구한 결과가 나왔는지, 실제로 실행해서 확인했는지 알기 어렵습니다.</td><td data-label="미노피아에 적용한 방법">기본 규칙을 검사하고 <b>Gemini A·B와 동료 AI가 서로 다른 관점에서 평가</b>합니다. 화면 작업은 확인 기록과 캡처를 보고, 기준에 미달하면 최대 두 번 다시 맡깁니다.</td></tr>
-      <tr><td><b>5. 그래프 엔지니어링</b><br><span class="mono">작업 경로와 승인 설계</span></td><td data-label="해결하려는 문제">여러 AI와 도구를 거치면서 어디까지 진행됐고 무엇을 기다리는지 놓치기 쉽습니다.</td><td data-label="미노피아에 적용한 방법">요청부터 배포까지를 <b>단계와 전환 조건이 있는 그래프</b>로 구성합니다. 사람은 기획·결과·배포를 승인하고, 앱은 현재 단계와 건너뛴 이유를 보여줍니다.</td></tr>
-    </tbody>
-  </table></div>
+  <figure class="design-flow">
+<figcaption>저장 버튼 수정 요청이 지나가는 길</figcaption><p class="lead">휴대폰에서 저장 버튼이 가려지는 문제를 예로 들어, 지시와 자료가 전달되는 곳부터 결과 검토까지 보여줍니다.</p>
+ <ol class="strip-flow" aria-label="일반 채팅에서 개발 업무로 연결"><li><b>사람</b><span>채팅에 수정 요청</span></li>
+    <li><b>미노피아</b><span>개발 요청으로 보이면 접수 제안</span></li>
+    <li><b>사람</b><span>프로젝트 선택 후 업무로 접수</span></li></ol>
+ <p class="design-flow-transition">↓ 접수한 개발 업무</p>
+ <ol class="flow" aria-label="작업 진행 순서"><li class="stage"><small>Gemini</small><strong>기획 초안</strong><p>수정 범위와 완료 기준을 정리합니다.</p></li>
+    <li class="stage"><small>사람</small><strong>① 기획 승인</strong><p>기획을 확인한 뒤 개발을 승인합니다.</p></li>
+    <li class="stage"><small>Claude</small><strong>작업 계획</strong><p>승인된 기획을 개발할 일로 나눕니다.</p></li>
+    <li class="stage"><small>Codex 또는 Claude</small><strong>화면 수정</strong><p>저장 버튼을 고치고 테스트 기록을 남깁니다.</p></li>
+    <li class="stage"><small>Gemini A·B · 동료 AI(가능한 경우)</small><strong>결과 검증</strong><p>바뀐 화면과 테스트 기록을 대조합니다.</p></li></ol>
+ <div class="layers">
+ <div class="card gate"><strong class="design-ref">하네스 엔지니어링</strong><p>기획 승인이 있어야 개발로 넘깁니다.</p></div>
+ <div class="card handoff"><strong class="design-ref">프롬프트 엔지니어링</strong><p>휴대폰에서 저장 버튼이 보이고 눌려야 합니다.</p><strong class="design-ref">컨텍스트 엔지니어링</strong><p>승인된 기획서와 화면 점검 스킬을 같이 넘깁니다.</p></div>
+ <div class="card paths"><strong class="design-ref">그래프 엔지니어링</strong><p>검토 결과에 따라 승인, 재작업 또는 사람 검토로 갈립니다.</p><span class="pass">기준 통과 ↓ 올리기 승인으로</span></div>
+ <div class="card return"><strong>↶ 검토에서 제작으로</strong><strong class="design-ref">루프 엔지니어링</strong><p>기준 미달 시 고칠 점을 붙여 재계획합니다. 자동 재작업은 최대 두 번입니다.</p></div>
+ </div>
+ <ol class="strip-flow release" aria-label="작업 연결 순서"><li><b>사람</b><span>② 올리기 승인</span></li>
+    <li><b>GitHub</b><span>PR 제출 및 자동 검사</span></li>
+    <li><b>사람</b><span>③ 배포 승인</span></li>
+    <li><b>미노피아</b><span>검사를 통과한 변경 반영</span></li></ol>
+ <p class="footer"><b>AI 오케스트레이션</b> · 미노피아가 승인 상태를 확인하고 각 AI의 결과를 다음 담당자에게 넘깁니다.</p>
+</figure>
   <p><a href="#system-diagrams">처리 구조와 서버 연결 보기</a></p>
 </section>
 
