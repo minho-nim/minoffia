@@ -188,61 +188,31 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
 
 /* 설계 이름을 실제 작업 흐름에 연결 */
 .design-flow { margin:16px 0 0; padding:16px; border:1px solid var(--line); border-radius:12px; background:var(--diagram-panel); color:var(--ink); word-break:keep-all; overflow-wrap:anywhere }
-.design-flow figcaption { color:var(--diagram-accent); font-size:1.15rem; font-weight:700; margin:0 0 4px }
-.design-flow .lead { margin:0 0 12px; color:var(--muted); font-size:.9rem }
-.design-flow .strip-flow,.design-flow .flow { list-style:none; padding:0; margin:0 }
-.design-flow .strip-flow { display:flex; flex-wrap:wrap; gap:4px 8px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--diagram-bg) }
-.design-flow .strip-flow li { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 5px; font-size:.83rem; min-width:0 }
-.design-flow .strip-flow li:not(:last-child)::after { content:"→"; color:var(--diagram-accent); font-weight:700; margin-left:4px }
-.design-flow .strip-flow b,.design-flow .stage small,.design-flow .design-ref { color:var(--diagram-accent); font-weight:700 }
-.design-flow .flow,.design-flow .layers { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px; margin-top:16px }
-.design-flow .flow .stage { display:block; position:relative; min-width:0; padding:9px 10px; border:1px solid var(--line); border-top:2px solid var(--diagram-accent); border-radius:8px; background:var(--diagram-bg) }
-.design-flow .stage:not(:last-child)::after { content:"→"; position:absolute; left:100%; top:21px; width:16px; text-align:center; color:var(--diagram-accent); font-weight:700 }
-.design-flow p.design-flow-transition { margin:6px 0 0; color:var(--diagram-accent); font-size:.82rem }
-.design-flow .design-flow-transition + .flow { margin-top:5px }
-.design-flow .stage strong { display:block; font-size:.94rem; margin-block:2px }
-.design-flow .stage p,.design-flow .card p { margin:3px 0 0; font-size:.82rem; color:var(--muted) }
-.design-flow .card { position:relative; min-width:0; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--diagram-panel) }
-.design-flow .gate { grid-column:2 }
-.design-flow .design-ref,.design-flow .design-term button[aria-controls] { font-size:.93rem; line-height:1.4 }
-.design-flow .design-role { display:block; margin-bottom:2px; color:var(--muted); font-size:.75rem; font-weight:700 }
-.design-flow .handoff { display:grid; gap:12px }
-.design-flow .handoff > .design-term + .design-term { margin:0; border-top:1px solid var(--line); padding-top:10px }
-.design-flow .decision { grid-column:1 / -1; background:var(--diagram-bg) }
-.design-flow .paths strong,.design-flow .return > strong { display:block; font-size:.94rem }
-.design-flow .pass { font-weight:700 }
-@media (min-width:761px) {
-  .design-flow .handoff { grid-template-columns:repeat(2,minmax(0,1fr)) }
-  .design-flow .handoff > .design-term + .design-term { border-top:0; border-left:1px solid var(--line); padding:0 0 0 10px }
-  .design-flow .decision { grid-column:3 / -1 }
-  .design-flow .decision::after { content:""; position:absolute; left:calc(-100% / 3 - 14px); right:50%; top:calc(100% + 8px); border-top:1px solid var(--diagram-accent) }
-  .design-flow .decision::before,.design-flow .paths::before,.design-flow .return::before { content:""; position:absolute; height:8px; border-left:1px solid var(--diagram-accent) }
-  .design-flow .decision::before { left:50%; top:100% }
-  .design-flow .paths::before,.design-flow .return::before { left:50%; bottom:100% }
-}
-.design-flow .handoff { grid-column:3 / span 2 }
-.design-flow .paths { grid-column:1 / span 2; background:var(--diagram-bg) }
-.design-flow .return { grid-column:3 / span 3; border:1px dashed var(--diagram-accent) }
-.design-flow .gate::before,.design-flow .handoff::before { content:""; position:absolute; top:-17px; height:16px; border-left:1px solid var(--diagram-accent) }
-.design-flow .gate::before { left:50% }
-.design-flow .handoff::before { left:calc(75% + 4px) }
-.design-flow .review-connector { grid-column:5; grid-row:1; position:relative }
-.design-flow .review-connector::before { content:""; position:absolute; top:-17px; bottom:-16px; left:50%; border-left:1px solid var(--diagram-accent) }
-.design-flow .review-connector::after { content:""; position:absolute; bottom:-15px; left:calc(50% - 3px); width:5px; height:5px; border-right:1px solid var(--diagram-accent); border-bottom:1px solid var(--diagram-accent); transform:rotate(45deg) }
-.design-flow .release { margin-top:8px }
-.design-flow p.design-flow-summary { margin:8px 0 12px; padding:8px 10px; color:var(--ink); background:var(--diagram-bg); border-radius:8px; font-size:.88rem; max-width:none }
-.design-flow .pass { display:block; margin-top:6px; color:var(--diagram-accent); font-size:.88rem }
-.design-flow .design-ref { display:block }
+.design-flow figcaption { font-size:1.15rem; font-weight:700 }
+.design-flow .design-flow-summary { max-width:none; margin:6px 0 14px; color:var(--muted); font-size:.9rem }
+.design-flow .flow { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:14px }
+.design-flow .flow .stage { position:relative; min-width:0; padding:10px; border:1px solid var(--line); border-top:2px solid var(--diagram-accent); border-radius:8px; background:var(--diagram-bg) }
+.design-flow .stage:not(:last-child)::after { content:"→"; position:absolute; left:100%; top:24px; width:14px; text-align:center; color:var(--diagram-accent); font-weight:700 }
+.design-flow .stage small,.design-flow .design-ref { display:block; color:var(--diagram-accent); font-weight:700; font-size:.8rem }
+.design-flow .stage-title { display:block; margin:2px 0 4px; font-size:1rem }
+.design-flow .stage p,.design-flow .revision p,.design-flow .diagram-note { margin:0; color:var(--muted); font-size:.82rem }
+.design-flow .stage .design-term:first-of-type { margin-top:8px; padding-top:6px; border-top:1px solid var(--line) }
 .design-flow .design-term + .design-term { margin-top:6px }
-.design-flow .design-term button[aria-controls] { min-height:44px; padding-block:5px; padding-inline:0 }
-.design-flow .term-note { min-width:min(255px,100%); z-index:6 }
-@media (max-width:760px) {
+.design-flow .design-term button[aria-controls] { font-size:.8rem; line-height:1.35; min-height:44px; padding:0; display:inline-flex; align-items:center }
+.design-flow .stage:target { outline:2px solid var(--diagram-accent); outline-offset:3px }
+.design-flow .revision { position:relative; margin-top:24px; margin-left:calc(50% + 7px); padding:8px 10px; border:1px solid var(--line); border-radius:8px }
+.design-flow .revision-back-link { display:inline-block; color:var(--diagram-accent); font-size:.9rem; font-weight:700; text-underline-offset:3px }
+.design-flow .revision .design-term { margin-top:4px }
+.design-flow .diagram-note { max-width:none; margin-top:10px }
+@media (min-width:841px) {
+  .design-flow .revision::before { content:""; position:absolute; top:-25px; height:20px; left:calc((100% - 28px) / 6); right:calc((100% - 28px) / 6); border:1px solid var(--diagram-accent); border-top:0; border-radius:0 0 5px 5px }
+  .design-flow .revision::after { content:""; position:absolute; top:-25px; left:calc((100% - 28px) / 6 - 3px); width:6px; height:6px; border-top:1px solid var(--diagram-accent); border-left:1px solid var(--diagram-accent); transform:rotate(45deg) }
+}
+@media (max-width:840px) {
   .design-flow { padding:12px }
-  .design-flow .flow,.design-flow .layers { grid-template-columns:minmax(0,1fr); gap:14px }
-  .design-flow .flow .stage { margin:0 }
-  .design-flow .stage:not(:last-child)::after { content:"↓"; left:50%; top:100%; line-height:14px }
-  .design-flow .card { grid-column:1 / -1 }
-  .design-flow .card::before,.design-flow .review-connector { display:none }
+  .design-flow .flow { grid-template-columns:minmax(0,1fr) }
+  .design-flow .stage:not(:last-child)::after { content:"↓"; left:calc(50% - 7px); top:100%; line-height:14px }
+  .design-flow .revision { margin:12px 0 0 }
 }
 .server-diagram { --server-panel:var(--panel); --server-hub:var(--gate) }
 
@@ -283,23 +253,6 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
   .server-diagram .server-branches .server-card::before { width:15px }
 }
 /* 두 수정 경로가 합쳐져 위의 계획 상자로 되돌아간다. */
-.design-flow .revision-sources { list-style:none; padding:0; margin:6px 0 0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
-.design-flow .revision-node { position:relative; min-width:0; padding:7px 8px; border:1px solid var(--line); border-radius:7px; background:var(--diagram-bg); color:var(--ink); font-size:.81rem; line-height:1.45; text-align:center }
-.design-flow .revision-node span { display:block; color:var(--muted); font-size:.75rem; margin-top:2px }
-.design-flow .revision-auto { border-style:dashed }
-.design-flow .revision-human { border-color:var(--diagram-accent) }
-.design-flow .revision-node::after { content:""; position:absolute; top:100%; left:50%; height:8px; border-left:1px solid var(--diagram-accent) }
-.design-flow .revision-merge { position:relative; height:17px }
-.design-flow .revision-merge::before { content:""; position:absolute; top:7px; left:calc(25% - 3px); right:calc(25% - 3px); border-top:1px solid var(--diagram-accent) }
-.design-flow .revision-merge::after { content:""; position:absolute; top:7px; bottom:0; left:50%; border-left:1px solid var(--diagram-accent) }
-.design-flow .revision-back-link { display:block; padding:7px 8px; border:1px solid var(--diagram-accent); border-radius:7px; color:var(--diagram-accent); background:var(--diagram-bg); font-size:.83rem; text-align:center; font-weight:700; text-underline-offset:3px }
-.design-flow .stage:target { outline:2px solid var(--diagram-accent); outline-offset:3px }
-@media (min-width:761px) {
-  .design-flow .layers { position:relative }
-  .design-flow .revision-rail { position:absolute; z-index:1; pointer-events:none; left:calc((100% - 64px)*.4 + 24px); top:-34px; bottom:28px; width:9px; border-top:2px solid var(--diagram-accent); border-left:2px solid var(--diagram-accent); border-top-left-radius:5px; box-shadow:-3px 0 var(--diagram-panel) }
-  .design-flow .revision-rail::before { content:""; position:absolute; left:-2px; bottom:0; width:19px; border-bottom:2px solid var(--diagram-accent) }
-  .design-flow .revision-rail::after { content:""; position:absolute; top:-4px; right:0; width:6px; height:6px; border-top:2px solid var(--diagram-accent); border-right:2px solid var(--diagram-accent); transform:rotate(45deg) }
-}
 </style>
 </head>
 <body>
@@ -375,59 +328,22 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
   <span class="tag">AI 설계</span>
   <h2>AI 오케스트레이션과 다섯 가지 설계</h2>
   <figure class="design-flow">
-<figcaption>저장 버튼 수정 요청이 지나가는 길</figcaption>
- <p class="design-flow-summary"><b>AI 오케스트레이션</b> · 미노피아가 승인 상태를 확인하고 각 AI의 결과를 다음 담당자에게 넘깁니다.</p><p class="lead">휴대폰에서 저장 버튼이 가려지는 문제를 예로 들어, 지시와 자료가 전달되는 곳부터 결과 검토까지 보여줍니다.</p>
- <ol class="strip-flow" aria-label="일반 채팅에서 개발 업무로 연결"><li><b>사람</b><span>채팅에 수정 요청</span></li>
-    <li><b>미노피아</b><span>개발 요청으로 보이면 접수 제안</span></li>
-    <li><b>사람</b><span>프로젝트 선택 후 업무로 접수</span></li></ol>
- <p class="design-flow-transition">↓ 접수한 개발 업무</p>
- <ol class="flow" aria-label="작업 진행 순서"><li class="stage"><small>Gemini</small><strong>기획 초안</strong><p>수정 범위와 완료 기준을 정리합니다.</p></li>
-    <li class="stage"><small>사람</small><strong>① 기획 승인</strong><p>기획을 확인한 뒤 개발을 승인합니다.</p></li>
-    <li class="stage" id="portfolio-replan" tabindex="-1"><small>Claude</small><strong>작업 계획</strong><p>승인된 기획을 개발할 일로 나눕니다.</p></li>
-    <li class="stage"><small>Codex 또는 Claude</small><strong>화면 수정</strong><p>저장 버튼을 고치고 테스트 기록을 남깁니다.</p></li>
-    <li class="stage"><small>Gemini A·B · 동료 AI(가능한 경우)</small><strong>결과 검증</strong><p>바뀐 화면과 테스트 기록을 대조합니다.</p></li></ol>
- <div class="layers">
- <div class="card gate">
-    <span class="design-role">실행 조건</span>
-    <strong class="design-ref">하네스 엔지니어링</strong>
-    <p>DB가 승인 순서를 확인하고, 작업 환경의 차단 규칙이 위험한 명령을 막습니다.</p>
-  </div>
- <div class="card handoff">
-    <div class="design-term">
-      <span class="design-role">개발 AI에 넘기는 지시서</span>
-      <strong class="design-ref">프롬프트 엔지니어링</strong>
-      <p>수정 범위·완료 기준·결과 형식을 정합니다. “휴대폰에서 저장 버튼이 보이고 눌려야 합니다.”</p>
-    </div>
-    <div class="design-term">
-      <span class="design-role">개발 AI에 넘기는 참고 자료</span>
-      <strong class="design-ref">컨텍스트 엔지니어링</strong>
-      <p>승인 기획서, 화면 점검 스킬, 프로젝트 위키의 관련 내용을 지시서에 붙입니다.</p>
-    </div>
-  </div>
- <div class="review-connector" aria-hidden="true"></div>
- <div class="card decision">
-    <span class="design-role">결과 검증 후 경로 선택</span>
-    <strong class="design-ref">그래프 엔지니어링</strong>
-    <p>검증 결과와 사람의 결정에 따라 다음 단계가 갈립니다.</p>
-  </div>
-  <div class="card paths"><strong>↓ 승인 경로</strong><p>기준을 통과하고 사람이 결과를 확인해 승인합니다.</p><span class="pass">올리기·배포 절차로 진행</span></div>
- <div class="revision-rail" aria-hidden="true"></div>
- <div class="card return">
-    <span class="design-role">↓ 수정 경로</span>
-    <strong class="design-ref">루프 엔지니어링</strong>
-    <p>검사와 별도 AI 평가에서 찾은 문제를 계획에 반영한 뒤, 다시 개발하고 검증합니다.</p>
-    <ul class="revision-sources" aria-label="다시 개발하는 두 가지 경우">
-      <li class="revision-node revision-auto"><b>AI 평가 기준 미달</b><span>자동 재작업 · 최대 2회</span></li>
-      <li class="revision-node revision-human"><b>사람의 수정 요청</b><span>고칠 점 제출</span></li>
-    </ul>
-    <div class="revision-merge" aria-hidden="true"></div>
+  <figcaption>저장 버튼 수정 요청이 지나가는 길</figcaption>
+  <p class="design-flow-summary"><b>AI 오케스트레이션</b> · 미노피아가 각 AI에 일을 넘기고, 사람의 승인이 필요한 곳에서 기다립니다.</p>
+  <ol class="flow" aria-label="작업 진행 순서">
+    <li class="stage"><small>사람 · 미노피아</small><b class="stage-title">요청 접수</b><p>채팅에서 프로젝트를 고르고 저장 버튼 수정 요청을 접수합니다.</p></li>
+    <li class="stage"><small>Gemini</small><b class="stage-title">기획 초안</b><p>고칠 범위와 완료 기준을 정합니다.</p></li>
+    <li class="stage"><small>사람</small><b class="stage-title">기획 승인</b><p>승인해야 개발이 시작됩니다.</p><div class="design-term"><b class="design-ref">하네스 엔지니어링</b></div></li>
+    <li class="stage" id="portfolio-replan" tabindex="-1"><small>Claude</small><b class="stage-title">작업 계획</b><p>기획을 개발할 일로 나눕니다.</p><div class="design-term"><b class="design-ref">프롬프트 엔지니어링</b><p>지시 · 저장 버튼이 보이고 눌리게</p></div></li>
+    <li class="stage"><small>Codex 또는 Claude</small><b class="stage-title">화면 수정</b><p>저장 버튼을 고치고 테스트합니다.</p><div class="design-term"><b class="design-ref">컨텍스트 엔지니어링</b><p>자료 · 기획서와 화면 점검 스킬</p></div></li>
+    <li class="stage"><small>Gemini A·B · 동료 AI</small><b class="stage-title">결과 검토</b><p>기준 통과 → 사람 승인 후 배포 절차</p><div class="design-term"><b class="design-ref">그래프 엔지니어링</b></div></li>
+  </ol>
+  <div class="revision">
     <a class="revision-back-link" href="#portfolio-replan">↶ Claude 작업 계획으로 돌아가기</a>
+    <p>AI 평가 기준 미달(자동 최대 2회) 또는 사람의 수정 요청</p>
+    <div class="design-term"><b class="design-ref">루프 엔지니어링</b></div>
   </div>
- </div>
- <ol class="strip-flow release" aria-label="작업 연결 순서"><li><b>사람</b><span>② 올리기 승인</span></li>
-    <li><b>GitHub</b><span>PR 제출 및 자동 검사</span></li>
-    <li><b>사람</b><span>③ 배포 승인</span></li>
-    <li><b>미노피아</b><span>검사를 통과한 변경 반영</span></li></ol>
+
 </figure>
   <p><a href="#system-diagrams">처리 구조와 서버 연결 보기</a></p>
 </section>
