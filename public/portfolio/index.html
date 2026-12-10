@@ -159,7 +159,12 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
 .aie ul.do li span b { display:inline; font-size:inherit }
 .small-stats { font-size:.8rem; color:var(--muted); margin-top:10px }
 /* 앱 구조도: 연결 순서는 좁은 화면에서도 위에서 아래로 읽는다. */
-.system-map { margin:16px 0 0; padding:16px; border:1px solid var(--line); border-radius:12px; background:var(--panel) }
+.system-map { --block-panel:var(--panel); --block-bg:var(--bg); --block-tint:var(--gate); --block-accent:var(--accent); --block-strong:var(--head); --block-strong-text:var(--head-ink); margin:16px 0 0; padding:20px; border:1px solid var(--line); border-radius:20px; background:var(--block-bg); word-break:keep-all; overflow-wrap:anywhere }
+.system-map .map-node,.system-map .server-card { min-width:0; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--block-panel); box-shadow:0 2px 4px color-mix(in srgb,var(--ink) 5%,transparent) }
+.system-map .map-role,.system-map .server-role { display:block; width:fit-content; max-width:100%; margin:4px 0 6px; padding:3px 6px; border-radius:5px; background:var(--block-tint); color:var(--ink); font-size:.75rem; line-height:1.4; font-weight:650 }
+@media (min-width:1100px) {
+  .system-map { margin-inline:-40px }
+}
 .system-map figcaption { color:var(--ink); font-family:var(--display); font-size:1.1rem; font-weight:700; margin:0 0 12px }
 .map-rows { list-style:none; padding:0; margin:0 }
 .map-phase { position:relative }
@@ -167,18 +172,19 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
 .map-phase + .map-phase::before { content:""; position:absolute; width:9px; height:9px; top:-25px; left:50%; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:translateX(-50%) rotate(45deg) }
 .map-phase h3 { margin:0 0 6px }
 .map-chain { display:flex; align-items:stretch }
-.map-node { flex:1; min-width:0; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg) }
+.map-node { flex:1 }
 .map-node b,.map-node span { display:block }
-.map-node b { font-size:.94rem }
-.map-node span { font-size:.8rem; color:var(--muted); overflow-wrap:anywhere }
-.map-approval { border-color:var(--accent); background:var(--gate) }
+.map-node b { font-size:1rem; line-height:1.35; letter-spacing:-.025em }
+.map-node span:not(.map-role) { font-size:.8rem; color:var(--muted); overflow-wrap:anywhere }
+.system-map .map-approval,.system-map .server-hub { border-color:var(--block-accent) }
+.system-map .map-approval .map-role,.system-map .server-hub .server-role { background:var(--block-strong); color:var(--block-strong-text) }
 .map-link { position:relative; flex:0 0 22px; align-self:center; height:2px; background:var(--muted) }
 .map-link::after { content:""; position:absolute; right:1px; top:-3px; width:6px; height:6px; border-top:2px solid var(--muted); border-right:2px solid var(--muted); transform:rotate(45deg) }
 
-.map-return { margin:8px 0 0; padding:4px 10px; border:1px dashed var(--accent); border-radius:6px; color:var(--muted); font-size:.83rem }
+.map-return { margin:8px 0 0; padding:6px 10px; border:1px solid var(--line); border-radius:10px; background:var(--block-tint); color:var(--muted); font-size:.83rem }
 .map-return span { padding-right:4px; color:var(--accent); font-size:1rem }
 @media (max-width:620px) {
-  .system-map { padding:12px }
+  .system-map { padding:14px; border-radius:16px }
   .map-chain { flex-direction:column }
   .map-link { flex:0 0 18px; width:2px; height:auto }
   .map-link::after { right:-3px; top:auto; bottom:1px; transform:rotate(135deg) }
@@ -221,42 +227,32 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
   .design-flow .stage:not(:last-child)::after { content:"↓"; left:calc(50% - 7px); top:100%; line-height:14px }
   .design-flow .revision { margin:14px 0 0; grid-template-areas:"link" "reason" "term"; grid-template-columns:minmax(0,1fr) }
 }
-.server-diagram { --server-panel:var(--panel); --server-hub:var(--gate) }
-
 /* 서버를 중심으로 저장, AI 작업, 코드 검사가 갈라지는 구조도 */
 .server-diagram { display:grid; grid-template-columns:minmax(0,1fr) minmax(100px,.65fr) minmax(0,1fr) 26px minmax(0,1.55fr); align-items:center; margin-top:12px; word-break:keep-all; overflow-wrap:anywhere }
 .server-diagram h3,.server-diagram h4,.server-diagram p { margin:0 }
-.server-diagram h3,.server-diagram h4 { font-size:1rem; color:var(--ink) }
-.server-diagram .server-card { min-width:0; padding:10px 12px; border:1px solid var(--line); border-top:2px solid var(--server-color); border-radius:8px; background:var(--server-panel) }
-.server-diagram .server-client { --server-color:#58758a }
-.server-diagram .server-hub { --server-color:#846095; background:var(--server-hub) }
-.server-diagram .server-storage { --server-color:#4f8d78 }
-.server-diagram .server-ai { --server-color:#8662a1 }
-.server-diagram .server-github { --server-color:#a67047 }
-.server-diagram .server-role { display:block; color:var(--muted); font-size:.75rem; font-weight:700; margin-bottom:2px }
+.server-diagram h3,.server-diagram h4 { font-size:1rem; color:var(--ink); line-height:1.35; letter-spacing:-.025em }
 .server-diagram .server-card p { color:var(--muted); font-size:.83rem }
 .server-diagram .server-traffic { color:var(--muted); font-size:.74rem; text-align:center; line-height:1.4 }
 .server-diagram .server-traffic span { display:block; padding:4px 2px }
 .server-diagram .server-traffic span:first-child { border-bottom:1px solid var(--muted) }
 .server-diagram .server-traffic b { color:var(--ink) }
 .server-diagram .server-bridge { border-top:1px solid var(--muted) }
-.server-diagram .server-branches { list-style:none; padding:0 0 0 20px; margin:0; display:grid; gap:10px; position:relative }
-.server-diagram .server-branches::before { content:""; position:absolute; top:calc(var(--branch-height) / 2); bottom:calc(var(--branch-height) / 2); left:0; border-left:1px solid var(--muted) }
-.server-diagram .server-branches .server-card { position:relative; min-height:var(--branch-height) }
+.server-diagram .server-branches { --branch-gap:10px; --branch-center:calc((100% - 2 * var(--branch-gap)) / 6); list-style:none; padding:0 0 0 20px; margin:0; display:grid; grid-auto-rows:1fr; gap:var(--branch-gap); position:relative }
+.server-diagram .server-branches::before { content:""; position:absolute; top:var(--branch-center); bottom:var(--branch-center); left:0; border-left:1px solid var(--muted) }
+.server-diagram .server-branches .server-card { position:relative }
 .server-diagram .server-branches .server-card::before { content:""; position:absolute; top:50%; right:100%; width:20px; border-top:1px solid var(--muted) }
 .server-diagram .server-branches .server-card::after { content:""; position:absolute; top:calc(50% - 2px); left:-3px; width:4px; height:4px; border-radius:50%; background:var(--muted) }
 .server-diagram .server-branches .server-data { margin-top:3px; color:var(--ink); font-size:.76rem }
-.server-diagram { --branch-height:118px }
 .server-traffic .server-vertical { display:none }
 @media (max-width:760px) {
-  .server-diagram { grid-template-columns:minmax(0,1fr); --branch-height:0px }
+  .server-diagram { grid-template-columns:minmax(0,1fr) }
   .server-diagram .server-bridge { justify-self:start; margin-left:8px; width:calc(50% - 8px); height:16px; border-top:0; border-right:1px solid var(--muted); border-bottom:1px solid var(--muted) }
   .server-diagram .server-traffic { display:flex; justify-content:center; gap:10px; flex-wrap:wrap }
   .server-diagram .server-traffic span:first-child { border-bottom:0 }
   .server-diagram .server-traffic .server-horizontal { display:none }
   .server-diagram .server-traffic .server-vertical { display:inline }
   .server-diagram .server-branches { padding-left:15px; margin-left:8px }
-  .server-diagram .server-branches::before { top:0; bottom:28px }
+  .server-diagram .server-branches::before { top:0 }
   .server-diagram .server-branches .server-card::before { width:15px }
 }
 /* 두 수정 경로가 합쳐져 위의 계획 상자로 되돌아간다. */
@@ -365,21 +361,21 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
       <li class="map-phase">
         <h3>요청과 기획</h3>
         <div class="map-chain">
-          <div class="map-node"><b>요청 작성</b><span>사람 · 채팅에 할 일 입력</span></div>
+          <div class="map-node"><b>요청 작성</b><span class="map-role">사람</span><span>채팅에 할 일 입력</span></div>
           <div class="map-link" aria-hidden="true"></div>
-          <div class="map-node"><b>요청 접수</b><span>미노피아 앱 · 요청 등록</span></div>
+          <div class="map-node"><b>요청 접수</b><span class="map-role">미노피아 앱</span><span>요청 등록</span></div>
           <div class="map-link" aria-hidden="true"></div>
-          <div class="map-node"><b>기획 초안</b><span>Gemini · 범위와 완료 기준 정리</span></div>
+          <div class="map-node"><b>기획 초안</b><span class="map-role">Gemini</span><span>범위와 완료 기준 정리</span></div>
           <div class="map-link" aria-hidden="true"></div>
-          <div class="map-node map-approval"><b>① 기획 승인</b><span>사람 · 진행 여부 결정</span></div>
+          <div class="map-node map-approval"><b>① 기획 승인</b><span class="map-role">사람</span><span>진행 여부 결정</span></div>
         </div>
       </li>
       <li class="map-phase">
         <h3>개발과 검증</h3>
         <div class="map-chain">
-          <div class="map-node"><b>작업 계획</b><span>Claude · 승인된 기획을 개발 작업으로 나눔</span></div>
+          <div class="map-node"><b>작업 계획</b><span class="map-role">Claude</span><span>승인된 기획을 개발 작업으로 나눔</span></div>
           <div class="map-link" aria-hidden="true"></div>
-          <div class="map-node"><b>코드 개발</b><span>Codex 또는 Claude · 코드 수정·테스트</span></div>
+          <div class="map-node"><b>코드 개발</b><span class="map-role">Codex 또는 Claude</span><span>코드 수정·테스트</span></div>
           <div class="map-link" aria-hidden="true"></div>
           <div class="map-node"><b>결과 검증</b><span>규칙 검사 → Gemini A·B 평가</span><span>테스트 기록과 완료 기준 확인</span></div>
         </div>
@@ -388,13 +384,13 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
       <li class="map-phase">
         <h3>승인과 배포</h3>
         <div class="map-chain">
-          <div class="map-node map-approval"><b>② 결과 승인</b><span>사람 · 수정 결과 확인</span></div>
+          <div class="map-node map-approval"><b>② 결과 승인</b><span class="map-role">사람</span><span>수정 결과 확인</span></div>
           <div class="map-link" aria-hidden="true"></div>
-          <div class="map-node"><b>변경 제출·검사</b><span>GitHub · 변경 제출 후 자동 검사</span></div>
+          <div class="map-node"><b>변경 제출·검사</b><span class="map-role">GitHub</span><span>변경 제출 후 자동 검사</span></div>
           <div class="map-link" aria-hidden="true"></div>
-          <div class="map-node map-approval"><b>③ 배포 승인</b><span>사람 · 배포 여부 결정</span></div>
+          <div class="map-node map-approval"><b>③ 배포 승인</b><span class="map-role">사람</span><span>배포 여부 결정</span></div>
           <div class="map-link" aria-hidden="true"></div>
-          <div class="map-node"><b>운영 반영</b><span>Cloudflare Pages · 새 버전 게시</span></div>
+          <div class="map-node"><b>운영 반영</b><span class="map-role">Cloudflare Pages</span><span>새 버전 게시</span></div>
         </div>
       </li>
     </ol>
@@ -404,8 +400,8 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
     <figcaption id="server-map-caption">서버 구조</figcaption>
       <div class="server-diagram">
         <div class="server-card server-client">
-          <span class="server-role">사용자 화면</span>
           <h3>미노피아 앱</h3>
+          <span class="server-role">사용자 화면</span>
           <p>Cloudflare Pages가 화면을 제공합니다. 요청을 보내고 진행 상태와 결과를 봅니다.</p>
         </div>
         <div class="server-traffic" aria-label="요청과 승인은 앱에서 서버로, 진행 상태와 결과는 서버에서 앱으로">
@@ -413,27 +409,27 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
           <span><b class="server-horizontal">←</b><b class="server-vertical">↑</b> 상태·결과</span>
         </div>
         <div class="server-card server-hub">
-          <span class="server-role">업무 연결</span>
           <h3>Supabase 서버 함수</h3>
+          <span class="server-role">업무 연결</span>
           <p>요청을 받아 필요한 서비스를 호출하고 업무 진행을 연결합니다.</p>
         </div>
         <div class="server-bridge" aria-hidden="true"></div>
         <ul class="server-branches" aria-label="서버가 연결하는 세 경로">
           <li class="server-card server-storage">
-            <span class="server-role">기록 저장</span>
             <h4>Supabase Postgres</h4>
+            <span class="server-role">기록 저장</span>
             <p>프로젝트와 업무 기록을 저장하고 승인 순서를 검사합니다.</p>
             <p class="server-data">↔ 요청·승인·결과 기록</p>
           </li>
           <li class="server-card server-ai">
-            <span class="server-role">AI 작업</span>
             <h4>Gemini · Claude · Codex</h4>
+            <span class="server-role">AI 작업</span>
             <p>Gemini·Claude에 기획과 검토를 요청하고, Codex 개발은 Linear로 연결합니다.</p>
             <p class="server-data">업무 지시 → · ← 상태·결과</p>
           </li>
           <li class="server-card server-github">
-            <span class="server-role">코드 검사·배포</span>
             <h4>GitHub · Cloudflare Pages</h4>
+            <span class="server-role">코드 검사·배포</span>
             <p>GitHub Actions가 변경을 검사합니다. 배포 승인 뒤 운영에 반영합니다.</p>
             <p class="server-data">변경 제출 → · ← 검사 상태</p>
           </li>
