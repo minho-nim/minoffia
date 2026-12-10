@@ -107,10 +107,9 @@
 .design-flow .stage > .design-term p { margin-bottom:3px }
 .design-flow .design-term button[aria-controls] { max-width:100%; color:var(--diagram-accent); font-size:.76rem; line-height:1.35; min-height:44px; padding:5px 0; display:inline-flex; align-items:center; text-align:left }
 .design-flow .stage:target { outline:2px solid var(--diagram-accent); outline-offset:2px }
-.design-flow .revision { position:relative; display:grid; grid-template-areas:"link term" "reason term"; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:2px 12px; margin-top:28px; margin-left:calc(50% + 7px); padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--diagram-tint) }
-.design-flow .revision-back-link { grid-area:link; justify-self:start; color:var(--ink); font-size:.88rem; font-weight:750; line-height:1.4; text-underline-offset:3px }
-.design-flow .revision > p { grid-area:reason }
-.design-flow .revision .design-term { grid-area:term }
+.design-flow .revision { position:relative; margin-top:28px; margin-left:calc(50% + 7px); padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--diagram-tint) }
+.design-flow .revision-back-link { display:inline-block; margin-top:8px; color:var(--ink); font-size:.88rem; font-weight:750; line-height:1.4; text-underline-offset:3px }
+.design-flow .revision .design-term > p + p { margin-top:4px }
 .design-flow .diagram-note { max-width:none; margin-top:14px; color:var(--muted); font-size:.78rem }
 @media (min-width:1100px) {
   .design-flow { margin-inline:-48px }
@@ -127,7 +126,7 @@
   .design-flow .stage > p { padding-inline:12px }
   .design-flow .stage > .design-term { padding-inline:12px }
   .design-flow .stage:not(:last-child)::after { content:"↓"; left:calc(50% - 7px); top:100%; line-height:14px }
-  .design-flow .revision { margin:14px 0 0; grid-template-areas:"link" "reason" "term"; grid-template-columns:minmax(0,1fr) }
+  .design-flow .revision { margin:14px 0 0 }
 }
 .design-flow .term-note { z-index:6 }
 .design-flow .term-note-head b { min-width:0; word-break:keep-all }
@@ -219,30 +218,29 @@
   <ol class="flow" aria-label="작업 진행 순서">
     <li class="stage"><div class="stage-head"><b class="stage-title">요청 접수</b><small>사람 · Gemini</small></div><p>회의 메모를 정리한 뒤 체크리스트 제작을 요청합니다.</p></li>
     <li class="stage"><div class="stage-head"><b class="stage-title">기획 초안</b><small>Gemini</small></div><p>체크리스트에 넣을 항목과 기능을 정리합니다.</p></li>
-    <li class="stage approval"><div class="stage-head"><b class="stage-title">기획 승인</b><small>사람</small></div><p>승인해야 제작이 시작됩니다.</p><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-harness">하네스 엔지니어링</button><div class="term-note" id="term-harness" role="region" aria-labelledby="term-harness-title" hidden>
+    <li class="stage approval"><div class="stage-head"><b class="stage-title">기획 승인</b><small>사람</small></div><p>사람이 체크리스트에 넣을 범위를 확인합니다.</p><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-harness">하네스 엔지니어링</button><p>사람이 승인해야 제작을 시작할 수 있습니다.</p><div class="term-note" id="term-harness" role="region" aria-labelledby="term-harness-title" hidden>
             <div class="term-note-head"><b id="term-harness-title">하네스 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
             <p>AI가 쓸 도구와 권한, 실행 규칙과 검사 절차를 정해 작업 환경을 구성하는 방법입니다.</p>
           </div></div></li>
-    <li class="stage" id="workflow-replan" tabindex="-1"><div class="stage-head"><b class="stage-title">준비 계획</b><small>Claude</small></div><p>회의실과 발표 자료를 확인할 일로 나눕니다.</p><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-prompt">프롬프트 엔지니어링</button><p>지시 · 완료 항목 수 표시</p><div class="term-note" id="term-prompt" role="region" aria-labelledby="term-prompt-title" hidden>
+    <li class="stage" id="workflow-replan" tabindex="-1"><div class="stage-head"><b class="stage-title">준비 계획</b><small>Claude</small></div><p>회의실과 발표 자료를 확인할 일로 나눕니다.</p><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-prompt">프롬프트 엔지니어링</button><p>완료한 항목 수를 표시하도록 지시합니다.</p><div class="term-note" id="term-prompt" role="region" aria-labelledby="term-prompt-title" hidden>
             <div class="term-note-head"><b id="term-prompt-title">프롬프트 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
             <p>AI가 원하는 일을 수행하도록 입력할 지시, 예시, 답변 형식을 설계하는 방법입니다.</p>
           </div></div></li>
-    <li class="stage"><div class="stage-head"><b class="stage-title">체크리스트 제작</b><small>Codex</small></div><p>할 일을 체크하는 화면을 만듭니다.</p><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-context">컨텍스트 엔지니어링</button><p>자료 · 회의록과 마감일</p><div class="term-note" id="term-context" role="region" aria-labelledby="term-context-title" hidden>
+    <li class="stage"><div class="stage-head"><b class="stage-title">체크리스트 제작</b><small>Codex</small></div><p>할 일을 체크하는 화면을 만듭니다.</p><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-context">컨텍스트 엔지니어링</button><p>회의록과 마감일을 제작 AI에 함께 넘깁니다.</p><div class="term-note" id="term-context" role="region" aria-labelledby="term-context-title" hidden>
             <div class="term-note-head"><b id="term-context-title">컨텍스트 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
             <p>AI가 작업에 필요한 정보와 자료를 적절한 시점에 받아볼 수 있도록 고르고 구성하는 방법입니다.</p>
           </div></div></li>
-    <li class="stage"><div class="stage-head"><b class="stage-title">결과 검토</b><small>Gemini A·B · Claude</small></div><p>기준 통과 → 사람이 확인 후 확정</p><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-graph">그래프 엔지니어링</button><div class="term-note" id="term-graph" role="region" aria-labelledby="term-graph-title" hidden>
+    <li class="stage"><div class="stage-head"><b class="stage-title">결과 검토</b><small>Gemini A·B · Claude</small></div><p>마감일과 체크 동작이 맞는지 확인합니다.</p><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-graph">그래프 엔지니어링</button><p>통과하면 사람 검토, 미달이면 재작업으로 보냅니다.</p><div class="term-note" id="term-graph" role="region" aria-labelledby="term-graph-title" hidden>
             <div class="term-note-head"><b id="term-graph-title">그래프 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
             <p>작업을 단계로 나누고, 조건에 따라 다음 단계로 넘어가거나 앞 단계로 돌아가는 연결을 설계하는 방법입니다.</p>
           </div></div></li>
   </ol>
   <div class="revision">
-    <a class="revision-back-link" href="#workflow-replan">↶ Claude 준비 계획으로 돌아가기</a>
-    <p>AI 점수가 기준 미달이거나 사람이 수정을 요청한 경우</p>
-    <div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-loop">루프 엔지니어링</button><div class="term-note" id="term-loop" role="region" aria-labelledby="term-loop-title" hidden>
+    <div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-loop">루프 엔지니어링</button><p>Gemini A는 마감일, B는 미정 항목, Claude는 체크 동작을 각각 채점합니다.</p><p>기준에 못 미치거나 사람이 수정을 요청하면 고칠 내용을 반영해 다시 계획합니다.</p><div class="term-note" id="term-loop" role="region" aria-labelledby="term-loop-title" hidden>
             <div class="term-note-head"><b id="term-loop-title">루프 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
             <p>결과를 평가하고 그 피드백을 다음 시도에 반영하는 반복 과정을 설계하는 방법입니다.</p>
           </div></div>
+    <a class="revision-back-link" href="#workflow-replan">↶ Claude 준비 계획으로 돌아가기</a>
   </div>
   <p class="diagram-note">밑줄 친 용어를 누르거나 마우스를 올리면 뜻이 나옵니다. 회의록 사례와 점수는 예시입니다.</p>
 </figure>
@@ -272,7 +270,7 @@
             <div class="map-link" aria-hidden="true"></div>
             <div class="map-node"><b>코드 개발</b><span class="map-role">Codex 또는 Claude</span><span>코드 수정·테스트</span></div>
             <div class="map-link" aria-hidden="true"></div>
-            <div class="map-node"><b>결과 검증</b><span>규칙 검사 → Gemini A·B 평가</span><span>테스트 기록과 완료 기준 확인</span></div>
+            <div class="map-node"><b>결과 검증</b><span>규칙 검사 → Gemini A·B 채점</span><span>Codex 결과는 동료 Claude도 채점 가능</span></div>
           </div>
           <p class="map-return"><span aria-hidden="true">↶</span> 기준에 미달하면 개발로 돌려보내거나 사람 검토로 넘깁니다.</p>
         </li>

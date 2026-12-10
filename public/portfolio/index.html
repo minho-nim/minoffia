@@ -193,39 +193,44 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
 .design-flow { --diagram-panel:var(--panel); --diagram-bg:var(--bg); --diagram-accent:var(--accent); --diagram-tint:var(--gate) }
 
 /* 설계 이름을 실제 작업 흐름에 연결 */
-.design-flow { margin: margin:16px 0 0; padding:20px; border:1px solid var(--line); border-radius:20px; background:var(--diagram-bg); color:var(--ink); word-break:keep-all; overflow-wrap:anywhere }
+.design-flow { margin:16px 0 0; padding:20px; border:1px solid var(--line); border-radius:20px; background:var(--diagram-bg); color:var(--ink); word-break:keep-all; overflow-wrap:anywhere }
 .design-flow figcaption { color:var(--ink); font-size:clamp(1.2rem,2vw,1.55rem); font-weight:750; line-height:1.35; letter-spacing:-.025em }
 .design-flow .design-flow-summary { max-width:none; margin:8px 0 20px; color:var(--muted); font-size:.9rem }
 .design-flow .flow { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:14px }
-.design-flow .flow .stage { position:relative; min-width:0; padding:12px 10px; border:1px solid var(--line); border-radius:12px; background:var(--diagram-panel); box-shadow:0 2px 4px color-mix(in srgb,var(--ink) 5%,transparent) }
-.design-flow .stage:not(:last-child)::after { content:"→"; position:absolute; left:100%; top:14px; width:14px; text-align:center; color:var(--muted); font-size:.9rem; font-weight:700 }
-.design-flow .stage small,.design-flow .design-ref { display:inline-block; max-width:100%; border-radius:5px; color:var(--ink); font-size:.75rem; line-height:1.4; font-weight:650 }
-.design-flow .stage small { width:fit-content; margin-bottom:8px; padding:3px 6px; background:var(--diagram-tint) }
+.design-flow .flow .stage { position:relative; display:flex; flex-direction:column; min-width:0; padding:0; border:1px solid var(--line); border-radius:14px; background:var(--diagram-panel); box-shadow:0 3px 6px color-mix(in srgb,var(--ink) 6%,transparent) }
+.design-flow .stage:not(:last-child)::after { content:"→"; position:absolute; left:100%; top:23px; width:14px; text-align:center; color:var(--muted); font-size:.9rem; font-weight:700 }
+.design-flow .stage-head { min-height:72px; padding:12px 10px; border-radius:13px 13px 0 0; background:var(--diagram-tint) }
+.design-flow .stage-head small { display:block; margin-top:4px; color:var(--muted); font-size:.75rem; line-height:1.4; font-weight:650 }
 .design-flow .flow .stage.approval { border-color:var(--diagram-accent) }
-.design-flow .approval small { background:var(--head); color:var(--head-ink) }
-.design-flow .stage-title { display:block; margin:0 0 5px; font-size:1rem; line-height:1.35; letter-spacing:-.025em }
+.design-flow .approval .stage-head { background:var(--head); color:var(--head-ink) }
+.design-flow .approval small { color:inherit }
+.design-flow .stage-title { display:block; font-size:1rem; line-height:1.3; letter-spacing:-.025em }
 .design-flow .stage p,.design-flow .revision p,.design-flow .diagram-note { margin:0; color:var(--muted); font-size:.82rem }
-.design-flow .stage .design-term:first-of-type { margin-top:10px; padding-top:8px; border-top:1px solid var(--line) }
-.design-flow .design-term + .design-term { margin-top:6px }
-.design-flow .design-term button[aria-controls] { max-width:100%; color:var(--diagram-accent); font-size:.76rem; line-height:1.35; min-height:44px; padding:5px 0; display:inline-flex; align-items:center; text-align:left }
-.design-flow .stage:target { outline:2px solid var(--diagram-accent); outline-offset:2px; background:var(--diagram-tint) }
-.design-flow .revision { position:relative; display:grid; grid-template-areas:"link term" "reason term"; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:2px 12px; margin-top:28px; margin-left:calc(50% + 7px); padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--diagram-tint) }
-.design-flow .revision-back-link { grid-area:link; justify-self:start; color:var(--ink); font-size:.88rem; font-weight:750; line-height:1.4; text-underline-offset:3px }
-.design-flow .revision > p { grid-area:reason }
-.design-flow .revision .design-term { grid-area:term }
+.design-flow .stage > p { padding:10px 10px 12px }
+.design-flow .stage > .design-term { margin-top:auto; padding:0 9px 4px; border-top:1px solid var(--line); border-radius:0 0 13px 13px; background:var(--diagram-bg) }
+.design-flow .stage > .design-term p { margin-bottom:3px }
+.design-flow .design-ref { display:block; color:var(--ink); font-size:.76rem; line-height:1.35; font-weight:700 }
+.design-flow .stage > .design-term .design-ref { padding:10px 0 5px }
+.design-flow .stage:target { outline:2px solid var(--diagram-accent); outline-offset:2px }
+.design-flow .revision { position:relative; margin-top:28px; margin-left:calc(50% + 7px); padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--diagram-tint) }
+.design-flow .revision-back-link { display:inline-block; margin-top:8px; color:var(--ink); font-size:.88rem; font-weight:750; line-height:1.4; text-underline-offset:3px }
+.design-flow .revision .design-term > p + p { margin-top:4px }
 .design-flow .diagram-note { max-width:none; margin-top:14px; color:var(--muted); font-size:.78rem }
 @media (min-width:1100px) {
   .design-flow { margin-inline:-40px }
 }
 @media (min-width:841px) {
+  .design-flow .stage > .design-term { min-height:88px }
   .design-flow .revision::before { content:""; position:absolute; top:-29px; height:22px; left:calc((100% - 28px) / 6); right:calc((100% - 28px) / 6); border:1px solid var(--diagram-accent); border-top:0; border-radius:0 0 5px 5px }
   .design-flow .revision::after { content:""; position:absolute; top:-29px; left:calc((100% - 28px) / 6 - 3px); width:6px; height:6px; border-top:1px solid var(--diagram-accent); border-left:1px solid var(--diagram-accent); transform:rotate(45deg) }
 }
 @media (max-width:840px) {
   .design-flow { padding:14px; border-radius:16px }
   .design-flow .flow { grid-template-columns:minmax(0,1fr) }
+  .design-flow .stage-head { min-height:0; padding:10px 12px }
+  .design-flow .stage > p,.design-flow .stage > .design-term { padding-inline:12px }
   .design-flow .stage:not(:last-child)::after { content:"↓"; left:calc(50% - 7px); top:100%; line-height:14px }
-  .design-flow .revision { margin:14px 0 0; grid-template-areas:"link" "reason" "term"; grid-template-columns:minmax(0,1fr) }
+  .design-flow .revision { margin:14px 0 0 }
 }
 /* 서버를 중심으로 저장, AI 작업, 코드 검사가 갈라지는 구조도 */
 .server-diagram { display:grid; grid-template-columns:minmax(0,1fr) minmax(100px,.65fr) minmax(0,1fr) 26px minmax(0,1.55fr); align-items:center; margin-top:12px; word-break:keep-all; overflow-wrap:anywhere }
@@ -279,7 +284,7 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
   <h2>무엇을 만들었고, 제가 무엇을 했나</h2>
   <ul class="keys">
     <li><b>사람은 승인 3번</b><span>기획·결과·배포 세 번만 확인합니다. 나머지는 AI 팀이 이어서 합니다.</span></li>
-    <li><b>AI마다 한 가지 일</b><span>기획(Gemini) · 계획(Claude) · 개발(Codex·Claude) · 검수(AI 3명이 따로 채점)</span></li>
+    <li><b>AI마다 한 가지 일</b><span>기획(Gemini) · 계획(Claude) · 개발(Codex·Claude) · 검수(Gemini A·B와 조건에 따라 동료 Claude)</span></li>
     <li><b>자동 시험 881개</b><span>시험을 통과하지 못하면 배포되지 않습니다. 끝까지 처리한 업무 6건.</span></li>
     <li><b>운영비 0원</b><span>이미 쓰는 구독과 무료 API만으로 돌아갑니다.</span></li>
   </ul>
@@ -314,7 +319,7 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
       <tr><td>기획</td><td class="who-ai">Gemini</td><td>요청을 기획서로 씁니다. 완료 기준은 확인할 수 있는 문장으로 적습니다.</td></tr>
       <tr><td>계획</td><td class="who-ai">Claude</td><td>승인된 기획서를 작업으로 나누고 맡을 AI를 정합니다. 개발이 막히면 대신 개발합니다.</td></tr>
       <tr><td>개발</td><td class="who-ai">Codex · Claude</td><td>정해진 형식의 지시서를 받아 클라우드에서 개발하고 시험한 뒤 결과를 보냅니다.</td></tr>
-      <tr><td>검수 · 시안</td><td class="who-ai">Gemini A · B + 동료 AI</td><td>같은 채점표를 서로 다른 관점(사용자·반대 심문·구조)으로 채점하고 화면 시안을 그립니다.</td></tr>
+      <tr><td>검수 · 시안</td><td class="who-ai">Gemini A · B + 동료 AI</td><td>Gemini A·B가 같은 채점표를 다른 관점으로 채점합니다. Codex 결과는 동료 Claude도 채점할 수 있고, 화면 시안은 Gemini A·B가 그립니다.</td></tr>
       <tr><td>조사</td><td class="who-ai">Tavily · Firecrawl</td><td>Tavily가 자료를 찾고 Firecrawl이 본문을 읽으면, Gemini가 정리합니다.</td></tr>
       <tr><td>검사 · 배포</td><td class="who-ai">GitHub Actions</td><td>변경을 자동 검사(CI)하고 승인이 끝나면 배포합니다.</td></tr>
     </tbody>
@@ -334,17 +339,16 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
   <figcaption>저장 버튼 수정 요청이 지나가는 길</figcaption>
   <p class="design-flow-summary"><b>AI 오케스트레이션</b> · 미노피아가 각 AI에 일을 넘기고, 사람의 승인이 필요한 곳에서 기다립니다.</p>
   <ol class="flow" aria-label="작업 진행 순서">
-    <li class="stage"><b class="stage-title">요청 접수</b><small>사람 · 미노피아</small><p>채팅에서 프로젝트를 고르고 저장 버튼 수정 요청을 접수합니다.</p></li>
-    <li class="stage"><b class="stage-title">기획 초안</b><small>Gemini</small><p>고칠 범위와 완료 기준을 정합니다.</p></li>
-    <li class="stage approval"><b class="stage-title">기획 승인</b><small>사람</small><p>승인해야 개발이 시작됩니다.</p><div class="design-term"><b class="design-ref">하네스 엔지니어링</b></div></li>
-    <li class="stage" id="portfolio-replan" tabindex="-1"><b class="stage-title">작업 계획</b><small>Claude</small><p>기획을 개발할 일로 나눕니다.</p><div class="design-term"><b class="design-ref">프롬프트 엔지니어링</b><p>지시 · 저장 버튼이 보이고 눌리게</p></div></li>
-    <li class="stage"><b class="stage-title">화면 수정</b><small>Codex 또는 Claude</small><p>저장 버튼을 고치고 테스트합니다.</p><div class="design-term"><b class="design-ref">컨텍스트 엔지니어링</b><p>자료 · 기획서와 화면 점검 스킬</p></div></li>
-    <li class="stage"><b class="stage-title">결과 검토</b><small>Gemini A·B · 동료 AI</small><p>기준 통과 → 사람 승인 후 배포 절차</p><div class="design-term"><b class="design-ref">그래프 엔지니어링</b></div></li>
+    <li class="stage"><div class="stage-head"><b class="stage-title">요청 접수</b><small>사람 · 미노피아</small></div><p>채팅에서 프로젝트를 고르고 저장 버튼 수정 요청을 접수합니다.</p></li>
+    <li class="stage"><div class="stage-head"><b class="stage-title">기획 초안</b><small>Gemini</small></div><p>고칠 범위와 완료 기준을 정합니다.</p></li>
+    <li class="stage approval"><div class="stage-head"><b class="stage-title">기획 승인</b><small>사람</small></div><p>사람이 기획과 완료 기준을 확인합니다.</p><div class="design-term"><b class="design-ref">하네스 엔지니어링</b><p>승인 전에는 서버가 개발을 막습니다.</p></div></li>
+    <li class="stage" id="portfolio-replan" tabindex="-1"><div class="stage-head"><b class="stage-title">작업 계획</b><small>Claude</small></div><p>기획을 개발할 일로 나눕니다.</p><div class="design-term"><b class="design-ref">프롬프트 엔지니어링</b><p>저장 버튼의 수정 기준을 지시서에 적습니다.</p></div></li>
+    <li class="stage"><div class="stage-head"><b class="stage-title">화면 수정</b><small>Codex 또는 Claude</small></div><p>저장 버튼을 고치고 테스트합니다.</p><div class="design-term"><b class="design-ref">컨텍스트 엔지니어링</b><p>기획서와 화면 점검 스킬을 함께 넘깁니다.</p></div></li>
+    <li class="stage"><div class="stage-head"><b class="stage-title">결과 검토</b><small>Gemini A·B · 동료 AI</small></div><p>완료 기준과 테스트 기록을 확인합니다.</p><div class="design-term"><b class="design-ref">그래프 엔지니어링</b><p>통과하면 사람 검토, 미달이면 재작업으로 보냅니다.</p></div></li>
   </ol>
   <div class="revision">
+    <div class="design-term"><b class="design-ref">루프 엔지니어링</b><p>Gemini A는 사용자 관점, B는 품질·안전 관점에서 채점합니다. Codex가 개발한 결과는 동료 Claude도 채점할 수 있습니다.</p><p>기준 미달이면 지적을 반영해 자동으로 최대 두 번 재작업합니다. 사람도 수정 요청을 보낼 수 있습니다.</p></div>
     <a class="revision-back-link" href="#portfolio-replan">↶ Claude 작업 계획으로 돌아가기</a>
-    <p>AI 평가 기준 미달(자동 최대 2회) 또는 사람의 수정 요청</p>
-    <div class="design-term"><b class="design-ref">루프 엔지니어링</b></div>
   </div>
 
 </figure>
@@ -377,7 +381,7 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
           <div class="map-link" aria-hidden="true"></div>
           <div class="map-node"><b>코드 개발</b><span class="map-role">Codex 또는 Claude</span><span>코드 수정·테스트</span></div>
           <div class="map-link" aria-hidden="true"></div>
-          <div class="map-node"><b>결과 검증</b><span>규칙 검사 → Gemini A·B 평가</span><span>테스트 기록과 완료 기준 확인</span></div>
+          <div class="map-node"><b>결과 검증</b><span>규칙 검사 → Gemini A·B 채점</span><span>Codex 결과는 동료 Claude도 채점 가능</span></div>
         </div>
         <p class="map-return"><span aria-hidden="true">↶</span> 기준에 미달하면 개발로 돌려보내거나 사람 검토로 넘깁니다.</p>
       </li>
@@ -447,7 +451,7 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
     <li><b>Gemini · 기획</b><span>요청을 기획서로. 완료 기준을 "(필수) 400px에서 한 줄로 보임"처럼 확인 가능한 문장으로 씀</span></li>
     <li><b>Claude PM · 계획</b><span>기획서를 작업으로 나누고 누가 할지 정함</span></li>
     <li><b>Codex · Claude · 개발</b><span>고정된 지시서 형식(할 일·범위·완료 기준·결과 보내기)으로 받음</span></li>
-    <li><b>Gemini A·B + 동료 AI · 평가</b><span>같은 채점표, 다른 관점(사용자 시나리오·회귀 / 반대 심문 / 유지보수 구조·실행 검증)</span></li>
+    <li><b>Gemini A·B + 동료 AI · 평가</b><span>Gemini A·B는 사용자 흐름과 품질·안전을 각각 평가. Codex가 개발한 결과는 동료 Claude가 실행을 확인하고 채점할 수 있음</span></li>
   </ul>
 </section>
 
@@ -495,9 +499,9 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
       <p>결과가 오면 사람이 보기 전에 다음 순서로 거릅니다.</p>
       <ul class="do">
         <li><b>① 규칙 검사 (AI 없음)</b><span>시험 실패 · 빈 변경 · 비밀값이면 바로 다시 개발</span></li>
-        <li><b>② 3중 평가 (100점)</b><span>완료 기준 40 · 기획서 25 · 유지 조건 15 · 범위 10 · 품질 10. Gemini A는 <b>사용자 시나리오·회귀</b>(쓰는 순서대로 따라가 보고 기존 기능이 깨졌나), Gemini B는 <b>반대 심문</b>(안 된 이유를 찾는 역할), 동료 AI는 <b>유지보수 구조·실행 검증</b>(저장소 전체를 보고 직접 돌려 봄)</span></li>
+        <li><b>② AI별 채점 (100점)</b><span>완료 기준 40 · 기획서 25 · 유지 조건 15 · 범위 10 · 품질 10. Gemini A는 <b>사용자 시나리오·회귀</b>(쓰는 순서대로 따라가 보고 기존 기능이 깨졌나), Gemini B는 <b>반대 심문</b>(안 된 이유를 찾는 역할), 동료 AI는 <b>유지보수 구조·실행 검증</b>(저장소 전체를 보고 직접 돌려 봄)</span></li>
         <li><b>③ 화면 평가</b><span>미노가 결과를 빌드해 휴대폰·PC로 찍고 사진을 기획서와 비교</span></li>
-        <li><b>④ 판정</b><span>평균 80점·위반 없음이면 통과. 아니면 고칠 것만 적어 자동으로 다시 개발(최대 2번). 같은 지적이 반복되면 멈추고 사람에게</span></li>
+        <li><b>④ 판정</b><span>평균이 80점 미만이거나 채점의 과반이 80점 미만이면 재작업. 필수 기준 미충족이나 규칙 위반도 재작업으로 보냄. 자동 재작업은 최대 두 번이며, 같은 지적이 반복되면 사람이 확인</span></li>
       </ul>
     </div>
   </div>
@@ -528,7 +532,7 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
     <li class="gate"><b>기획 승인</b><span>사람</span></li>
     <li><b>계획</b><span>Claude PM</span></li>
     <li><b>개발</b><span>Codex · Claude</span></li>
-    <li><b>평가 · 화면</b><span>AI 셋 · 미노</span></li>
+    <li><b>평가 · 화면</b><span>채점 AI · 미노</span></li>
     <li class="gate"><b>결과 승인</b><span>사람</span></li>
     <li><b>PR 검사</b><span>미노</span></li>
     <li class="gate"><b>배포 승인</b><span>사람</span></li>
