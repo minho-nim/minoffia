@@ -173,9 +173,16 @@ function aroundDesk(start: Point, pts: Point[]): Point[] {
   return out;
 }
 
+/** 지금 서 있는 곳(방 안이면 그 방, 아니면 복도). 걷는 도중 목적지가 바뀌면 출발 칸을 이걸로 다시 정한다(2026-12-10 소유자 "돌아올 때 벽 뚫어"). */
+export function zoneAt(p: Point): Zone {
+  const r = ROOMS.find((room) => p.x >= room.rect.x && p.x <= room.rect.x + room.rect.w && p.y >= room.rect.y && p.y <= room.rect.y + room.rect.h);
+  return r ? r.id : 'corridor';
+}
+
 /** 방과 방 사이는 문 → 복도(가로 복도 경유) → 문 순서로 걷는다. */
 export function pathBetween(from: Spot, to: Spot): Point[] {
-  if (from.zone === to.zone) return [{ x: to.x, y: to.y }];
+  // 복도끼리는 아래 복도 규칙으로 걷는다(문 앞 짧은 통로에 서 있다가 곧장 대각선으로 가면 벽을 지난다)
+  if (from.zone === to.zone && from.zone !== 'corridor') return [{ x: to.x, y: to.y }];
   const pts: Point[] = [];
   let start: Point = from;
   if (from.zone !== 'corridor') {

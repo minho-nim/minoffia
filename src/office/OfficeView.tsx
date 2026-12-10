@@ -5,7 +5,7 @@ import { AGENT_BY_ID, AGENTS } from '../domain/agents';
 import type { AgentId, Task } from '../domain/types';
 import type { AgentAssignment, WorkflowData } from '../domain/workflow-types';
 import { drawOffice } from './draw';
-import { EXIT, H, HALL_Y, MEMO_BOARD, pathBetween, ROOMS, SPARE_SPOTS, W, type Point, type Spot } from './layout';
+import { EXIT, H, HALL_Y, MEMO_BOARD, pathBetween, ROOMS, SPARE_SPOTS, W, zoneAt, type Point, type Spot } from './layout';
 import { dimAt, furnitureList } from './furniture';
 import { useSkinPrefs } from './skins';
 import { unassignedCharacters } from './unassigned';
@@ -40,9 +40,15 @@ interface Mover {
   path: Point[];
   target: Spot | null;
   facing: Facing;
+  /** 이번 걸음의 빠르기 배수. 목적지가 정해질 때 한 번만 정한다(걷는 도중 바뀌지 않게) */
+  pace: number;
 }
 
 const SPEED = 22; // 논리 픽셀/초. 천천히 걷는다.
+/** 웹 조사(v0.7.60): 검색은 몇 초 만에 끝나서 Tavily·Firecrawl·정리하는 Gemini는 리서치실로 조금 서둘러 간다.
+ *  2026-12-10 소유자 "걷는 게 빨라진 느낌, 업무마다 다른 듯": 3배는 순간이동처럼 보여 2배로 줄이고, 가는 길에만 쓴다. */
+const RESEARCH_PACE = 2;
+const RESEARCH_RUNNERS: AgentId[] = ['search', 'firecrawl', 'studioA', 'studioB'];
 const pct = (v: number, total: number) => `${(v / total) * 100}%`;
 /** 터미널실 서버 랙 5개 중 가운데 3개의 가운데 x와 크기(논리 좌표, 새 배경 2026-12) */
 const RACK_X = [226.3, 241.0, 255.7];
@@ -130,13 +136,17 @@ export function OfficeView({ tasks, assignments = [], selected, onSelect, workfl
     for (const s of scene) {
       const m = movers.current.get(s.agent);
       if (!m) {
-        movers.current.set(s.agent, { x: s.spot.x, y: s.spot.y, zone: s.spot.zone, path: [], target: s.spot, facing: 'right' });
+        movers.current.set(s.agent, { x: s.spot.x, y: s.spot.y, zone: s.spot.zone, path: [], target: s.spot, facing: 'right', pace: 1 });
         continue;
       }
       const t = m.target;
       if (t && t.x === s.spot.x && t.y === s.spot.y && t.zone === s.spot.zone) continue;
-      m.path = pathBetween({ x: m.x, y: m.y, zone: m.zone }, s.spot);
+      // 걷는 도중이면 지금 실제로 서 있는 칸(방·복도)에서 다시 출발한다. 예전엔 떠나온 방으로 알고 곧장 가서 벽을 뚫었다.
+      const from = m.path.length ? zoneAt(m) : m.zone;
+      m.path = pathBetween({ x: m.x, y: m.y, zone: from }, s.spot);
+      m.zone = from;
       m.target = s.spot;
+      m.pace = s.spot.zone === 'research' && !s.task && RESEARCH_RUNNERS.includes(s.agent) && s.activity !== 'resting' ? RESEARCH_PACE : 1;
     }
   }, [scene]);
 
@@ -167,8 +177,7 @@ export function OfficeView({ tasks, assignments = [], selected, onSelect, workfl
         let walking = false;
         if (m.path.length) {
           const previousX = m.x;
-          // 웹 조사(v0.7.60): 검색은 몇 초 만에 끝나서 Tavily·Firecrawl은 리서치실로 뛰어간다(3배)
-          let budget = SPEED * dt * (s.spot.zone === 'research' && !s.task && (s.agent === 'search' || s.agent === 'firecrawl' || s.agent === 'studioA' || s.agent === 'studioB') && s.activity !== 'resting' ? 3 : 1);
+          let budget = SPEED * dt * m.pace;
           while (budget > 0 && m.path.length) {
             const p = m.path[0];
             const dx = p.x - m.x;
