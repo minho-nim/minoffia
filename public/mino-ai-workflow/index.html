@@ -32,6 +32,9 @@
   .design-term button { padding-inline:4px; border:0; background:transparent; font-weight:700; text-decoration:underline dotted; text-underline-offset:4px }
   .term-note { position:absolute; inset:100% 0 auto; z-index:2; margin:0; padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:white; box-shadow:0 4px 12px #20292320; font-size:.9rem }
   @media(max-width:440px) { .design-terms ul { grid-template-columns:1fr } }
+  @media(hover:none), (max-width:440px) {
+    .term-note { position:static; box-shadow:none }
+  }
   .chat { margin-top:16px; border:1px solid var(--line); border-radius:14px; background:white; overflow:hidden }
   .choices { display:flex; flex-wrap:wrap; gap:8px; padding:12px; border-bottom:1px solid var(--line) }
   button { font:inherit; cursor:pointer; min-height:44px; padding:7px 12px; background:white; color:var(--green); border:1px solid #719580; border-radius:8px; text-align:left }
