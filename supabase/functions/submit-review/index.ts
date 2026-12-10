@@ -5,7 +5,7 @@
 // verify_jwt = false(세션에 Supabase 로그인이 없다). 대신 제출표가 맞아야만 한 줄을 넣을 수 있다.
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { requestRedoOnServer } from './redo.ts';
-import { panelEntry, panelJudge, panelOutcome, parseScore, ranChecks, redoFeedback, ruleCheck, total, verdictOf, type Gate, type PanelEntry } from './rubric.ts';
+import { panelEntry, panelJudge, panelOutcome, parseScore, ranChecks, requireRunEvidence, redoFeedback, ruleCheck, total, verdictOf, type Gate, type PanelEntry } from './rubric.ts';
 
 const MAX_USES = 3;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -30,8 +30,8 @@ Deno.serve(async (req) => {
   const taskId = String(body.task_id ?? '');
   const token = String(body.token ?? '');
   if (!UUID.test(taskId) || token.length < 32 || token.length > 200) return reply(400, { ok: false, error: 'task_id or token missing' });
-  const score = parseScore(typeof body.review === 'string' ? body.review : JSON.stringify(body.review ?? null));
-  if (!score) return reply(400, { ok: false, error: 'review must be the score JSON ({"parts":{...},"criteria":[...],...})' });
+  const rawScore = parseScore(typeof body.review === 'string' ? body.review : JSON.stringify(body.review ?? null));
+  if (!rawScore) return reply(400, { ok: false, error: 'review must be the score JSON ({"parts":{...},"criteria":[...],...})' });
 
   const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'));
   const { data: ticket } = await admin
@@ -52,8 +52,9 @@ Deno.serve(async (req) => {
     const panel = Array.isArray(existing.panel) ? (existing.panel as PanelEntry[]) : [];
     const at = panel.findIndex((p) => p.who === 'peer' && p.status === 'pending');
     if (at < 0) return reply(200, { ok: true, message: '이 결과의 평가는 이미 끝났습니다(기한이 지났거나 소유자가 먼저 판정).' });
-    const filled = panel.map((p, i) => (i === at ? panelEntry('peer', 'Claude', score) : p));
     const { data: res } = await admin.from('result_packages').select('test_log').eq('task_id', taskId).eq('revision', ticket.result_revision).maybeSingle();
+    const score = requireRunEvidence(rawScore, String(res?.test_log ?? ''));
+    const filled = panel.map((p, i) => (i === at ? panelEntry('peer', 'Claude', score) : p));
     const gates = (existing.gates as Gate[]) ?? [];
     const { count: redos } = await admin.from('result_reviews').select('id', { count: 'exact', head: true }).eq('task_id', taskId).eq('verdict', 'redo');
     const { data: lastRedo } = await admin.from('result_reviews').select('reasons').eq('task_id', taskId).eq('verdict', 'redo').lt('result_revision', ticket.result_revision).order('result_revision', { ascending: false }).limit(1).maybeSingle();
@@ -81,6 +82,7 @@ Deno.serve(async (req) => {
   const { data: result } = await admin.from('result_packages').select('plan_revision, work_item_id, diff, test_log').eq('task_id', taskId).eq('revision', ticket.result_revision).maybeSingle();
   const { data: spec } = await admin.from('task_specs').select('change_scope').eq('task_id', taskId).order('revision', { ascending: false }).limit(1).maybeSingle();
   if (!result) return reply(404, { ok: false, error: 'result not found' });
+  const score = requireRunEvidence(rawScore, String(result.test_log ?? ''));
   let assignee = '';
   if (result.plan_revision) {
     const { data: a } = await admin.from('agent_assignments').select('assignee').eq('task_id', taskId).eq('plan_revision', result.plan_revision).eq('work_item_id', result.work_item_id).maybeSingle();

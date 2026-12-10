@@ -22,11 +22,12 @@ export interface InboxState {
 export interface OfficeStore {
   mode: StoreMode;
   load(): Promise<Snapshot>;
+  renameWorkChat(id: string, title: string | null): Promise<void>;
   saveProject(project: Project): Promise<void>;
   /** 프로젝트 순서 저장(v0.6.42): 아이디 목록 순서대로 */
   reorderProjects?(ids: string[]): Promise<void>;
   deleteProject(id: string): Promise<void>;
-  saveTask(task: Task): Promise<void>;
+  saveTask(task: Task, options?: { createOnly?: boolean }): Promise<void>;
   deleteTask(id: string): Promise<void>;
   /** 수동 실행 기록. Cloud 실행은 서버만 기록한다. */
   addManualRun(run: UsageRun): Promise<void>;
@@ -85,7 +86,7 @@ export interface OfficeStore {
   /** Codex 앱에 직접 붙여 넣을 때 지시서 끝에 붙일 결과 제출 절(v0.6.21). 작업을 '시작함'으로 기록한다 */
   codexManualSection?(assignmentId: string): Promise<string>;
   /** Linear 이슈의 Codex 소식 읽기(읽기만). kind 'error' = 시작 못 함(한도·환경 없음) */
-  codexLinearStatus(assignmentId: string): Promise<{ kind: 'error' | 'working' | 'none'; last: string; taskUrl: string | null }>;
+  codexLinearStatus(assignmentId: string): Promise<{ kind: 'error' | 'failed' | 'working' | 'none'; last: string; taskUrl: string | null }>;
   /** 올리기 승인(B)된 Claude 결과로 Claude가 PR을 연다(서버, v0.4.5) */
   dispatchClaudePr(taskId: string, acknowledgeRetry: boolean): Promise<{ sessionUrl: string | null; branch: string }>;
   /** 배포 승인 뒤 서버가 release를 main으로 앞당긴다(운영 배포). 로컬 데모는 지원하지 않음. */

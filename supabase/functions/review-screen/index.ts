@@ -50,14 +50,18 @@ Deno.serve(async (req) => {
   const site = JSON.parse(await rj.data.text()) as { checkedAt?: string; targets?: { key: string; shots?: { file: string; size: string; errorCount?: number; overflow?: boolean }[] }[] };
   if (!site.checkedAt || site.checkedAt < String(result.created_at)) return reply(200, { ok: true, skipped: '지난 사진' });
   const after = site.targets?.find((t) => t.key === 'after');
-  const shots = (after?.shots ?? []).filter((s) => /^after-(mobile|pc)\.jpg$/.test(s.file)).sort((a) => (a.size === 'mobile' ? -1 : 1));
-  if (!shots.length) return reply(200, { ok: true, skipped: '사진 없음' });
   const images: { inline_data: { mime_type: string; data: string } }[] = [];
-  for (const s of shots) {
-    const f = await bucket.download(`${dir}/${s.file}`);
-    if (f.data) images.push({ inline_data: { mime_type: 'image/jpeg', data: b64(await f.data.arrayBuffer()) } });
+  const shots = [];
+  for (const size of ['mobile', 'pc']) {
+    const shot = after?.shots?.find((s) => s.size === size && s.file === `after-${size}.jpg`);
+    if (!shot || typeof shot.errorCount !== 'number' || !Number.isInteger(shot.errorCount) || shot.errorCount < 0 || typeof shot.overflow !== 'boolean') {
+      return reply(200, { ok: true, skipped: '미검증 · 화면 측정 기록 없음' });
+    }
+    const { data: photo } = await bucket.download(`${dir}/${shot.file}`);
+    if (!photo || !photo.size) return reply(200, { ok: true, skipped: '미검증 · 화면 사진 없음' });
+    images.push({ inline_data: { mime_type: 'image/jpeg', data: b64(await photo.arrayBuffer()) } });
+    shots.push(shot);
   }
-  if (!images.length) return reply(200, { ok: true, skipped: '사진 없음' });
   const stats = { errors: shots.reduce((x, s) => x + (s.errorCount ?? 0), 0), overflow: shots.some((s) => s.overflow) };
 
   const { data: spec } = await admin.from('task_specs').select('final_prompt, change_scope, test_criteria').eq('task_id', n.taskId).order('revision', { ascending: false }).limit(1).maybeSingle();

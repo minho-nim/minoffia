@@ -151,6 +151,18 @@ export interface PriorChat {
   answer: string;
 }
 
+export interface ResearchContext extends PriorChat {
+  sources: { title: string; uri: string }[];
+}
+
+/** 업무 설명에는 짧은 발췌, 요청 원문에는 방향과 참고 자료를 함께 보관한다. */
+export function researchRequest(direction: string, research: ResearchContext) {
+  const links = research.sources.map((s) => `- ${s.title} ${s.uri}`).join('\n');
+  const reference = `참고 출처\n${links}\n\n검색 질문: ${research.question}\n검색 답변: ${research.answer}`;
+  const description = reference.length <= 2000 ? reference : reference.slice(0, 1980) + '… (전체는 요청 원문)';
+  return { description, originalText: `${direction}\n\n[검색 참고 자료]\n${reference}` };
+}
+
 /** 업무 설명에 넣을 앞 대화. 답은 2000자까지(기획서 지시문이 너무 길어지지 않게). */
 export function priorChatText(c: PriorChat): string {
   const answer = c.answer.trim();

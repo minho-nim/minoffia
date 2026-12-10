@@ -20,3 +20,9 @@ describe('일하는 중 한 줄', () => {
     expect(lines.map((l) => l.text)).toEqual(['Codex · 아주 긴 제목이 들어가도 줄여서 보이는지 … · 2시간째', 'Codex · 업무 1 · 시작 중', 'Claude · 업무 1 · 12분째']);
   });
 });
+
+it('끝난 업무는 숨기고 오래 갱신되지 않은 배정은 구분한다', () => {
+  const jobs = [t('1', 'p'), { ...t('2', 'p'), status: 'done' as const }];
+  const lines = workingNow('p', jobs, jobs.map((j) => a(j.id, 'codex', 'started', null)), Date.parse('2026-12-10T00:00:00Z'));
+  expect(lines.map((l) => l.text)).toEqual(['Codex · 업무 1 · 최근 소식 없음']);
+});

@@ -177,7 +177,7 @@ export function skillRequest(f: SkillForm): string {
     rules ? `지킬 것: ${rules}` : '',
     f.isDefault ? '새 프로젝트에 늘 넣기: 앞머리에 metadata: 아래 minoffia-default: "true"' : '',
     f.category && (SKILL_CATEGORIES as readonly string[]).includes(f.category) && f.category !== '도구' ? `분류: ${f.category} (앞머리 metadata: 아래 minoffia-category: ${f.category})` : '',
-    '(skill-creator 방식으로 .claude/skills/<짧은-영어-이름>/SKILL.md · 제목·설명·본문은 쉬운 한국어 · 다른 파일 고치지 않기)',
+    '(skill-creator 방식으로 .claude/skills/<짧은-영어-이름>/SKILL.md · 제목·설명·본문은 쉬운 한국어. 한 줄에 한 단계, 반복은 생략 · 다른 파일 고치지 않기)',
     // 토큰 아끼기(v0.6.61): 설명은 늘 읽히고 본문은 쓸 때만 읽힌다
     '(짧게: 설명은 "무엇을·언제" 2~3줄 · 본문 100줄 이내 · 긴 점검표·예시는 references/ 파일로 나누기)',
   ].filter(Boolean).join('\n');

@@ -30,6 +30,7 @@ const toProject = (r: Row): Project => ({
   repo: (r.repo as string | null) ?? null,
   description: (r.description as string) ?? '',
   // 마이그레이션 전 DB에는 칸이 없다(undefined면 저장할 때도 보내지 않음)
+  workChatTitle: (r.work_chat_title as string | null) ?? null,
   previewHost: r.preview_host === undefined ? undefined : ((r.preview_host as string | null) ?? null),
   demoUrl: r.demo_url === undefined ? undefined : ((r.demo_url as string | null) ?? null),
   designMd: r.design_md === undefined ? undefined : String(r.design_md ?? ''),
@@ -449,6 +450,9 @@ export function createSupabaseStore(client: SupabaseClient): OfficeStore {
         aiCalls: aiCalls.error ? [] : (aiCalls.data ?? []).filter((r: Row) => !r.provider || r.provider === 'gemini').map((r: Row) => ({ id: r.id as string, ok: r.ok as boolean, keySlot: (r.key_slot as 1 | 2 | null) ?? null, purpose: ((r.purpose as string) === 'image' ? 'image' : (r.purpose as string) === 'research' ? 'research' : 'question') as 'question' | 'image' | 'research', httpStatus: (r.http_status as number | null) ?? null, tokens: callTokens(r), createdAt: r.created_at as string })),
       };
     },
+    async renameWorkChat(id, title) {
+      check(await client.from('projects').update({ work_chat_title: title }).eq('id', id).select('id').single());
+    },
     async saveProject(p) {
       check(await client.from('projects').upsert({ id: p.id, name: p.name, repo: p.repo, description: p.description, ...(p.previewHost !== undefined ? { preview_host: p.previewHost } : {}), ...(p.demoUrl !== undefined ? { demo_url: p.demoUrl } : {}), ...(p.position !== undefined ? { position: p.position } : {}) }));
     },
@@ -459,7 +463,7 @@ export function createSupabaseStore(client: SupabaseClient): OfficeStore {
       // 순서 칸(position)만 바꾼다(v0.6.42)
       for (const [i, id] of ids.entries()) check(await client.from('projects').update({ position: i }).eq('id', id));
     },
-    async saveTask(t) {
+    async saveTask(t, options) {
       // dispatch_* 열은 서버(Edge Function)만 바꾼다. DB 트리거도 클라이언트 변경을 무시한다.
       check(
         await client.from('tasks').upsert({
@@ -477,7 +481,7 @@ export function createSupabaseStore(client: SupabaseClient): OfficeStore {
           user_original_text: t.userOriginalText ?? null,
           pr_url: t.prUrl ?? null,
           skills: t.skills ?? [],
-        }),
+        }, { onConflict: 'id', ignoreDuplicates: options?.createOnly ?? false }),
       );
     },
     async deleteTask(id) {
@@ -953,7 +957,7 @@ export function createSupabaseStore(client: SupabaseClient): OfficeStore {
     },
     async codexLinearStatus(assignmentId) {
       const data = await invoke('codex-linear', { action: 'status', assignmentId });
-      return { kind: (data.kind as 'error' | 'working' | 'none') ?? 'none', last: String(data.last ?? ''), taskUrl: (data.taskUrl as string | null) ?? null };
+      return { kind: (data.kind as 'error' | 'failed' | 'working' | 'none') ?? 'none', last: String(data.last ?? ''), taskUrl: (data.taskUrl as string | null) ?? null };
     },
     async deployRelease(taskId, allowExtra = false) {
       const { data, error } = await client.functions.invoke('deploy-release', { body: { taskId, allowExtra } });

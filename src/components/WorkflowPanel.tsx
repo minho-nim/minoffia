@@ -187,7 +187,6 @@ const STEPS = [
 ] as const;
 
 /** 맨 위 단계 칩의 짧은 이름(v0.7.19) */
-const CHIP_LABEL: Record<(typeof STEPS)[number]['key'], string> = { plan: '기획', A: '승인', pm: '계획', E: '개발', B: '결과', C: '배포' };
 
 function stepIndex(view: WorkflowView): number {
   if (!view.spec || view.spec.intent === 'question' || view.spec.intent === 'ambiguous') return 0;
@@ -466,18 +465,6 @@ export function WorkflowPanel({ jump, task, project, view, attachments, analyses
 
   return (
     <div className="wf">
-      {/* v0.7.19(소유자 "3번이 기존 업무 카드보다 좋다"): 맨 위에 진행 단계 칩 */}
-      <ol className="wf-chips" aria-label="진행 단계">
-        {STEPS.map((s, i) => {
-          const finished = view.stage === 'completed' || i < current;
-          return (
-            <li key={s.key} className={finished ? 'is-done' : i === current ? 'is-now' : ''}>
-              {CHIP_LABEL[s.key]}
-              {finished ? ' ✓' : ''}
-            </li>
-          );
-        })}
-      </ol>
       <div className={`wf-now is-${now.tone}`} role="status">
         <p>
           <span className={`wf-now-tag is-${now.tone}`}>{SIMPLE_LABEL[now.tone]}</span> {nowPanel.length > 1 ? now.text.replace(/(평가 (?:평균 )?\d+점)\([^)]*\)/, '$1') : now.text}
@@ -516,26 +503,6 @@ export function WorkflowPanel({ jump, task, project, view, attachments, analyses
           </p>
         )}
       </div>
-      {timeline && timeline.length > 0 && (
-        // 기록(v0.6.54, 실행 추적): 누가 언제 무엇을 했는지 시간순. 넘겨주기·실패 이유도 여기서 보인다
-        <details className="wf-timeline">
-          <summary>
-            지난 기록 {timeline.length}개
-            {timeline.some((e) => e.tone === 'bad') ? ' ⚠' : ''}
-          </summary>
-          <ol>
-            {timeline.map((e, i) => (
-              <li key={i} className={`tl-${e.tone}`}>
-                <time dateTime={e.at}>{timelineTime(e.at)}</time>
-                <span>
-                  {e.who && !e.text.startsWith(e.who) && <b className="tl-who">{e.who} · </b>}
-                  {e.text}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </details>
-      )}
       {(() => {
         // 두 AI 비교 결과(v0.6.54): Codex·Claude 결과가 둘 다 있으면 AI마다 최신 결과와 점수를 나란히. 최신이 아닌 쪽은 '이 결과로 정하기'
         if (view.bApproved) return null;
@@ -599,7 +566,28 @@ export function WorkflowPanel({ jump, task, project, view, attachments, analyses
       {/* 기다림 그림(v0.7.58 소유자 "업무 탭에서 보이는 연출"): 접힌 '단계별 자세히' 안에 있어 안 보였다. 기다리는 작업이 있을 때만 카드 위에 */}
       {view.planCurrent && view.assignments.length > 1 && <WaitMap assignments={view.assignments} all={allAssignments} plan={view.plan} />}
       <details className="wf-more" open={moreOpen} onToggle={(e) => setMoreOpen((e.target as HTMLDetailsElement).open)}>
-        <summary>단계별 자세히</summary>
+        <summary>업무 기록과 단계 보기</summary>
+      {timeline && timeline.length > 0 && (
+        // 기록(v0.6.54, 실행 추적): 누가 언제 무엇을 했는지 시간순. 넘겨주기·실패 이유도 여기서 보인다
+        <details className="wf-timeline">
+          <summary>
+            지난 기록 {timeline.length}개
+            {timeline.some((e) => e.tone === 'bad') ? ' ⚠' : ''}
+          </summary>
+          <ol>
+            {timeline.map((e, i) => (
+              <li key={i} className={`tl-${e.tone}`}>
+                <time dateTime={e.at}>{timelineTime(e.at)}</time>
+                <span>
+                  {e.who && !e.text.startsWith(e.who) && <b className="tl-who">{e.who} · </b>}
+                  {e.text}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+
       <div className="wf-head">
         <ol className="wf-steps" aria-label="진행 단계(누르면 그 칸으로)">
           {STEPS.map((s, i) => (
@@ -1190,7 +1178,7 @@ export function WorkflowPanel({ jump, task, project, view, attachments, analyses
                       )}
                       {/* v0.6.86: Codex가 다른 저장소 환경에서 시작했으면 눈에 띄게(상태 글 앞의 '환경 확인' 문장) */}
                       {a.assignee === 'codex' && a.actualProviderStatus?.includes('환경 확인') && (
-                        <p className="task-error small">⚠️ {a.actualProviderStatus.match(/환경 확인 — [^]*?하세요\./)?.[0] ?? '환경 확인 — Codex가 다른 저장소 환경에서 시작했어요.'}</p>
+                        <p className="task-error small">⚠️ {a.actualProviderStatus.match(/환경 확인 — .*?확인 중이에요\./)?.[0] ?? 'Codex 작업 저장소 확인 중'}</p>
                       )}
                       {a.dispatchStatus === 'failed' && a.actualProviderStatus && a.actualProviderStatus !== 'unknown' && <p className="task-error small">{a.actualProviderStatus.replace(/^linear: /, 'Codex: ')}</p>}
                       {a.assignee === 'codex' && a.dispatchStatus === 'started' && a.actualProviderStatus?.startsWith('linear') && (
@@ -1789,7 +1777,7 @@ export function WorkflowPanel({ jump, task, project, view, attachments, analyses
   );
 }
 
-const MARK: Record<'met' | 'partial' | 'unmet', string> = { met: '✓', partial: '△', unmet: '✗' };
+const MARK: Record<'met' | 'partial' | 'unmet' | 'unverified', string> = { unverified: '미검증', met: '✓', partial: '△', unmet: '✗' };
 
 /** 결과 점수표(v0.4.64): 규칙 검사·AI 점수·판정. 올리기 승인은 늘 사람이 한다.
  *  v0.7.8 3중 평가: Gemini A(사용자 시나리오·회귀)·Gemini B(반대 심문)·동료 AI(유지보수 구조·실행 검증, v0.7.45) 점수를 각각, 그리고 평균. */

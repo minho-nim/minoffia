@@ -41,7 +41,7 @@ describe('스킬 입력 창(v0.6.57)', () => {
     expect(t.split('\n').slice(0, 3)).toEqual([
       '@Claude 스킬 만들기: 배포 순서 자동',
       '지킬 것: PR / 병합',
-      '(skill-creator 방식으로 .claude/skills/<짧은-영어-이름>/SKILL.md · 제목·설명·본문은 쉬운 한국어 · 다른 파일 고치지 않기)',
+      '(skill-creator 방식으로 .claude/skills/<짧은-영어-이름>/SKILL.md · 제목·설명·본문은 쉬운 한국어. 한 줄에 한 단계, 반복은 생략 · 다른 파일 고치지 않기)',
     ]);
     expect(t).toContain('본문 100줄 이내');
   });

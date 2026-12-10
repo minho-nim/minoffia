@@ -10,6 +10,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { AgentRoster, ReviewLog } from './components/AgentPanel';
 import { DevlogPanel } from './components/DevlogPanel';
 import { ProjectHistory } from './components/ProjectHistory';
+import type { ResearchContext } from './domain/triage';
 import { Inbox } from './components/Inbox';
 import { MyTurnList } from './components/MyTurn';
 import { Login } from './components/Login';
@@ -82,7 +83,7 @@ import { DesignStandard } from './components/DesignStandard';
 import { serviceLamps } from './domain/serviceLamps';
 import { installPopupClose } from './components/popupClose';
 import { ChatBot } from './components/ChatBot';
-import { ChatDrawer } from './components/ChatDrawer';
+import { ChatDrawer, workChatTitle } from './components/ChatDrawer';
 import { Dashboard } from './components/Dashboard';
 import { ResultsPane } from './components/ResultsPane';
 import { COPY_RULE_MARK } from './domain/workInsights';
@@ -234,28 +235,11 @@ export function App() {
   const [dashOpen, setDashOpen] = useState(false);
   /** 결과물 팝업(v0.8.21, 휴대폰에서도 결과물 보기) */
   const [resultsOpen, setResultsOpen] = useState(false);
-  /** 휴대폰 대화 탭 사무실 숨기기(v0.8.24 소유자 "UIUX 개선"): 'auto' = 대화가 열려 있으면 숨김, 'show'·'hide' = 직접 고른 것(이 기기에 기억) */
-  const [chatOffice, setChatOffice] = useState<'auto' | 'show' | 'hide'>(() => {
-    try {
-      const v = localStorage.getItem('minoffia:chat-office');
-      return v === 'show' || v === 'hide' ? v : 'auto';
-    } catch {
-      return 'auto';
-    }
-  });
-  const pickChatOffice = (v: 'show' | 'hide') => {
-    setChatOffice(v);
-    try {
-      localStorage.setItem('minoffia:chat-office', v);
-    } catch {
-      /* 저장이 막혀도 이번 화면에서는 따른다 */
-    }
-  };
+  const [officeOpen, setOfficeOpen] = useState(false);
   /** 지운 대화 되돌리기(v0.8.21): 5초 안에 누르면 지우지 않는다 */
   const undoRemove = useRef<{ commit: () => void; undo: () => void } | null>(null);
   const [undoTitle, setUndoTitle] = useState<string | null>(null);
-  // PC 사무실 자리 탭(v0.8.6): 사무실 · 대시보드 · 결과물(휴대폰은 늘 사무실, 대시보드는 팝업)
-  const [stageView, setStageView] = useState<'office' | 'dash' | 'results'>('office');
+
   const [threadList, setThreadList] = useState<ChatThreadInfo[] | null>(null);
   // 같은 일 여러 번 → 스킬 제안(v0.8.5): '괜찮아요'·만든 묶음은 이 기기에 기억(다시 제안 안 함)
   const [skillSkip, setSkillSkip] = useState<string[]>(() => {
@@ -395,8 +379,6 @@ export function App() {
   };
   const [selected, setSelected] = useState<AgentId | null>(null);
   // 오늘 사용량의 Tavily·Firecrawl(v0.7.55 소유자 "다른 API처럼, 대시보드의 토큰을 연결"): 각 서비스 키로 실제 사용량을 읽는다(켤 때, 10분마다). 막히면 앱이 센 추정
-  // 머리 오른쪽의 작은 사무실(v0.7.62): 접힐 때 사무실 원래 크기를 재서 높이 36px에 맞는 비율을 CSS에 넘긴다
-  const stageEl = useRef<HTMLElement | null>(null);
   const [liveCredits, setLiveCredits] = useState<{ tavily: Credits | null; firecrawl: Credits | null } | null>(null);
   useEffect(() => {
     if (!store?.searchCredits) return;
@@ -658,49 +640,6 @@ export function App() {
   // 기록이 바뀌지 않아도 PR·CI 진행은 1분마다 다시 본다(화면이 보일 때만).
   // 멈춤 감지(내 차례 [!])도 시간이 지나면 다시 계산되게 1분마다 다시 그린다.
   // 휴대폰: 위 머리(이름·사용량)가 화면 밖으로 나가면 맨 위에 얇은 한 줄 머리를 고정한다(v0.4.14).
-  const [mini, setMini] = useState(false);
-  /** 2단계(v0.5.29 소유자): 더 내리면 사무실을 접고, 얇은 머리의 '사무실' 버튼으로 잠깐 띄워 본다 */
-  const [tiny, setTiny] = useState(false);
-  // 휴대폰 폭(v0.7.63): 사무실을 숨기던 탭(업무·프로젝트·팀·설정·스킬)도 머리 오른쪽에 작은 사무실을 붙인다
-  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 1039px)').matches);
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 1039px)');
-    const on = () => setNarrow(mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
-  // 작은 사무실 자리 계산(v0.7.63 소유자 "부드럽게 작아지며 오른쪽 위로, 나올 때 반대로"): 위치를 바꾸지 않고 transform만 바꿔 애니메이션이 이어지게.
-  // 사무실 원래 상자(무대 안쪽) → 머리 오른쪽(높이 36px)으로 가는 이동·배율을 CSS 변수로 넘긴다
-  const docked = narrow && (tiny || !['chat', 'agent'].includes(tab));
-  // 대화 탭에서 사무실을 숨길 때(휴대폰만): 직접 고른 것이 먼저, 없으면 대화가 열려 있을 때(업무 대화 또는 말이 있는 채팅)
-  const officeOff = narrow && tab === 'chat' && (chatOffice === 'hide' || (chatOffice === 'auto' && (chatMode === 'work' || botCurrent.id !== null)));
-  useLayoutEffect(() => {
-    const stage = stageEl.current;
-    if (!stage) return;
-    const place = () => {
-      const cs = getComputedStyle(stage);
-      const r = stage.getBoundingClientRect();
-      const pl = parseFloat(cs.paddingLeft || '0');
-      const pt = parseFloat(cs.paddingTop || '0');
-      const w = r.width - pl - parseFloat(cs.paddingRight || '0');
-      if (w <= 0) return;
-      // 붙어 있는(sticky)·고정(fixed)·맨 위 페이지에 붙은(absolute, v0.7.78) 무대는 정한 높이(top)를 쓴다: 지금 스크롤 위치와 상관없이 같은 자리
-      const top = (cs.position === 'sticky' || cs.position === 'fixed' || cs.position === 'absolute' ? parseFloat(cs.top || '0') : r.top) + pt;
-      const left = r.left + pl;
-      const s = 36 / (w * 0.747);
-      const bar = document.querySelector<HTMLElement>('.topbar-mini');
-      const safeTop = bar ? Math.max(0, parseFloat(getComputedStyle(bar).paddingTop || '10') - 10) : 0;
-      stage.style.setProperty('--office-w', `${w}px`);
-      stage.style.setProperty('--tiny-scale', String(s));
-      stage.style.setProperty('--tiny-x', `${window.innerWidth - 16 - w * s - left}px`);
-      stage.style.setProperty('--tiny-y', `${safeTop + 5 - top}px`);
-    };
-    place();
-    window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
-  }, [mini, tiny, tab, narrow, store]);
-  const [peek, setPeek] = useState(false);
-  // 프로젝트 칸 '스킬'(v0.6.66): 스킬 모음과 프로젝트별 상태를 한 번 읽어 모든 프로젝트가 나눠 쓴다
   // 사무실 지도 팝업(역할·클라우드)
   const [officePop, setOfficePop] = useState<'role' | 'cloud' | null>(null);
   const [dockOpen, setDockOpen] = useState(false);
@@ -727,11 +666,9 @@ export function App() {
   }, []);
   // 탭을 바꾸면 띄운 사무실과 '…' 펼침을 닫는다(탭마다 같은 시작 모습)
   useEffect(() => {
-    setPeek(false);
+    setOfficeOpen(false);
     setDockOpen(false);
-    setPicOpen(false);
   }, [tab]);
-  const [picOpen, setPicOpen] = useState(false);
   const [directOpen, setDirectOpen] = useState(false);
   // 스킬 탭의 '구조 보기'·'점검' 칸(v0.6.70): 열었을 때만 그린다
   const [skillMapsOpen, setSkillMapsOpen] = useState(false);
@@ -805,11 +742,6 @@ export function App() {
       // 저장 못 해도 화면은 그대로
     }
   };
-  const stageRef = useRef({ mini: false, tiny: false });
-  // v0.7.89 소유자 "다른 탭에서 대화로 넘어오거나 처음 켜질 때 기본 화면은 큰 사무실, 채팅은 맨 아래":
-  // 대화에 들어오면 사무실을 큰 크기로 위에 붙여 두고(pinned) 채팅은 맨 아래로 내린다. 손으로 스크롤하면 원래처럼 줄어든다.
-  const pinRef = useRef(true);
-  const [pinned, setPinned] = useState(true);
   /** 얇은 머리 보이기(큰 머리가 화면 밖일 때) */
   const [barOn, setBarOn] = useState(false);
   /** 펼친 업무 카드(v0.4.21): 기본은 접힘(한 줄), 누르거나 다른 곳에서 업무로 오면 펼친다 */
@@ -819,86 +751,13 @@ export function App() {
   /** 업무 카드에서 확인 질문에 답한 것을 대화창에도 올린다(v0.4.90) */
   const [chatEcho, setChatEcho] = useState<{ n: number; taskId: string; projectId: string; text: string } | null>(null);
   /** 다른 탭에서 대화 입력칸으로 넘기는 초안 */
-  const [draft, setDraft] = useState<{ text: string; n: number; taskId?: string; send?: boolean } | null>(null);
-  // 얇은 머리·작은 사무실(v0.4.14~, v0.4.35): 켜기 = 위 머리가 화면 밖으로 나갔고, 사무실이 줄어든 뒤에도
-  // 페이지가 머리 높이 넘게 내려갈 수 있을 때(짧은 페이지에서 아래 빈 공간이 생기거나 깜빡이지 않게).
-  // 끄기 = 맨 위에 닿았을 때만.
-  const topEl = useRef<HTMLElement | null>(null);
-  // v0.6.25(소유자 "채팅창 위로 올릴 때 흔들림", 화면 녹화): 위로 빠르게 올리는 도중에 사무실이 펴지며(높이가 바뀌어)
-  // 글이 아래로 밀렸다. 접기는 바로, 펴기는 스크롤이 멈춘 뒤(0.25초)에만 한다.
-  const settleTimer = useRef(0);
-  const checkMini = useCallback((settled = false) => {
-    const top = topEl.current;
-    if (!top) return;
-    if (!settled) {
-      window.clearTimeout(settleTimer.current);
-      settleTimer.current = window.setTimeout(() => checkMini(true), 90);
-    }
-    const set = (m: boolean, t: boolean) => {
-      stageRef.current = { mini: m, tiny: t };
-      setMini(m);
-      setTiny(t);
-      if (!t) setPeek(false);
-    };
-    // 얇은 머리: 내리기 시작하는 순간 그 자리에서 큰 머리가 얇은 머리로 바뀐다(머리가 화면과 같이 올라가 보이지 않게, v0.5.32 소유자).
-    const bar = window.scrollY > 2;
-    setBarOn(bar);
-    if (pinRef.current) return set(false, false);
-    const now = stageRef.current;
-    // v0.6.81 소유자 "사무실 펴지는 반응이 느려": 맨 위에 닿으면 기다리지 않고 바로 편다(맨 위라 글이 밀려 흔들릴 일이 없다)
-    if (window.scrollY <= 2) return set(false, false);
-    if (top.getBoundingClientRect().bottom >= 46) return; // 얇은 머리 높이(--mini-h)와 같게
-    const office = document.querySelector<HTMLElement>('.stage .office');
-    const h = office ? office.offsetHeight : 0;
-    const room = document.documentElement.scrollHeight - window.innerHeight;
-    if (!now.mini) {
-      if (room - h / 2 > top.offsetHeight) set(true, false);
-      return;
-    }
-    // 2단계: 작은 사무실에서 사무실 절반 높이만큼 더 내리면 접는다. 접으면 글이 그만큼 올라오므로
-    // 페이지가 충분히 길 때만 접고(바닥에서 깜빡이지 않게), 다시 올릴 때는 그보다 위에서 편다.
-    const enter = top.offsetHeight + h * 0.6;
-    const sticky = office?.parentElement && getComputedStyle(office.parentElement).position === 'sticky';
-    if (!now.tiny && sticky && window.scrollY > enter && room - h / 2 > enter + 40) set(true, true);
-    else if (settled && now.tiny && window.scrollY < enter - h / 2) set(true, false);
-  }, []);
+  const [draft, setDraft] = useState<{ text: string; n: number; taskId?: string; send?: boolean; research?: ResearchContext } | null>(null);
   useEffect(() => {
-    if (!peek) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPeek(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [peek]);
-  const topRef = useCallback((el: HTMLElement | null) => {
-    topEl.current = el;
+    const update = () => setBarOn(window.scrollY > 2);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
   }, []);
-  useEffect(() => {
-    const onScroll = () => checkMini();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    // 손으로 스크롤하면(터치·휠·키) 큰 사무실 고정을 풀고 원래 규칙(내리면 작아짐)으로
-    const unpin = () => {
-      if (!pinRef.current) return;
-      pinRef.current = false;
-      setPinned(false);
-      checkMini(true);
-    };
-    const onKey = (e: KeyboardEvent) => ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key) && !(e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]')) && unpin();
-    window.addEventListener('touchmove', unpin, { passive: true });
-    window.addEventListener('wheel', unpin, { passive: true });
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('touchmove', unpin);
-      window.removeEventListener('wheel', unpin);
-      window.removeEventListener('keydown', onKey);
-      window.clearTimeout(settleTimer.current);
-    };
-  }, [checkMini]);
-  // 대화 탭에 들어올 때마다 다시 큰 사무실로 고정, 다른 탭에서는 풀기
-  useLayoutEffect(() => {
-    pinRef.current = tab === 'chat';
-    setPinned(tab === 'chat');
-    checkMini(true);
-  }, [tab, checkMini]);
   // Gemini 질문 서버를 앱을 열 때·다시 볼 때 미리 깨운다(v0.4.38). 입력창을 누르자마자 보내도 깨어나기(약 2초)를 기다리지 않게.
   useEffect(() => {
     if (!store || store.mode !== 'supabase') return;
@@ -1157,7 +1016,7 @@ export function App() {
     const route = routeTask(d, snap.usage, new Date(), snap.leave ?? []);
     const now = new Date().toISOString();
     const task: Task = {
-      id: newId(),
+      id: d.requestId ?? newId(),
       projectId: d.projectId,
       title: d.title,
       description: d.description,
@@ -1173,7 +1032,7 @@ export function App() {
       createdAt: now,
       updatedAt: now,
     };
-    if (!(await mutate(() => store.saveTask(task), `${AGENT_BY_ID[route.assignee].name}에게 배정했습니다.`))) return null;
+    if (!(await mutate(() => store.saveTask(task, { createOnly: !!d.requestId }), `${AGENT_BY_ID[route.assignee].name}에게 배정했습니다.`))) return null;
     if (images.length) {
       const errors = await uploadImages(task.id, 'request', null, images, 0);
       setSnap(await store.load());
@@ -1986,7 +1845,7 @@ export function App() {
         ? async (a) => {
             try {
               const n = await store.codexLinearStatus(a.id);
-              say(n.kind === 'error' ? 'error' : 'ok', n.kind === 'none' ? '아직 Codex 소식이 없어요.' : `Codex 소식: ${n.last}`);
+              say(n.kind === 'error' || n.kind === 'failed' ? 'error' : 'ok', n.kind === 'none' ? '아직 Codex 소식이 없어요.' : `Codex 소식: ${n.last}`);
             } catch (e) {
               say('error', `Codex 소식을 읽지 못했어요: ${(e as Error).message}`);
             } finally {
@@ -2383,12 +2242,15 @@ export function App() {
   );
   return (
     <div className="app">
-      <header className="topbar" ref={topRef}>
+      <header className="topbar">
         <div className="brand-block">
           <span className="brand-line">
             <h1 className="brand">
               minoffia. <span className="ver">v{version}</span>
             </h1>
+            {tab !== 'chat' && (
+              <button type="button" className="btn btn-small btn-ghost" aria-haspopup="dialog" onClick={() => setOfficeOpen(true)}>사무실 보기</button>
+            )}
             <TurnMenu items={turns} onOpen={showTask} />
           </span>
           {store.mode === 'local' ? (
@@ -2425,7 +2287,7 @@ export function App() {
         </div>
       )}
 
-      <div className={`topbar-mini${barOn ? ' is-on' : ''}${docked ? ' is-tiny' : ''}`} aria-hidden={!barOn}>
+      <div className={`topbar-mini${barOn ? ' is-on' : ''}`} aria-hidden={!barOn}>
         <button type="button" tabIndex={barOn ? 0 : -1} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} title="맨 위로">
           minoffia. <span className="ver">v{version}</span>
         </button>
@@ -2438,7 +2300,6 @@ export function App() {
         {/* 사무실 띄워 보기는 모든 탭에서 오른쪽 아래 '…' 하나로(v0.6.79 소유자 "대화에서 사무실 일관성이 없다"): 얇은 머리의 '사무실 ▾'는 뺐다 */}
         {/* 지금 주고받는 장면(v0.7.62): 웹 조사·업무 넘겨주기가 있을 때만. 작은 사무실이 머리 오른쪽에 붙으면 그 자리를 비워 둔다 */}
         {barOn && <FlowStrip workflow={snap.workflow} />}
-        {docked && <span className="bar-office-slot" aria-hidden="true" />}
         {/* 얇은 머리에도 밝기 버튼(v0.4.34), 오른쪽 끝 */}
         <ThemeToggle tabbable={barOn} />
       </div>
@@ -2471,8 +2332,30 @@ export function App() {
           {renderOffice(officePop)}
         </FormPopup>
       )}
-      {peek && <div className="office-peek-backdrop" onClick={() => setPeek(false)} aria-hidden="true" />}
-      <main className={`layout${mini ? ' is-mini' : ''}${tiny ? ' is-tiny' : ''}${pinned && tab === 'chat' ? ' is-pinned' : ''}${officeOff ? ' office-off' : ''} tab-${tab === 'skills' ? 'settings tab-skills' : tab}`}>
+      {officeOpen && (
+        <FormPopup wide title="사무실" onClose={() => setOfficeOpen(false)}>
+          <OfficeView
+            lamps={serviceLamps(snap.workflow, snap.aiCalls ?? [], store.mode === 'supabase')}
+            tasks={snap.tasks}
+            assignments={snap.workflow.assignments}
+            workflow={snap.workflow}
+            selected={selected}
+            onSelect={(id) => { setOfficeOpen(false); selectAgent(id); }}
+            onOpenTask={(id) => {
+              setOfficeOpen(false);
+              showTask(id);
+            }}
+            leave={snap.leave ?? []}
+          />
+          <div className="office-links">
+            <button className="btn btn-small" onClick={() => { setOfficeOpen(false); setDashOpen(true); }}>대시보드</button>
+            <button className="btn btn-small" onClick={() => { setOfficeOpen(false); setResultsOpen(true); }}>결과물</button>
+            <button className="btn btn-small" onClick={() => { setOfficeOpen(false); setOfficePop('role'); }}>역할</button>
+            <button className="btn btn-small" onClick={() => { setOfficeOpen(false); setOfficePop('cloud'); }}>클라우드</button>
+          </div>
+        </FormPopup>
+      )}
+      <main className={`layout chat-first${barOn ? ' is-mini' : ''} tab-${tab === 'skills' ? 'settings tab-skills' : tab}`}>
         {/* 휴대폰 대화 탭: 왼쪽 아래 ☰(v0.8.1). 위 머리 줄이 스크롤로 안 보여도 대화 목록을 연다 */}
         {tab === 'chat' && !headSeen && (
           <button type="button" className="office-dock-btn chat-menu-float" aria-label="대화 목록 열기" onClick={() => setDrawerOpen(true)}>
@@ -2498,19 +2381,7 @@ export function App() {
           <button type="button" className="office-dock-btn" onClick={() => { setOfficePop('cloud'); setDockOpen(false); }}>
             클라우드
           </button>
-          {/* v0.7.24 소유자 "누르고 있는 동안 보기는 별로": 모든 탭에서 에이전트 탭처럼 눌러서 띄우고 다시 누르거나 바깥을 누르면 닫는다.
-              대화·에이전트 탭은 그대로(사무실이 다 보이면 맨 위로, 줄었으면 띄우기). 사무실을 숨긴 탭(휴대폰)은 늘 띄운다 */}
-          <button
-            type="button"
-            className={`office-hold${peek ? ' is-on' : ''}`}
-            aria-pressed={peek}
-            onClick={() => {
-              setDockOpen(false);
-              const hidden = tab !== 'chat' && tab !== 'agent' && window.matchMedia('(max-width: 1039px)').matches;
-              if (!hidden && !stageRef.current.mini) window.scrollTo({ top: 0, behavior: 'smooth' });
-              else setPeek((v) => !v);
-            }}
-          >
+          <button type="button" className="office-hold" onClick={() => { setDockOpen(false); setOfficeOpen(true); }}>
             사무실
           </button>
             </>
@@ -2520,62 +2391,6 @@ export function App() {
           </button>
           </span>
         )}
-        <section
-          data-view={stageView}
-          className={`stage${mini ? ' is-mini' : ''}${tiny ? ' is-tiny' : ''}${docked ? ' is-docked' : ''}${peek ? ' is-peek' : ''}`}
-          aria-label="오피스"
-          ref={stageEl}
-          // v0.7.62: 머리 오른쪽의 작은 사무실을 누르면 크게 띄워 본다
-          onClickCapture={docked && !peek ? (e) => { e.preventDefault(); e.stopPropagation(); setPeek(true); } : undefined}
-        >
-          <div className="stage-tabs" role="tablist" aria-label="사무실 자리 보기">
-            {(['office', 'dash', 'results'] as const).map((v) => (
-              <button key={v} type="button" role="tab" aria-selected={stageView === v} onClick={() => setStageView(v)}>
-                {v === 'office' ? '사무실' : v === 'dash' ? '대시보드' : '결과물'}
-              </button>
-            ))}
-          </div>
-          {stageView !== 'office' && (
-            <div className="stage-alt">
-              {stageView === 'dash' ? dashEl(() => undefined) : <ResultsPane snap={snap} onTask={showTask} />}
-            </div>
-          )}
-          <OfficeView
-            lamps={serviceLamps(snap.workflow, snap.aiCalls ?? [], store.mode === 'supabase')}
-            tasks={snap.tasks}
-            assignments={snap.workflow.assignments}
-            workflow={snap.workflow}
-            selected={selected}
-            onSelect={selectAgent}
-            onOpenTask={(id) => {
-              setPeek(false);
-              showTask(id);
-            }}
-            leave={snap.leave ?? []}
-          />
-          <span className="office-map-btns" aria-label="사무실 지도">
-            {picOpen && (
-              <>
-                <button type="button" onClick={() => { setOfficePop('role'); setPicOpen(false); }}>
-                  역할
-                </button>
-                <button type="button" onClick={() => { setOfficePop('cloud'); setPicOpen(false); }}>
-                  클라우드
-                </button>
-                <button type="button" onClick={() => { setDashOpen(true); setPicOpen(false); }}>
-                  대시보드
-                </button>
-              </>
-            )}
-            <button type="button" aria-expanded={picOpen} aria-label={picOpen ? '닫기' : '역할·클라우드 보기'} onClick={() => setPicOpen((v) => !v)}>
-              {picOpen ? '✕' : '…'}
-            </button>
-          </span>
-          <p className="stage-note">
-            캐릭터 위치와 말풍선은 업무 상태만 따릅니다. 진행 중이면 책상, 다른 방 일이면 도우러 가고, 열린 업무가 없으면 휴게실로 갑니다. 캐릭터를 누르면 상세가 열립니다.
-          </p>
-        </section>
-
         <aside className="panel">
           <nav className="tabs" role="tablist" ref={watchTabsHeight}>
             <button type="button" role="tab" aria-selected={tab === 'chat'} onClick={() => setTab('chat')}>
@@ -2622,14 +2437,10 @@ export function App() {
               </button>
               <b className="chat-head-title">
                 {chatMode === 'work'
-                  ? `${chatProjectId ? (snap.projects.find((p) => p.id === chatProjectId)?.name ?? '') : '예전 기본 대화'} · 업무 대화`
+                  ? `${chatProjectId ? workChatTitle(snap.projects.find((p) => p.id === chatProjectId), snap.tasks) : '예전 기본 대화'}`
                   : `${botCurrent.projectId ? `${snap.projects.find((p) => p.id === botCurrent.projectId)?.name ?? ''} · ` : ''}${chatTitle}`}
               </b>
-              {narrow && (
-                <button type="button" className="btn btn-small btn-ghost chat-office-toggle" aria-pressed={!officeOff} onClick={() => pickChatOffice(officeOff ? 'show' : 'hide')}>
-                  {officeOff ? '사무실 보기' : '사무실 접기'}
-                </button>
-              )}
+              <button type="button" className="btn btn-small btn-ghost" aria-haspopup="dialog" onClick={() => setOfficeOpen(true)}>사무실 보기</button>
               <button type="button" className="btn btn-small btn-ghost" onClick={() => openBot(null, chatMode === 'work' ? chatProjectId : botCurrent.projectId)}>
                 새 대화
               </button>
@@ -2641,6 +2452,7 @@ export function App() {
               onClose={closeDrawer}
               sel={chatMode === 'work' ? { kind: 'work', projectId: chatProjectId } : { kind: 'bot', threadId: botCurrent.id, projectId: botCurrent.projectId }}
               onPick={(sel) => (sel.kind === 'work' ? openWork(sel.projectId) : openBot(sel.threadId, sel.projectId))}
+              onRename={(id, title) => mutate(() => store.renameWorkChat(id, title), '제목을 저장했어요.')}
               threads={threadList}
               onRemove={(id) => {
                 // v0.8.21 소유자 "화면도 ㄱ"(5): 바로 지우지 않고 5초 동안 [되돌리기]를 띄운 뒤 지운다
@@ -2760,9 +2572,9 @@ export function App() {
                 }}
                 onWarm={() => store.warmGemini?.()}
                 onCommand={runCommand}
-                onToTask={(text, pid) => {
+                onToTask={(text, pid, research) => {
                   openWork(pid);
-                  setDraft((d) => ({ text, n: (d?.n ?? 0) + 1, send: true }));
+                  setDraft((d) => ({ text, research, n: (d?.n ?? 0) + 1, send: true }));
                 }}
                 ask={async (q, history, images, onDelta, opts) => {
                   try {
@@ -2855,6 +2667,7 @@ export function App() {
                 currentProject={chatProjectId ? (snap.projects.find((p) => p.id === chatProjectId) ?? null) : null}
                 onCommand={runCommand}
                 draft={draft}
+                onResearchReceived={() => setDraft(null)}
                 echo={chatEcho}
               />
             </div>

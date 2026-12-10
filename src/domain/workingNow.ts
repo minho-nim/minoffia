@@ -11,7 +11,7 @@ export interface WorkingLine {
 }
 
 export function workingNow(projectId: string, tasks: Task[], assignments: AgentAssignment[], now = Date.now()): WorkingLine[] {
-  const mine = new Map(tasks.filter((t) => t.projectId === projectId).map((t) => [t.id, t]));
+  const mine = new Map(tasks.filter((t) => t.projectId === projectId && t.status !== 'done' && t.stage !== 'cancelled').map((t) => [t.id, t]));
   return assignments
     .filter((a) => mine.has(a.taskId) && (a.dispatchStatus === 'started' || a.dispatchStatus === 'starting'))
     .sort((a, b) => (a.startedAt ?? a.updatedAt).localeCompare(b.startedAt ?? b.updatedAt))
@@ -19,7 +19,9 @@ export function workingNow(projectId: string, tasks: Task[], assignments: AgentA
       const since = Date.parse(a.startedAt ?? a.updatedAt);
       const min = Number.isFinite(since) ? Math.max(0, Math.floor((now - since) / 60_000)) : null;
       const title = mine.get(a.taskId)!.title;
-      const state = a.dispatchStatus === 'starting' ? '시작 중' : min === null ? '일하는 중' : min < 60 ? `${min}분째` : `${Math.floor(min / 60)}시간째`;
+      const lastUpdate = Date.parse(a.updatedAt);
+      const stale = Number.isFinite(lastUpdate) && now - lastUpdate >= 24 * 60 * 60_000;
+      const state = stale ? '최근 소식 없음' : a.dispatchStatus === 'starting' ? '시작 중' : min === null ? '일하는 중' : min < 60 ? `${min}분째` : `${Math.floor(min / 60)}시간째`;
       return { taskId: a.taskId, text: `${WHO[a.assignee] ?? a.assignee} · ${title.length > 24 ? `${title.slice(0, 23)}…` : title} · ${state}` };
     });
 }

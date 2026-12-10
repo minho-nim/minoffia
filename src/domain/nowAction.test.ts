@@ -22,6 +22,12 @@ describe('지금 할 일(v0.6.27)', () => {
     expect(n.primary).toBeUndefined();
     expect(n.text).toContain('Codex');
   });
+  it('환경 이름이 달라도 재시도 없이 실제 저장소 확인을 기다린다', () => {
+    const n = nowInfo(v({ assignments: [{ assignee: 'codex', dispatchStatus: 'started', actualProviderStatus: 'linear: 환경 확인 — 예전 이름' }] as never }), { done: false });
+    expect(n.tone).toBe('working');
+    expect(n.text).toContain('저장소를 확인');
+    expect(n.primary).toBeUndefined();
+  });
   it('시작 실패면 실패와 이유', () => {
     const n = nowInfo(v({ assignments: [{ assignee: 'codex', dispatchStatus: 'failed', actualProviderStatus: 'linear: 시작 못 함 — Codex 환경 없음' }] as never }), { done: false });
     expect(n.tone).toBe('failed');

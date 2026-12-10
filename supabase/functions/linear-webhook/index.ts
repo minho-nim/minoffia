@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
   // 다른 저장소 환경에서 시작했는지(v0.6.86): 경고를 상태 앞에 붙이고 처음 한 번 알린다(막지는 않는다)
   const { data: tk } = await admin.from('tasks').select('projects(repo)').eq('id', a.task_id).maybeSingle();
   const repo = String((tk?.projects as { repo?: string } | null)?.repo ?? '');
-  const wrongEnv = envMismatch(news.environment, repo);
+  const wrongEnv = news.kind !== 'failed' && envMismatch(news.environment, repo);
   const note = `linear: ${wrongEnv ? envWarning(news.environment!, repo) : ''}${news.kind === 'error' ? '시작 못 함 — ' : news.kind === 'failed' ? '끝내지 못함 — ' : ''}${news.last}`.slice(0, 300);
   const firstWrongEnv = wrongEnv && !String(a.actual_provider_status ?? '').includes('환경 확인');
   if (note === a.actual_provider_status) return reply(200, { ok: true, same: true });
@@ -70,8 +70,8 @@ Deno.serve(async (req) => {
   await admin.rpc('push_enqueue', {
     p_owner: a.owner_id,
     p_task: a.task_id,
-    p_kind: news.kind === 'error' || news.kind === 'failed' || firstWrongEnv ? 'blocked' : 'result',
-    p_title: news.kind === 'error' ? (handed.startsWith('ok') ? 'Codex가 시작하지 못해 Claude가 이어서 해요' : 'Codex가 시작하지 못했어요') : news.kind === 'failed' ? 'Codex가 끝내지 못했어요 — 업무 카드에서 다시 시도' : firstWrongEnv ? `Codex가 다른 저장소 환경(${news.environment})에서 시작했어요` : 'Codex 소식이 왔어요',
+    p_kind: news.kind === 'error' || news.kind === 'failed' ? 'blocked' : 'result',
+    p_title: news.last.startsWith('작업공간 연결 필요') ? '작업공간 연결 필요' : news.kind === 'error' ? (handed.startsWith('ok') ? 'Codex가 시작하지 못해 Claude가 이어서 해요' : 'Codex가 시작하지 못했어요') : news.kind === 'failed' ? 'Codex가 끝내지 못했어요 — 업무 카드에서 다시 시도' : firstWrongEnv ? `Codex 작업 저장소 확인 중` : 'Codex 소식이 왔어요',
   });
   return reply(200, { ok: true });
 });

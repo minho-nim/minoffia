@@ -9,7 +9,7 @@ import { BASE_RULES } from './projectRules.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { dispatchTrackedIssue, type LinearIssue } from './trackedDispatch.ts';
 import { buildServerHandoff } from './serverHandoff.ts';
-import { CREATE_COMMENT, CREATE_ISSUE, issueInput, LOOKUP_QUERY, readLookup, readNews, STATUS_QUERY, envMismatch, envWarning } from './linear.ts';
+import { CREATE_COMMENT, CREATE_ISSUE, issueInput, LOOKUP_QUERY, readLookup, readNews, STATUS_QUERY, checkoutCheck, envMismatch, envWarning } from './linear.ts';
 
 const MAX_TEXT = 60_000;
 const env = (key: string) => (Deno.env.get(key) ?? '').trim();
@@ -139,6 +139,9 @@ Deno.serve(async (req) => {
       .eq('approved_revision', a.plan_revision).eq('work_item_id', a.work_item_id).limit(1);
     if (!e?.length) return reply(409, { ok: false, error: '이 작업의 실행 승인(E)이 없습니다.' });
     if (!['ready', 'failed', 'started'].includes(String(a.dispatch_status))) return reply(409, { ok: false, error: '지금은 지시서를 다시 만들 수 없는 상태입니다.' });
+    const { data: target } = await userClient.from('tasks').select('projects(repo)').eq('id', a.task_id).maybeSingle();
+    const targetRepo = (target?.projects as unknown as { repo?: string } | null)?.repo;
+    if (!targetRepo) return reply(409, { ok: false, error: '대상 저장소를 먼저 연결하세요.' });
     const ticket = await resultTicket(admin, user.id, a);
     if (!ticket) return reply(503, { ok: false, error: '결과 제출표를 만들지 못했어요. 결과는 직접 붙여 넣어 주세요.' });
     const { error: upError } = await admin.from('agent_assignments').update({
@@ -147,7 +150,7 @@ Deno.serve(async (req) => {
       actual_provider_status: 'codex: 지시서 복사함(Codex 앱에서 직접 시작, 결과는 자동 제출)',
     }).eq('id', a.id);
     if (upError) return reply(500, { ok: false, error: `상태 저장 실패: ${upError.message}` });
-    return reply(200, { ok: true, section: submitSection(a.task_id, ticket) });
+    return reply(200, { ok: true, section: checkoutCheck(targetRepo) + '\n' + submitSection(a.task_id, ticket) });
   }
 
   if (!key) return reply(503, { ok: false, error: 'LINEAR_API_KEY가 없어 Codex(Linear)를 쓸 수 없어요. 지시서 복사로 진행하세요.' });
@@ -160,13 +163,13 @@ Deno.serve(async (req) => {
       if (!data.issue) return reply(409, { ok: false, error: '아직 Linear 이슈 생성을 확인하지 못했습니다. 새 이슈를 만들지 않고 기존 식별자를 유지합니다.' });
       const remoteIssue = data.issue as Partial<LinearIssue>;
       if (remoteIssue.id !== a.provider_execution_id || !remoteIssue.url) throw new Error('예약한 이슈의 주소를 확인하지 못했습니다.');
-      const news = readNews(data as Parameters<typeof readNews>[0], a.started_at);
       const { data: tk } = await admin.from('tasks').select('projects(repo)').eq('id', a.task_id).maybeSingle();
       const repo = String((tk?.projects as { repo?: string } | null)?.repo ?? '');
-      const warn = envMismatch(news.environment, repo) ? envWarning(news.environment!, repo) : '';
+      const news = readNews(data as Parameters<typeof readNews>[0], a.started_at);
+      const warn = news.kind !== 'failed' && envMismatch(news.environment, repo) ? envWarning(news.environment!, repo) : '';
       const note = news.kind === 'none' ? 'linear: Codex 소식 아직 없음' : `linear: ${warn}${news.kind === 'error' ? '시작 못 함 — ' : news.kind === 'failed' ? '끝내지 못함 — ' : ''}${news.last}`;
       const patch: Record<string, unknown> = { actual_provider_status: note.slice(0, 300), provider_task_url: remoteIssue.url, status_source: 'server_verified', last_verified_at: new Date().toISOString() };
-      if (a.dispatch_status === 'starting' || a.dispatch_status === 'started') patch.dispatch_status = news.kind === 'error' || news.kind === 'failed' ? 'failed' : 'started';
+      if (a.dispatch_status === 'starting' || a.dispatch_status === 'started') patch.dispatch_status = news.kind === 'error' || news.kind === 'failed' ? 'failed' : news.kind === 'none' ? a.dispatch_status : 'started';
       const { data: saved, error: saveError } = await admin.from('agent_assignments').update(patch).eq('id', a.id).eq('provider_execution_id', a.provider_execution_id).eq('dispatch_status', a.dispatch_status).select('id').maybeSingle();
       if (saveError || !saved) return reply(503, { ok: false, error: 'Linear 소식은 읽었지만 저장하지 못했습니다. 다시 확인하세요.' });
       return reply(200, { ok: true, ...news });
@@ -222,7 +225,7 @@ Deno.serve(async (req) => {
   // Codex가 끝나면 submit-result로 diff를 보내고, 서버가 결과로 옮겨 Claude가 채점한다. 올리기 승인 뒤 PR은 Claude가 연다.
   // 제출표를 못 만들면 예전처럼 사람이 결과를 붙여 넣는다(지시서는 그대로 보낸다).
   const submit = await resultTicket(admin, user.id, a);
-  const description = [`저장소: ${project.repo}`, `AI Office 업무 ${a.task_id} · 작업 ${a.work_item_id} · 계획 v${a.plan_revision}`, '', text, submit ? submitSection(a.task_id, submit) : ''].join('\n');
+  const description = [`저장소: ${project.repo}`, checkoutCheck(project.repo), `AI Office 업무 ${a.task_id} · 작업 ${a.work_item_id} · 계획 v${a.plan_revision}`, '', text, submit ? submitSection(a.task_id, submit) : ''].join('\n');
   try {
     const issue = await dispatchTrackedIssue({
       issueId,

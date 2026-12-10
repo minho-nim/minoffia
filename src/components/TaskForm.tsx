@@ -7,6 +7,7 @@ import { PRIORITY_LABEL, WORK_TYPE_LABEL } from '../domain/types';
 import { ImagePicker, type PendingImage } from './Attachments';
 
 export interface TaskDraft {
+  requestId?: string;
   projectId: string;
   title: string;
   description: string;
