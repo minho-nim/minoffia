@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="이민호의 AI 활용과 구현. 미노피아의 AI 처리 구조와 서버 구조를 소개합니다.">
-<title>이민호의 AI 활용과 구현</title>
+<title>Mino AI Workflow</title>
 <link rel="icon" href="../icons/icon-192.png">
 <style>
   :root { color-scheme:light; --ink:#202923; --muted:#4e5e55; --line:#d8e1d9; --paper:#f8faf7; --green:#24533f; --soft:#e9f1ea }
@@ -103,24 +103,32 @@
 .design-flow .handoff { grid-column:3 / span 2 }
 .design-flow .paths { grid-column:1 / span 3; background:var(--diagram-bg) }
 .design-flow .return { grid-column:4 / span 2; border:1px dashed var(--diagram-accent) }
-.design-flow .gate::before,.design-flow .handoff::before,.design-flow .return::before { content:""; position:absolute; top:-17px; height:16px; border-left:1px solid var(--diagram-accent) }
+.design-flow .gate::before,.design-flow .handoff::before { content:""; position:absolute; top:-17px; height:16px; border-left:1px solid var(--diagram-accent) }
 .design-flow .gate::before { left:50% }
 .design-flow .handoff::before { left:50% }
-.design-flow .return::before { right:16px }
+.design-flow .review-connector { grid-column:5; grid-row:1; position:relative }
+.design-flow .review-connector::before { content:""; position:absolute; top:-17px; bottom:-16px; left:50%; border-left:1px dashed var(--diagram-accent) }
+.design-flow .review-connector::after { content:""; position:absolute; bottom:-15px; left:calc(50% - 3px); width:5px; height:5px; border-right:1px solid var(--diagram-accent); border-bottom:1px solid var(--diagram-accent); transform:rotate(45deg) }
 .design-flow .release { margin-top:8px }
-.design-flow p.footer { margin:12px 0 0; padding:8px 10px; color:var(--ink); background:var(--diagram-bg); border-radius:8px; font-size:.88rem; max-width:none }
+.design-flow p.design-flow-summary { margin:8px 0 12px; padding:8px 10px; color:var(--ink); background:var(--diagram-bg); border-radius:8px; font-size:.88rem; max-width:none }
 .design-flow .pass { display:block; margin-top:6px; color:var(--diagram-accent); font-size:.88rem }
 .design-flow .design-ref { display:block; font-size:.82rem }
 .design-flow .design-term + .design-term { margin-top:6px }
 .design-flow .design-term button[aria-controls] { font-size:.86rem; min-height:44px; padding-block:5px; padding-inline:0 }
-.design-flow .term-note { min-width:min(255px,100%); z-index:6 }
+.design-flow .term-note { min-width:0; z-index:6 }
+.design-flow .term-note-head b { min-width:0; word-break:keep-all }
+.design-flow .term-close { flex-shrink:0; white-space:nowrap }
+@media (min-width:761px) and (hover:hover) {
+  .design-flow .term-note { width:min(320px,calc(100vw - 48px)); inset-inline-end:auto }
+  .design-flow .return .term-note { inset-inline-start:auto; inset-inline-end:0 }
+}
 @media (max-width:760px) {
   .design-flow { padding:12px }
   .design-flow .flow,.design-flow .layers { grid-template-columns:minmax(0,1fr); gap:14px }
   .design-flow .flow .stage { margin:0 }
   .design-flow .stage:not(:last-child)::after { content:"↓"; left:50%; top:100%; line-height:14px }
   .design-flow .card { grid-column:1 / -1 }
-  .design-flow .card::before { display:none }
+  .design-flow .card::before,.design-flow .review-connector { display:none }
 }
 .server-diagram { --server-panel:white; --server-hub:var(--soft) }
 
@@ -166,7 +174,7 @@
 <header>
   <div class="wrap">
     <p class="author">이민호 · 개인 프로젝트</p>
-    <h1>여러 AI가 함께 일하는 방식</h1>
+    <h1>Mino AI Workflow</h1>
     <p>AI마다 잘하는 일이 달라 역할을 나눴습니다. 만든 AI가 자기 결과를 평가하면 놓치는 부분이 있을 수 있어서, 다른 AI가 검토하도록 했습니다. 이런 판단을 실제 작업 흐름으로 옮긴 것이 미노피아입니다.</p>
     <nav aria-label="페이지 목차">
       <a class="demo-cta" href="#demo">회의록 체험하기</a><a href="#principles">AI 활용 방식</a><a href="#processing">처리 구조</a><a href="#server">서버 구조</a>
@@ -207,6 +215,7 @@
     </div>
     <figure class="design-flow" id="design-flow">
 <figcaption>회의 메모가 체크리스트가 되기까지</figcaption>
+ <p class="design-flow-summary"><b>AI 오케스트레이션</b> · 사람이 업무로 접수하고 승인하면 미노피아가 필요한 자료를 다음 담당 AI에 넘깁니다.</p>
  <p class="lead">밑줄 친 용어에 마우스를 올리거나 눌러 뜻을 볼 수 있습니다.</p><p class="lead">설명회 준비를 소재로 실제 앱의 역할 분담을 보여주는 가상 체험입니다. 대화와 점수는 예시이며 AI를 실제로 호출하지 않습니다.</p>
  <ol class="strip-flow" aria-label="일반 채팅에서 개발 업무로 연결"><li><b>사람</b><span>설명회 회의 메모를 보냄</span></li>
     <li><b>Gemini</b><span>일반 채팅에서 회의록 정리</span></li>
@@ -229,6 +238,7 @@
             <div class="term-note-head"><b id="term-context-title">컨텍스트 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
             <p>AI가 작업에 필요한 정보와 자료를 적절한 시점에 받아볼 수 있도록 고르고 구성하는 방법입니다.</p>
           </div></div></div>
+ <div class="review-connector" aria-hidden="true"></div>
  <div class="card paths"><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-graph">그래프 엔지니어링</button><p class="term-example">검토 결과에 따라 승인, 재작업 또는 사람 검토로 갈립니다.</p><div class="term-note" id="term-graph" role="region" aria-labelledby="term-graph-title" hidden>
             <div class="term-note-head"><b id="term-graph-title">그래프 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
             <p>작업을 단계로 나누고, 조건에 따라 다음 단계로 넘어가거나 앞 단계로 돌아가는 연결을 설계하는 방법입니다.</p>
@@ -239,7 +249,6 @@
           </div></div></div>
  </div>
 
- <p class="footer"><b>AI 오케스트레이션</b> · 사람이 업무로 접수하고 승인하면 미노피아가 필요한 자료를 다음 담당 AI에 넘깁니다.</p>
 </figure>
     <p><a href="#demo">회의록 체험으로 보기</a></p>
   </section>
