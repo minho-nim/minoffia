@@ -29,12 +29,15 @@
   .design-terms { margin-top:22px }
   .design-terms ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 24px; list-style:none; margin:8px 0 0; padding:0 }
   .design-term { position:relative }
-  .design-term button { padding-inline:4px; border:0; background:transparent; font-weight:700; text-decoration:underline dotted; text-underline-offset:4px }
+  .design-term button[aria-controls] { padding-inline:4px; border:0; background:transparent; font-weight:700; text-decoration:underline dotted; text-underline-offset:4px }
   .term-example { padding:0 4px 6px }
-  .term-note { position:absolute; inset:100% 0 auto; z-index:2; margin:0; padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:white; box-shadow:0 4px 12px #20292320; font-size:.9rem }
+  .term-note { position:absolute; inset:100% 0 auto; z-index:2; margin:0; min-width:0; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:white; box-shadow:0 6px 18px #2029232c; font-size:.9rem }
+  .term-note-head { display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:700 }
+  .term-note .term-close { min-height:44px; padding:4px 10px }
+  .design-connection { margin-top:20px }
   @media(max-width:440px) { .design-terms ul { grid-template-columns:1fr } }
   @media(hover:none), (max-width:440px) {
-    .term-note { position:static; box-shadow:none }
+    .term-note { position:fixed; inset:auto 16px 16px auto; width:min(460px, calc(100% - 32px)); z-index:5; max-height:calc(100dvh - 32px); overflow:auto }
   }
   .chat { margin-top:16px; border:1px solid var(--line); border-radius:14px; background:white; overflow:hidden }
   .choices { display:flex; flex-wrap:wrap; gap:8px; padding:12px; border-bottom:1px solid var(--line) }
@@ -140,34 +143,54 @@
     </div>
     <div class="design-terms">
       <h3>AI가 함께 일하도록 설계한 방법</h3>
-      <p class="subtle">각 항목은 미노피아에 적용한 방법입니다. 밑줄 친 용어에 마우스를 올리거나 누르면 뜻을 볼 수 있습니다.</p>
+      <p class="subtle">각 항목은 미노피아에 적용한 방법입니다. 밑줄 친 용어에 마우스를 올리거나 누르면 뜻풀이가 열립니다.</p>
       <ul>
         <li class="design-term">
           <button type="button" aria-expanded="false" aria-controls="term-prompt">프롬프트 엔지니어링</button>
           <p class="term-example">AI마다 맡을 일과 어디까지 하면 완료인지 알려줍니다.</p>
-          <p class="term-note" id="term-prompt" hidden><b>뜻</b> AI가 원하는 일을 수행하도록 입력할 지시, 예시, 답변 형식을 설계하는 방법입니다.</p>
+          <div class="term-note" id="term-prompt" role="region" aria-labelledby="term-prompt-title" hidden>
+            <div class="term-note-head"><b id="term-prompt-title">프롬프트 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
+            <p>AI가 원하는 일을 수행하도록 입력할 지시, 예시, 답변 형식을 설계하는 방법입니다.</p>
+          </div>
         </li>
         <li class="design-term">
           <button type="button" aria-expanded="false" aria-controls="term-context">컨텍스트 엔지니어링</button>
           <p class="term-example">승인된 기획서와 작업 규칙, 필요한 스킬과 지난 결정을 건넵니다.</p>
-          <p class="term-note" id="term-context" hidden><b>뜻</b> AI가 작업에 필요한 정보와 자료를 적절한 시점에 받아볼 수 있도록 고르고 구성하는 방법입니다.</p>
+          <div class="term-note" id="term-context" role="region" aria-labelledby="term-context-title" hidden>
+            <div class="term-note-head"><b id="term-context-title">컨텍스트 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
+            <p>AI가 작업에 필요한 정보와 자료를 적절한 시점에 받아볼 수 있도록 고르고 구성하는 방법입니다.</p>
+          </div>
         </li>
         <li class="design-term">
           <button type="button" aria-expanded="false" aria-controls="term-harness">하네스 엔지니어링</button>
           <p class="term-example">승인 순서를 확인하고 위험한 명령은 실행 전에 막습니다.</p>
-          <p class="term-note" id="term-harness" hidden><b>뜻</b> AI가 쓸 도구와 권한, 실행 규칙과 검사 절차를 정해 작업 환경을 구성하는 방법입니다.</p>
+          <div class="term-note" id="term-harness" role="region" aria-labelledby="term-harness-title" hidden>
+            <div class="term-note-head"><b id="term-harness-title">하네스 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
+            <p>AI가 쓸 도구와 권한, 실행 규칙과 검사 절차를 정해 작업 환경을 구성하는 방법입니다.</p>
+          </div>
         </li>
         <li class="design-term">
           <button type="button" aria-expanded="false" aria-controls="term-loop">루프 엔지니어링</button>
           <p class="term-example">다른 AI가 결과를 검토합니다. 고칠 점은 개발 AI에 다시 전달합니다.</p>
-          <p class="term-note" id="term-loop" hidden><b>뜻</b> 결과를 평가하고 그 피드백을 다음 시도에 반영하는 반복 과정을 설계하는 방법입니다.</p>
+          <div class="term-note" id="term-loop" role="region" aria-labelledby="term-loop-title" hidden>
+            <div class="term-note-head"><b id="term-loop-title">루프 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
+            <p>결과를 평가하고 그 피드백을 다음 시도에 반영하는 반복 과정을 설계하는 방법입니다.</p>
+          </div>
         </li>
         <li class="design-term">
           <button type="button" aria-expanded="false" aria-controls="term-graph">그래프 엔지니어링</button>
           <p class="term-example">승인되면 다음 단계로 넘기고, 검토에서 문제가 나오면 재작업이나 사람 검토로 보냅니다.</p>
-          <p class="term-note" id="term-graph" hidden><b>뜻</b> 작업을 단계로 나누고, 조건에 따라 다음 단계로 넘어가거나 앞 단계로 돌아가는 연결을 설계하는 방법입니다.</p>
+          <div class="term-note" id="term-graph" role="region" aria-labelledby="term-graph-title" hidden>
+            <div class="term-note-head"><b id="term-graph-title">그래프 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
+            <p>작업을 단계로 나누고, 조건에 따라 다음 단계로 넘어가거나 앞 단계로 돌아가는 연결을 설계하는 방법입니다.</p>
+          </div>
         </li>
       </ul>
+    </div>
+    <div class="design-connection">
+      <h3>한 작업에서 어떻게 이어지나요?</h3>
+      <p>정리한 회의록은 다음 AI가 체크리스트를 계획할 때 쓰입니다. 검토에서 나온 수정 사항은 작업한 AI에게 돌려보냅니다. 다음 업무에서는 남겨 둔 결정과 작업 기록을 다시 찾아 쓸 수 있습니다.</p>
+      <a href="#demo">회의록 체험으로 보기</a>
     </div>
   </section>
   <section id="processing">
@@ -240,7 +263,8 @@
 <script>
   const terms = [...document.querySelectorAll('.design-term')].map((term) => ({
     term,
-    button: term.querySelector('button'),
+    button: term.querySelector('button[aria-controls]'),
+    close: term.querySelector('.term-close'),
     note: term.querySelector('.term-note'),
   }));
   let activeTerm;
@@ -258,20 +282,28 @@
     }
   }
 
+  function closeTerm() {
+    if (!activeTerm) return;
+    const {button, note} = activeTerm;
+    if (note.contains(document.activeElement)) button.focus();
+    showTerm();
+  }
+
   terms.forEach((entry) => {
-    const {term, button} = entry;
-    term.addEventListener('pointerenter', (event) => {
+    const {term, button, close} = entry;
+    button.addEventListener('pointerenter', (event) => {
       if (event.pointerType === 'mouse' && activeTerm !== entry) showTerm(entry);
     });
     term.addEventListener('pointerleave', () => {
-      if (activeTerm === entry && !entry.pinned && !button.matches(':focus-visible')) showTerm();
+      if (activeTerm === entry && !entry.pinned && !term.contains(document.activeElement)) showTerm();
     });
     button.addEventListener('focus', () => {
       if (activeTerm !== entry) showTerm(entry);
     });
-    button.addEventListener('blur', () => {
-      if (activeTerm === entry && !term.matches(':hover')) showTerm();
+    term.addEventListener('focusout', (event) => {
+      if (activeTerm === entry && !term.contains(event.relatedTarget) && !term.matches(':hover')) showTerm();
     });
+    close.addEventListener('click', closeTerm);
     button.addEventListener('click', () => {
       if (activeTerm === entry && entry.pinned) {
         showTerm();
@@ -283,7 +315,7 @@
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && activeTerm) showTerm();
+    if (event.key === 'Escape') closeTerm();
   });
   document.addEventListener('pointerdown', (event) => {
     if (activeTerm && !activeTerm.term.contains(event.target)) showTerm();
