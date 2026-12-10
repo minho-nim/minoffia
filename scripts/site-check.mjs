@@ -66,7 +66,7 @@ async function main([raw, out, flag]) {
         page.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 200)));
         await page.goto(t.url, { waitUntil: 'networkidle', timeout: 30_000 }).catch((e) => errors.push(`열기 실패: ${e.message}`.slice(0, 200)));
         await page.waitForTimeout(800);
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1).catch(() => false);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1).catch(() => null);
         const file = `${t.key}-${name}.jpg`;
         await page.screenshot({ path: path.join(out, file), type: 'jpeg', quality: 60 });
         entry.shots.push({ size: name, width: w, errors: errors.slice(0, 5), errorCount: errors.length, overflow, file });
@@ -74,7 +74,7 @@ async function main([raw, out, flag]) {
       }
     }
     result.targets.push(entry);
-    console.log(`${t.key}: HTTP ${status}, ${entry.shots.map((s) => `${s.size} 오류 ${s.errorCount} 넘침 ${s.overflow ? '있음' : '없음'}`).join(' / ')}`);
+    console.log(`${t.key}: HTTP ${status}, ${entry.shots.map((s) => `${s.size} 오류 ${s.errorCount} 넘침 ${s.overflow === null ? '미검증' : s.overflow ? '있음' : '없음'}`).join(' / ')}`);
   }
   await browser.close();
   fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify(result));

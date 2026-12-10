@@ -1777,7 +1777,7 @@ export function WorkflowPanel({ jump, task, project, view, attachments, analyses
   );
 }
 
-const MARK: Record<'met' | 'partial' | 'unmet', string> = { met: '✓', partial: '△', unmet: '✗' };
+const MARK: Record<'met' | 'partial' | 'unmet' | 'unverified', string> = { unverified: '미검증', met: '✓', partial: '△', unmet: '✗' };
 
 /** 결과 점수표(v0.4.64): 규칙 검사·AI 점수·판정. 올리기 승인은 늘 사람이 한다.
  *  v0.7.8 3중 평가: Gemini A(사용자 시나리오·회귀)·Gemini B(반대 심문)·동료 AI(유지보수 구조·실행 검증, v0.7.45) 점수를 각각, 그리고 평균. */
