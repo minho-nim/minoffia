@@ -190,15 +190,32 @@ describe('채점 보강(v0.5.93)', () => {
     expect(total(json([]))).toBe(90);
   });
 
-  it('실행 증거(v0.7.44): 화면 확인 기록이 없으면 화면 기준 충족은 일부', () => {
+  it('실행 증거(v0.7.44): 화면 확인 기록이 없으면 화면 기준은 미검증', () => {
     const sc = parseScore(JSON.stringify({ parts: { acceptance: 40, spec: 25, constraints: 15, scope: 10, quality: 10 }, criteria: [
       { text: '(필수) 400px 휴대폰에서 가로 넘침 없음', status: 'met', evidence: 'src/style.css 절대 위치로 넘침 방지' },
       { text: '(필수) 10m마다 효과', status: 'met', evidence: 'src/App.tsx:40 milestone' },
     ], violations: [], fixes: [] }))!;
     const noRun = requireRunEvidence(sc, 'npm run check\n✓ 57 passed\nChromium 없음: 화면 확인 못 함');
-    expect(noRun.criteria.map((c) => c.status)).toEqual(['partial', 'met']);
+    expect(noRun.criteria.map((c) => c.status)).toEqual(['unverified', 'met']);
     expect(total(noRun)).toBeLessThan(total(sc));
     const ran = requireRunEvidence(sc, 'check-result width 1400 errors [] overflow false / width 400 overflow false');
     expect(ran.criteria.map((c) => c.status)).toEqual(['met', 'met']);
   });
+});
+
+it('자기보고·건너뛴 실행·실패는 성공 기록이 아니다', () => {
+  for (const log of ['화면을 확인했습니다.', '스크린샷을 확인하지 못했습니다.', '시험 건너뜀', '0 passed', '3 passed\n시험 실패', 'Tests 1 failed, 0 failing']) {
+    expect(ranChecks(log)).toBe(false);
+    expect(ruleCheck({ diff, testLog: log, changeScope: '' })[0].ok).toBe(false);
+  }
+  const screen = score({}, { criteria: [{ text: '(필수) 화면에서 버튼이 보임', status: 'met', evidence: '스크린샷 확인' }] });
+  const checked = requireRunEvidence(screen, '3 passed\nPlaywright 스크린샷 없음');
+  expect(checked.criteria[0].status).toBe('unverified');
+  expect(checked.parts.acceptance).toBe(0);
+  expect(verdictOf([], checked, 0).verdict).toBe('owner');
+});
+
+it('근거에 확인하지 못했다고 적은 기준은 점수를 받지 않는다', () => {
+  const raw = score({}, { criteria: [{ text: '캐릭터가 왼쪽을 본다', status: 'met', evidence: '화면을 확인하지 못했습니다.' }] });
+  expect(parseScore(JSON.stringify(raw))?.criteria[0].status).toBe('unverified');
 });
