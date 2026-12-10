@@ -28,3 +28,12 @@ describe('코드 연결 그래프 단계(v0.5.65)', () => {
     expect(text).toContain('.git/info/exclude');
   });
 });
+
+describe('계획에 파일·확인 방법 적기(v0.8.43)', () => {
+  it('PM 습관에 작업별 파일 경로와 확인 명령이 있다', async () => {
+    const { PM_HABITS, devGuide } = await import('./devHabits');
+    expect(PM_HABITS.join('\n')).toContain('바꿀 파일 경로');
+    expect(PM_HABITS.join('\n')).toContain('돌릴 명령');
+    expect(devGuide('버튼 추가', false, true).join('\n')).toContain('verification-before-completion');
+  });
+});

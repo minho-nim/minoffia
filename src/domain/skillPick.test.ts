@@ -56,3 +56,16 @@ describe('한국어 윤문·디자인 참고 추천(v0.7.49)', () => {
     expect(suggestSkills('버튼 색 고쳐', all)).not.toContain('design-reference');
   });
 });
+
+describe('새로 넣은 스킬 추천(v0.8.43)', () => {
+  const all = ['diagram-design', 'last30days', 'receiving-code-review', 'test-driven-development', 'code-graph', 'debugging-and-error-recovery'];
+  it('도표·최근 반응·리뷰 의견·새 기능', () => {
+    expect(suggestSkills('로그인 순서를 시퀀스 도표로 그려 줘', all)).toContain('diagram-design');
+    expect(suggestSkills('요즘 반응 어떤지 모아 줘', all)).toContain('last30days');
+    expect(suggestSkills('PR 리뷰 의견 반영해', all)).toContain('receiving-code-review');
+    expect(suggestSkills('검색 새 기능 추가', all)).toContain('test-driven-development');
+  });
+  it('저장소에 없으면 추천하지 않는다', () => {
+    expect(suggestSkills('구조도 그려 줘', ['code-graph'])).not.toContain('diagram-design');
+  });
+});
