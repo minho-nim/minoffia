@@ -27,9 +27,10 @@
   .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:16px }
   .grid article { padding:14px; border-top:2px solid #7c9e87; background:white }
   .design-terms { margin-top:22px }
-  .design-terms ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 16px; list-style:none; margin:8px 0 0; padding:0; max-width:560px }
+  .design-terms ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 24px; list-style:none; margin:8px 0 0; padding:0 }
   .design-term { position:relative }
   .design-term button { padding-inline:4px; border:0; background:transparent; font-weight:700; text-decoration:underline dotted; text-underline-offset:4px }
+  .term-example { padding:0 4px 6px }
   .term-note { position:absolute; inset:100% 0 auto; z-index:2; margin:0; padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:white; box-shadow:0 4px 12px #20292320; font-size:.9rem }
   @media(max-width:440px) { .design-terms ul { grid-template-columns:1fr } }
   @media(hover:none), (max-width:440px) {
@@ -139,27 +140,32 @@
     </div>
     <div class="design-terms">
       <h3>AI가 함께 일하도록 설계한 방법</h3>
-      <p class="subtle">밑줄 친 용어에 마우스를 올리거나 눌러 뜻을 보세요.</p>
+      <p class="subtle">각 항목은 미노피아에 적용한 방법입니다. 밑줄 친 용어에 마우스를 올리거나 누르면 뜻을 볼 수 있습니다.</p>
       <ul>
         <li class="design-term">
           <button type="button" aria-expanded="false" aria-controls="term-prompt">프롬프트 엔지니어링</button>
-          <p class="term-note" id="term-prompt" hidden>AI마다 맡을 일과 어디까지 하면 완료인지 알려줍니다.</p>
+          <p class="term-example">AI마다 맡을 일과 어디까지 하면 완료인지 알려줍니다.</p>
+          <p class="term-note" id="term-prompt" hidden><b>뜻</b> AI가 원하는 일을 수행하도록 입력할 지시, 예시, 답변 형식을 설계하는 방법입니다.</p>
         </li>
         <li class="design-term">
           <button type="button" aria-expanded="false" aria-controls="term-context">컨텍스트 엔지니어링</button>
-          <p class="term-note" id="term-context" hidden>승인된 기획서와 작업 규칙, 필요한 스킬과 지난 결정을 건넵니다.</p>
+          <p class="term-example">승인된 기획서와 작업 규칙, 필요한 스킬과 지난 결정을 건넵니다.</p>
+          <p class="term-note" id="term-context" hidden><b>뜻</b> AI가 작업에 필요한 정보와 자료를 적절한 시점에 받아볼 수 있도록 고르고 구성하는 방법입니다.</p>
         </li>
         <li class="design-term">
           <button type="button" aria-expanded="false" aria-controls="term-harness">하네스 엔지니어링</button>
-          <p class="term-note" id="term-harness" hidden>승인 순서를 확인하고 위험한 명령은 실행 전에 막습니다.</p>
+          <p class="term-example">승인 순서를 확인하고 위험한 명령은 실행 전에 막습니다.</p>
+          <p class="term-note" id="term-harness" hidden><b>뜻</b> AI가 쓸 도구와 권한, 실행 규칙과 검사 절차를 정해 작업 환경을 구성하는 방법입니다.</p>
         </li>
         <li class="design-term">
           <button type="button" aria-expanded="false" aria-controls="term-loop">루프 엔지니어링</button>
-          <p class="term-note" id="term-loop" hidden>다른 AI가 결과를 검토합니다. 고칠 점은 개발 AI에 다시 전달합니다.</p>
+          <p class="term-example">다른 AI가 결과를 검토합니다. 고칠 점은 개발 AI에 다시 전달합니다.</p>
+          <p class="term-note" id="term-loop" hidden><b>뜻</b> 결과를 평가하고 그 피드백을 다음 시도에 반영하는 반복 과정을 설계하는 방법입니다.</p>
         </li>
         <li class="design-term">
           <button type="button" aria-expanded="false" aria-controls="term-graph">그래프 엔지니어링</button>
-          <p class="term-note" id="term-graph" hidden>승인되면 어디로 가고, 검토에서 걸리면 어디로 돌아갈지 정합니다.</p>
+          <p class="term-example">승인되면 다음 단계로 넘기고, 검토에서 문제가 나오면 재작업이나 사람 검토로 보냅니다.</p>
+          <p class="term-note" id="term-graph" hidden><b>뜻</b> 작업을 단계로 나누고, 조건에 따라 다음 단계로 넘어가거나 앞 단계로 돌아가는 연결을 설계하는 방법입니다.</p>
         </li>
       </ul>
     </div>
