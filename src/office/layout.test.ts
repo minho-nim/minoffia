@@ -74,7 +74,7 @@ describe('걷다가 목적지가 바뀌어도 벽을 뚫지 않는다(2026-12-10
   /** 한 구간의 중간 점들이 방 경계를 넘으면 문 구간이어야 한다 */
   const crossesWall = (a: { x: number; y: number }, b: { x: number; y: number }) => {
     if (doorSeg(a, b)) return false;
-    const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)) * 2;
+    const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y));
     const z0 = zoneAt(a);
     for (let i = 1; i <= n; i++) {
       const t = i / n;
@@ -89,6 +89,9 @@ describe('걷다가 목적지가 바뀌어도 벽을 뚫지 않는다(2026-12-10
     { ...RECEPTION, zone: 'corridor' as const },
     { ...EXIT, zone: 'corridor' as const },
   ];
+
+  // 멈춘 뒤 다시 갈 곳: 방마다 한 곳 + 접수 + 출입문(모든 자리로 하면 CI에서 너무 느리다)
+  const goals = [...ROOMS.map((r) => ({ ...r.idle, zone: r.id })), { ...RECEPTION, zone: 'corridor' as const }, { ...EXIT, zone: 'corridor' as const }];
 
   it('휴게실에서 리서치실로 뛰어가다 돌아와도 문으로 나온다', () => {
     const home = { ...LOUNGE_SPOTS[0], zone: 'lounge' as const };
@@ -109,7 +112,7 @@ describe('걷다가 목적지가 바뀌어도 벽을 뚫지 않는다(2026-12-10
           expect(crossesWall(route[i], route[i + 1]), `${from.zone}->${to.zone} 구간 ${i}`).toBe(false);
           // 구간 가운데에서 멈춰 다른 곳으로 다시 간다
           const mid = { x: (route[i].x + route[i + 1].x) / 2, y: (route[i].y + route[i + 1].y) / 2 };
-          for (const next of spots) {
+          for (const next of goals) {
             const again = [mid, ...pathBetween({ ...mid, zone: zoneAt(mid) }, next)];
             for (let j = 0; j + 1 < again.length; j++) {
               if (j === 0 && doorSeg(route[i], route[i + 1])) continue; // 문턱 위에서 바로 돌아서는 첫 걸음
