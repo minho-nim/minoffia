@@ -26,6 +26,15 @@
   section { padding:32px 0; border-bottom:1px solid var(--line) }
   .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:16px }
   .grid article { padding:14px; border-top:2px solid #7c9e87; background:white }
+  .design-terms { margin-top:22px }
+  .design-terms ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 16px; list-style:none; margin:8px 0 0; padding:0; max-width:560px }
+  .design-term { position:relative }
+  .design-term button { padding-inline:4px; border:0; background:transparent; font-weight:700; text-decoration:underline dotted; text-underline-offset:4px }
+  .term-note { position:absolute; inset:100% 0 auto; z-index:2; margin:0; padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:white; box-shadow:0 4px 12px #20292320; font-size:.9rem }
+  @media(max-width:440px) { .design-terms ul { grid-template-columns:1fr } }
+  @media(hover:none), (max-width:440px) {
+    .term-note { position:static; box-shadow:none }
+  }
   .chat { margin-top:16px; border:1px solid var(--line); border-radius:14px; background:white; overflow:hidden }
   .choices { display:flex; flex-wrap:wrap; gap:8px; padding:12px; border-bottom:1px solid var(--line) }
   button { font:inherit; cursor:pointer; min-height:44px; padding:7px 12px; background:white; color:var(--green); border:1px solid #719580; border-radius:8px; text-align:left }
@@ -128,6 +137,32 @@
       <article><h3>스킬 · 반복해서 쓰는 작업 방법</h3><p>같은 절차를 매번 설명하지 않도록 작업 지침을 모았습니다. AI는 필요한 스킬만 참고하고, 여러 프로젝트에 적용하는 지침은 한 곳에서 관리합니다.</p></article>
       <article><h3>노트 · 다음 작업에 이어 쓰는 기록</h3><p>지난 작업과 결정, 문제를 해결한 방법을 남깁니다. 다음 작업에서는 필요한 기록만 찾아 전달해 같은 배경을 반복해서 설명하는 일을 줄입니다.</p></article>
     </div>
+    <div class="design-terms">
+      <h3>AI가 함께 일하도록 설계한 방법</h3>
+      <p class="subtle">밑줄 친 용어에 마우스를 올리거나 눌러 뜻을 보세요.</p>
+      <ul>
+        <li class="design-term">
+          <button type="button" aria-expanded="false" aria-controls="term-prompt">프롬프트 엔지니어링</button>
+          <p class="term-note" id="term-prompt" hidden>AI마다 맡을 일과 어디까지 하면 완료인지 알려줍니다.</p>
+        </li>
+        <li class="design-term">
+          <button type="button" aria-expanded="false" aria-controls="term-context">컨텍스트 엔지니어링</button>
+          <p class="term-note" id="term-context" hidden>승인된 기획서와 작업 규칙, 필요한 스킬과 지난 결정을 건넵니다.</p>
+        </li>
+        <li class="design-term">
+          <button type="button" aria-expanded="false" aria-controls="term-harness">하네스 엔지니어링</button>
+          <p class="term-note" id="term-harness" hidden>승인 순서를 확인하고 위험한 명령은 실행 전에 막습니다.</p>
+        </li>
+        <li class="design-term">
+          <button type="button" aria-expanded="false" aria-controls="term-loop">루프 엔지니어링</button>
+          <p class="term-note" id="term-loop" hidden>다른 AI가 결과를 검토합니다. 고칠 점은 개발 AI에 다시 전달합니다.</p>
+        </li>
+        <li class="design-term">
+          <button type="button" aria-expanded="false" aria-controls="term-graph">그래프 엔지니어링</button>
+          <p class="term-note" id="term-graph" hidden>승인되면 어디로 가고, 검토에서 걸리면 어디로 돌아갈지 정합니다.</p>
+        </li>
+      </ul>
+    </div>
   </section>
   <section id="processing">
     <h2 id="processing-title">처리 구조</h2>
@@ -197,6 +232,57 @@
 </main>
 <footer class="wrap">이민호 · 미노피아 개발 중</footer>
 <script>
+  const terms = [...document.querySelectorAll('.design-term')].map((term) => ({
+    term,
+    button: term.querySelector('button'),
+    note: term.querySelector('.term-note'),
+  }));
+  let activeTerm;
+
+  function showTerm(entry) {
+    if (activeTerm) {
+      activeTerm.note.hidden = true;
+      activeTerm.button.setAttribute('aria-expanded', 'false');
+      activeTerm.pinned = false;
+    }
+    activeTerm = entry;
+    if (entry) {
+      entry.note.hidden = false;
+      entry.button.setAttribute('aria-expanded', 'true');
+    }
+  }
+
+  terms.forEach((entry) => {
+    const {term, button} = entry;
+    term.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse' && activeTerm !== entry) showTerm(entry);
+    });
+    term.addEventListener('pointerleave', () => {
+      if (activeTerm === entry && !entry.pinned && !button.matches(':focus-visible')) showTerm();
+    });
+    button.addEventListener('focus', () => {
+      if (activeTerm !== entry) showTerm(entry);
+    });
+    button.addEventListener('blur', () => {
+      if (activeTerm === entry && !term.matches(':hover')) showTerm();
+    });
+    button.addEventListener('click', () => {
+      if (activeTerm === entry && entry.pinned) {
+        showTerm();
+        return;
+      }
+      if (activeTerm !== entry) showTerm(entry);
+      entry.pinned = true;
+    });
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && activeTerm) showTerm();
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (activeTerm && !activeTerm.term.contains(event.target)) showTerm();
+  });
+
   const meetingRequest = '회의 메모를 정리하고 준비 체크리스트를 만들어 줘.\n설명회는 30분으로 진행. 발표 자료는 수요일까지 준비. 회의실 예약 여부를 확인하고, 녹화 여부는 나중에 결정.';
   const examples = [
     [
