@@ -90,7 +90,10 @@
 .design-flow .strip-flow { display:flex; flex-wrap:wrap; gap:4px 8px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--diagram-bg) }
 .design-flow .strip-flow li { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 5px; font-size:.83rem; min-width:0 }
 .design-flow .strip-flow li:not(:last-child)::after { content:"→"; color:var(--diagram-accent); font-weight:700; margin-left:4px }
-.design-flow .strip-flow b,.design-flow .stage small,.design-flow .design-ref { color:var(--diagram-accent); font-weight:700 }
+.design-flow .strip-flow b,.design-flow .stage small,.design-flow .human-revision { margin-top:8px; padding-top:8px; border-top:1px solid var(--line) }
+.design-flow .human-revision b,.design-flow .human-revision span { display:block }
+.design-flow .human-revision b { color:var(--ink) }
+.design-flow .design-ref { color:var(--diagram-accent); font-weight:700 }
 .design-flow .flow,.design-flow .layers { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px; margin-top:16px }
 .design-flow .flow .stage { display:block; position:relative; min-width:0; padding:9px 10px; border:1px solid var(--line); border-top:2px solid var(--diagram-accent); border-radius:8px; background:var(--diagram-bg) }
 .design-flow .stage:not(:last-child)::after { content:"→"; position:absolute; left:100%; top:21px; width:16px; text-align:center; color:var(--diagram-accent); font-weight:700 }
@@ -239,14 +242,16 @@
             <p>AI가 작업에 필요한 정보와 자료를 적절한 시점에 받아볼 수 있도록 고르고 구성하는 방법입니다.</p>
           </div></div></div>
  <div class="review-connector" aria-hidden="true"></div>
- <div class="card paths"><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-graph">그래프 엔지니어링</button><p class="term-example">검토 결과에 따라 승인, 재작업 또는 사람 검토로 갈립니다.</p><div class="term-note" id="term-graph" role="region" aria-labelledby="term-graph-title" hidden>
+ <div class="card paths"><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-graph">그래프 엔지니어링</button><p class="term-example">검토 결과를 본 사람이 승인하거나 수정 요청을 보낼 수 있습니다.</p><div class="term-note" id="term-graph" role="region" aria-labelledby="term-graph-title" hidden>
             <div class="term-note-head"><b id="term-graph-title">그래프 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
             <p>작업을 단계로 나누고, 조건에 따라 다음 단계로 넘어가거나 앞 단계로 돌아가는 연결을 설계하는 방법입니다.</p>
-          </div></div><span class="pass">통과 → 사람이 체크리스트를 확인</span></div>
- <div class="card return"><strong>↶ 검토에서 제작으로</strong><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-loop">루프 엔지니어링</button><p class="term-example">녹화 여부가 확정으로 적혔다면 제작 단계에 수정을 요청합니다.</p><div class="term-note" id="term-loop" role="region" aria-labelledby="term-loop-title" hidden>
+          </div></div><span class="pass">기준 통과 → 사람이 체크리스트 확인</span></div>
+ <div class="card return"><strong>↶ 수정 후 다시 검토</strong><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-loop">루프 엔지니어링</button><p class="term-example">AI 검토에서 문제가 나오면 제작 단계로 돌려보냅니다.</p><div class="term-note" id="term-loop" role="region" aria-labelledby="term-loop-title" hidden>
             <div class="term-note-head"><b id="term-loop-title">루프 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
             <p>결과를 평가하고 그 피드백을 다음 시도에 반영하는 반복 과정을 설계하는 방법입니다.</p>
-          </div></div></div>
+          </div></div>
+    <p class="human-revision"><b>사람의 수정 요청</b><span>고칠 점 제출 → Claude가 다시 계획 → 제작·검토</span></p>
+  </div>
  </div>
 
 </figure>

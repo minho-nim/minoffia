@@ -194,7 +194,10 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
 .design-flow .strip-flow { display:flex; flex-wrap:wrap; gap:4px 8px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--diagram-bg) }
 .design-flow .strip-flow li { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 5px; font-size:.83rem; min-width:0 }
 .design-flow .strip-flow li:not(:last-child)::after { content:"→"; color:var(--diagram-accent); font-weight:700; margin-left:4px }
-.design-flow .strip-flow b,.design-flow .stage small,.design-flow .design-ref { color:var(--diagram-accent); font-weight:700 }
+.design-flow .strip-flow b,.design-flow .stage small,.design-flow .human-revision { margin-top:8px; padding-top:8px; border-top:1px solid var(--line) }
+.design-flow .human-revision b,.design-flow .human-revision span { display:block }
+.design-flow .human-revision b { color:var(--ink) }
+.design-flow .design-ref { color:var(--diagram-accent); font-weight:700 }
 .design-flow .flow,.design-flow .layers { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px; margin-top:16px }
 .design-flow .flow .stage { display:block; position:relative; min-width:0; padding:9px 10px; border:1px solid var(--line); border-top:2px solid var(--diagram-accent); border-radius:8px; background:var(--diagram-bg) }
 .design-flow .stage:not(:last-child)::after { content:"→"; position:absolute; left:100%; top:21px; width:16px; text-align:center; color:var(--diagram-accent); font-weight:700 }
@@ -356,8 +359,10 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
  <div class="card gate"><strong class="design-ref">하네스 엔지니어링</strong><p>기획 승인이 있어야 개발로 넘깁니다.</p></div>
  <div class="card handoff"><strong class="design-ref">프롬프트 엔지니어링</strong><p>휴대폰에서 저장 버튼이 보이고 눌려야 합니다.</p><strong class="design-ref">컨텍스트 엔지니어링</strong><p>승인된 기획서와 화면 점검 스킬을 같이 넘깁니다.</p></div>
  <div class="review-connector" aria-hidden="true"></div>
- <div class="card paths"><strong class="design-ref">그래프 엔지니어링</strong><p>검토 결과에 따라 승인, 재작업 또는 사람 검토로 갈립니다.</p><span class="pass">기준 통과 ↓ 올리기 승인으로</span></div>
- <div class="card return"><strong>↶ 검토에서 제작으로</strong><strong class="design-ref">루프 엔지니어링</strong><p>기준 미달 시 고칠 점을 붙여 재계획합니다. 자동 재작업은 최대 두 번입니다.</p></div>
+ <div class="card paths"><strong class="design-ref">그래프 엔지니어링</strong><p>검토 결과를 본 사람이 승인하거나 수정 요청을 보낼 수 있습니다.</p><span class="pass">기준 통과 → 사람 검토 ↓ 올리기 승인</span></div>
+ <div class="card return"><strong>↶ 수정 후 다시 검토</strong><strong class="design-ref">루프 엔지니어링</strong><p>AI 평가 기준 미달 → 고칠 점을 붙여 재계획합니다. 자동 재작업은 최대 두 번입니다.</p>
+    <p class="human-revision"><b>사람의 수정 요청</b><span>고칠 점 제출 → Claude PM이 다시 계획 → 재개발·검토</span></p>
+  </div>
  </div>
  <ol class="strip-flow release" aria-label="작업 연결 순서"><li><b>사람</b><span>② 올리기 승인</span></li>
     <li><b>GitHub</b><span>PR 제출 및 자동 검사</span></li>
