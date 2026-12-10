@@ -99,22 +99,38 @@
 .design-flow .stage strong { display:block; font-size:.94rem; margin-block:2px }
 .design-flow .stage p,.design-flow .card p { margin:3px 0 0; font-size:.82rem; color:var(--muted) }
 .design-flow .card { position:relative; min-width:0; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--diagram-panel) }
-.design-flow .gate { grid-column:2 / span 1 }
+.design-flow .gate { grid-column:2 }
+.design-flow .design-ref,.design-flow .design-term button[aria-controls] { font-size:.93rem; line-height:1.4 }
+.design-flow .design-role { display:block; margin-bottom:2px; color:var(--muted); font-size:.75rem; font-weight:700 }
+.design-flow .handoff { display:grid; gap:12px }
+.design-flow .handoff > .design-term + .design-term { margin:0; border-top:1px solid var(--line); padding-top:10px }
+.design-flow .decision { grid-column:1 / -1; background:var(--diagram-bg) }
+.design-flow .paths strong,.design-flow .return > strong { display:block; font-size:.94rem }
+.design-flow .pass { font-weight:700 }
+@media (min-width:761px) {
+  .design-flow .handoff { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .design-flow .handoff > .design-term + .design-term { border-top:0; border-left:1px solid var(--line); padding:0 0 0 10px }
+  .design-flow .decision { grid-column:3 / -1 }
+  .design-flow .decision::after { content:""; position:absolute; left:calc(-100% / 3 - 14px); right:50%; top:calc(100% + 8px); border-top:1px solid var(--diagram-accent) }
+  .design-flow .decision::before,.design-flow .paths::before,.design-flow .return::before { content:""; position:absolute; height:8px; border-left:1px solid var(--diagram-accent) }
+  .design-flow .decision::before { left:50%; top:100% }
+  .design-flow .paths::before,.design-flow .return::before { left:50%; bottom:100% }
+}
 .design-flow .handoff { grid-column:3 / span 2 }
 .design-flow .paths { grid-column:1 / span 2; background:var(--diagram-bg) }
 .design-flow .return { grid-column:3 / span 3; border:1px dashed var(--diagram-accent) }
 .design-flow .gate::before,.design-flow .handoff::before { content:""; position:absolute; top:-17px; height:16px; border-left:1px solid var(--diagram-accent) }
 .design-flow .gate::before { left:50% }
-.design-flow .handoff::before { left:50% }
+.design-flow .handoff::before { left:calc(75% + 4px) }
 .design-flow .review-connector { grid-column:5; grid-row:1; position:relative }
-.design-flow .review-connector::before { content:""; position:absolute; top:-17px; bottom:-16px; left:50%; border-left:1px dashed var(--diagram-accent) }
+.design-flow .review-connector::before { content:""; position:absolute; top:-17px; bottom:-16px; left:50%; border-left:1px solid var(--diagram-accent) }
 .design-flow .review-connector::after { content:""; position:absolute; bottom:-15px; left:calc(50% - 3px); width:5px; height:5px; border-right:1px solid var(--diagram-accent); border-bottom:1px solid var(--diagram-accent); transform:rotate(45deg) }
 .design-flow .release { margin-top:8px }
 .design-flow p.design-flow-summary { margin:8px 0 12px; padding:8px 10px; color:var(--ink); background:var(--diagram-bg); border-radius:8px; font-size:.88rem; max-width:none }
 .design-flow .pass { display:block; margin-top:6px; color:var(--diagram-accent); font-size:.88rem }
-.design-flow .design-ref { display:block; font-size:.82rem }
+.design-flow .design-ref { display:block }
 .design-flow .design-term + .design-term { margin-top:6px }
-.design-flow .design-term button[aria-controls] { font-size:.86rem; min-height:44px; padding-block:5px; padding-inline:0 }
+.design-flow .design-term button[aria-controls] { min-height:44px; padding-block:5px; padding-inline:0 }
 .design-flow .term-note { min-width:0; z-index:6 }
 .design-flow .term-note-head b { min-width:0; word-break:keep-all }
 .design-flow .term-close { flex-shrink:0; white-space:nowrap }
@@ -182,7 +198,7 @@
 .design-flow .stage:target { outline:2px solid var(--diagram-accent); outline-offset:3px }
 @media (min-width:761px) {
   .design-flow .layers { position:relative }
-  .design-flow .revision-rail { position:absolute; pointer-events:none; left:calc((100% - 64px)*.4 + 24px); top:-34px; bottom:28px; width:9px; border-top:2px solid var(--diagram-accent); border-left:2px solid var(--diagram-accent); border-top-left-radius:5px }
+  .design-flow .revision-rail { position:absolute; z-index:1; pointer-events:none; left:calc((100% - 64px)*.4 + 24px); top:-34px; bottom:28px; width:9px; border-top:2px solid var(--diagram-accent); border-left:2px solid var(--diagram-accent); border-top-left-radius:5px; box-shadow:-3px 0 var(--diagram-panel) }
   .design-flow .revision-rail::before { content:""; position:absolute; left:-2px; bottom:0; width:19px; border-bottom:2px solid var(--diagram-accent) }
   .design-flow .revision-rail::after { content:""; position:absolute; top:-4px; right:0; width:6px; height:6px; border-top:2px solid var(--diagram-accent); border-right:2px solid var(--diagram-accent); transform:rotate(45deg) }
 }
@@ -245,26 +261,27 @@
     <li class="stage"><small>Codex</small><strong>체크리스트 제작</strong><p>항목을 누르면 완료 수가 바뀌는 화면을 만듭니다.</p></li>
     <li class="stage"><small>검토 AI</small><strong>결과 검토</strong><p>마감일과 미정 항목이 맞는지 확인합니다.</p></li></ol>
  <div class="layers">
- <div class="card gate"><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-harness">하네스 엔지니어링</button><p class="term-example">기획을 승인해야 체크리스트 제작으로 넘어갑니다.</p><div class="term-note" id="term-harness" role="region" aria-labelledby="term-harness-title" hidden>
+ <div class="card gate"><div class="design-term"><span class="design-role">실행 조건</span><button type="button" aria-expanded="false" aria-controls="term-harness">하네스 엔지니어링</button><p class="term-example">미노피아는 사람의 기획 승인을 확인한 뒤 제작을 시작합니다.</p><div class="term-note" id="term-harness" role="region" aria-labelledby="term-harness-title" hidden>
             <div class="term-note-head"><b id="term-harness-title">하네스 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
             <p>AI가 쓸 도구와 권한, 실행 규칙과 검사 절차를 정해 작업 환경을 구성하는 방법입니다.</p>
           </div></div></div>
- <div class="card handoff"><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-prompt">프롬프트 엔지니어링</button><p class="term-example">발표 자료와 회의실 예약을 체크할 수 있게 요청합니다.</p><div class="term-note" id="term-prompt" role="region" aria-labelledby="term-prompt-title" hidden>
+ <div class="card handoff"><div class="design-term"><span class="design-role">제작 AI에 넘기는 지시서</span><button type="button" aria-expanded="false" aria-controls="term-prompt">프롬프트 엔지니어링</button><p class="term-example">“할 일과 마감일을 체크리스트에 넣고, 끝난 항목 수를 보여 주세요.”</p><div class="term-note" id="term-prompt" role="region" aria-labelledby="term-prompt-title" hidden>
             <div class="term-note-head"><b id="term-prompt-title">프롬프트 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
             <p>AI가 원하는 일을 수행하도록 입력할 지시, 예시, 답변 형식을 설계하는 방법입니다.</p>
-          </div></div><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-context">컨텍스트 엔지니어링</button><p class="term-example">회의록과 수요일 마감일을 함께 넘깁니다.</p><div class="term-note" id="term-context" role="region" aria-labelledby="term-context-title" hidden>
+          </div></div><div class="design-term"><span class="design-role">제작 AI에 넘기는 참고 자료</span><button type="button" aria-expanded="false" aria-controls="term-context">컨텍스트 엔지니어링</button><p class="term-example">회의록에서 수요일 마감일과 아직 결정되지 않은 녹화 여부를 골라 넘깁니다.</p><div class="term-note" id="term-context" role="region" aria-labelledby="term-context-title" hidden>
             <div class="term-note-head"><b id="term-context-title">컨텍스트 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
             <p>AI가 작업에 필요한 정보와 자료를 적절한 시점에 받아볼 수 있도록 고르고 구성하는 방법입니다.</p>
           </div></div></div>
  <div class="review-connector" aria-hidden="true"></div>
- <div class="card paths"><div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-graph">그래프 엔지니어링</button><p class="term-example">검토 결과를 본 사람이 승인하거나 수정 요청을 보낼 수 있습니다.</p><div class="term-note" id="term-graph" role="region" aria-labelledby="term-graph-title" hidden>
+ <div class="card decision"><div class="design-term"><span class="design-role">결과 검토 후 경로 선택</span><button type="button" aria-expanded="false" aria-controls="term-graph">그래프 엔지니어링</button><p class="term-example">검토 점수와 사람의 결정에 따라 결과를 확정하거나 고치러 돌아갑니다.</p><div class="term-note" id="term-graph" role="region" aria-labelledby="term-graph-title" hidden>
             <div class="term-note-head"><b id="term-graph-title">그래프 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
             <p>작업을 단계로 나누고, 조건에 따라 다음 단계로 넘어가거나 앞 단계로 돌아가는 연결을 설계하는 방법입니다.</p>
-          </div></div><span class="pass">기준 통과 → 사람이 체크리스트 확인</span></div>
+          </div></div></div>
+  <div class="card paths"><strong>↓ 승인 경로</strong><p>기준을 통과한 체크리스트를 사람이 확인합니다.</p><span class="pass">사람이 승인하면 결과 확정</span></div>
  <div class="revision-rail" aria-hidden="true"></div>
  <div class="card return">
-    <strong>↶ 수정 후 다시 검토</strong>
-    <div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-loop">루프 엔지니어링</button><div class="term-note" id="term-loop" role="region" aria-labelledby="term-loop-title" hidden>
+    <span class="design-role">↓ 수정 경로</span>
+    <div class="design-term"><button type="button" aria-expanded="false" aria-controls="term-loop">루프 엔지니어링</button><p class="term-example">다른 AI가 점수를 매깁니다. 기준에 못 미치면 고칠 점을 Claude에 보내고 다시 검사합니다.</p><div class="term-note" id="term-loop" role="region" aria-labelledby="term-loop-title" hidden>
             <div class="term-note-head"><b id="term-loop-title">루프 엔지니어링</b><button class="term-close" type="button">닫기</button></div>
             <p>결과를 평가하고 그 피드백을 다음 시도에 반영하는 반복 과정을 설계하는 방법입니다.</p>
           </div></div>

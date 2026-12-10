@@ -203,22 +203,38 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
 .design-flow .stage strong { display:block; font-size:.94rem; margin-block:2px }
 .design-flow .stage p,.design-flow .card p { margin:3px 0 0; font-size:.82rem; color:var(--muted) }
 .design-flow .card { position:relative; min-width:0; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--diagram-panel) }
-.design-flow .gate { grid-column:2 / span 1 }
+.design-flow .gate { grid-column:2 }
+.design-flow .design-ref,.design-flow .design-term button[aria-controls] { font-size:.93rem; line-height:1.4 }
+.design-flow .design-role { display:block; margin-bottom:2px; color:var(--muted); font-size:.75rem; font-weight:700 }
+.design-flow .handoff { display:grid; gap:12px }
+.design-flow .handoff > .design-term + .design-term { margin:0; border-top:1px solid var(--line); padding-top:10px }
+.design-flow .decision { grid-column:1 / -1; background:var(--diagram-bg) }
+.design-flow .paths strong,.design-flow .return > strong { display:block; font-size:.94rem }
+.design-flow .pass { font-weight:700 }
+@media (min-width:761px) {
+  .design-flow .handoff { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .design-flow .handoff > .design-term + .design-term { border-top:0; border-left:1px solid var(--line); padding:0 0 0 10px }
+  .design-flow .decision { grid-column:3 / -1 }
+  .design-flow .decision::after { content:""; position:absolute; left:calc(-100% / 3 - 14px); right:50%; top:calc(100% + 8px); border-top:1px solid var(--diagram-accent) }
+  .design-flow .decision::before,.design-flow .paths::before,.design-flow .return::before { content:""; position:absolute; height:8px; border-left:1px solid var(--diagram-accent) }
+  .design-flow .decision::before { left:50%; top:100% }
+  .design-flow .paths::before,.design-flow .return::before { left:50%; bottom:100% }
+}
 .design-flow .handoff { grid-column:3 / span 2 }
 .design-flow .paths { grid-column:1 / span 2; background:var(--diagram-bg) }
 .design-flow .return { grid-column:3 / span 3; border:1px dashed var(--diagram-accent) }
 .design-flow .gate::before,.design-flow .handoff::before { content:""; position:absolute; top:-17px; height:16px; border-left:1px solid var(--diagram-accent) }
 .design-flow .gate::before { left:50% }
-.design-flow .handoff::before { left:50% }
+.design-flow .handoff::before { left:calc(75% + 4px) }
 .design-flow .review-connector { grid-column:5; grid-row:1; position:relative }
-.design-flow .review-connector::before { content:""; position:absolute; top:-17px; bottom:-16px; left:50%; border-left:1px dashed var(--diagram-accent) }
+.design-flow .review-connector::before { content:""; position:absolute; top:-17px; bottom:-16px; left:50%; border-left:1px solid var(--diagram-accent) }
 .design-flow .review-connector::after { content:""; position:absolute; bottom:-15px; left:calc(50% - 3px); width:5px; height:5px; border-right:1px solid var(--diagram-accent); border-bottom:1px solid var(--diagram-accent); transform:rotate(45deg) }
 .design-flow .release { margin-top:8px }
 .design-flow p.design-flow-summary { margin:8px 0 12px; padding:8px 10px; color:var(--ink); background:var(--diagram-bg); border-radius:8px; font-size:.88rem; max-width:none }
 .design-flow .pass { display:block; margin-top:6px; color:var(--diagram-accent); font-size:.88rem }
-.design-flow .design-ref { display:block; font-size:.82rem }
+.design-flow .design-ref { display:block }
 .design-flow .design-term + .design-term { margin-top:6px }
-.design-flow .design-term button[aria-controls] { font-size:.86rem; min-height:44px; padding-block:5px; padding-inline:0 }
+.design-flow .design-term button[aria-controls] { min-height:44px; padding-block:5px; padding-inline:0 }
 .design-flow .term-note { min-width:min(255px,100%); z-index:6 }
 @media (max-width:760px) {
   .design-flow { padding:12px }
@@ -280,7 +296,7 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
 .design-flow .stage:target { outline:2px solid var(--diagram-accent); outline-offset:3px }
 @media (min-width:761px) {
   .design-flow .layers { position:relative }
-  .design-flow .revision-rail { position:absolute; pointer-events:none; left:calc((100% - 64px)*.4 + 24px); top:-34px; bottom:28px; width:9px; border-top:2px solid var(--diagram-accent); border-left:2px solid var(--diagram-accent); border-top-left-radius:5px }
+  .design-flow .revision-rail { position:absolute; z-index:1; pointer-events:none; left:calc((100% - 64px)*.4 + 24px); top:-34px; bottom:28px; width:9px; border-top:2px solid var(--diagram-accent); border-left:2px solid var(--diagram-accent); border-top-left-radius:5px; box-shadow:-3px 0 var(--diagram-panel) }
   .design-flow .revision-rail::before { content:""; position:absolute; left:-2px; bottom:0; width:19px; border-bottom:2px solid var(--diagram-accent) }
   .design-flow .revision-rail::after { content:""; position:absolute; top:-4px; right:0; width:6px; height:6px; border-top:2px solid var(--diagram-accent); border-right:2px solid var(--diagram-accent); transform:rotate(45deg) }
 }
@@ -371,14 +387,35 @@ details.deep > summary span { font-family:var(--body); font-weight:400; color:va
     <li class="stage"><small>Codex 또는 Claude</small><strong>화면 수정</strong><p>저장 버튼을 고치고 테스트 기록을 남깁니다.</p></li>
     <li class="stage"><small>Gemini A·B · 동료 AI(가능한 경우)</small><strong>결과 검증</strong><p>바뀐 화면과 테스트 기록을 대조합니다.</p></li></ol>
  <div class="layers">
- <div class="card gate"><strong class="design-ref">하네스 엔지니어링</strong><p>기획 승인이 있어야 개발로 넘깁니다.</p></div>
- <div class="card handoff"><strong class="design-ref">프롬프트 엔지니어링</strong><p>휴대폰에서 저장 버튼이 보이고 눌려야 합니다.</p><strong class="design-ref">컨텍스트 엔지니어링</strong><p>승인된 기획서와 화면 점검 스킬을 같이 넘깁니다.</p></div>
+ <div class="card gate">
+    <span class="design-role">실행 조건</span>
+    <strong class="design-ref">하네스 엔지니어링</strong>
+    <p>DB가 승인 순서를 확인하고, 작업 환경의 차단 규칙이 위험한 명령을 막습니다.</p>
+  </div>
+ <div class="card handoff">
+    <div class="design-term">
+      <span class="design-role">개발 AI에 넘기는 지시서</span>
+      <strong class="design-ref">프롬프트 엔지니어링</strong>
+      <p>수정 범위·완료 기준·결과 형식을 정합니다. “휴대폰에서 저장 버튼이 보이고 눌려야 합니다.”</p>
+    </div>
+    <div class="design-term">
+      <span class="design-role">개발 AI에 넘기는 참고 자료</span>
+      <strong class="design-ref">컨텍스트 엔지니어링</strong>
+      <p>승인 기획서, 화면 점검 스킬, 프로젝트 위키의 관련 내용을 지시서에 붙입니다.</p>
+    </div>
+  </div>
  <div class="review-connector" aria-hidden="true"></div>
- <div class="card paths"><strong class="design-ref">그래프 엔지니어링</strong><p>검토 결과를 본 사람이 승인하거나 수정 요청을 보낼 수 있습니다.</p><span class="pass">기준 통과 → 사람 검토 ↓ 올리기 승인</span></div>
+ <div class="card decision">
+    <span class="design-role">결과 검증 후 경로 선택</span>
+    <strong class="design-ref">그래프 엔지니어링</strong>
+    <p>검증 결과와 사람의 결정에 따라 다음 단계가 갈립니다.</p>
+  </div>
+  <div class="card paths"><strong>↓ 승인 경로</strong><p>기준을 통과하고 사람이 결과를 확인해 승인합니다.</p><span class="pass">올리기·배포 절차로 진행</span></div>
  <div class="revision-rail" aria-hidden="true"></div>
  <div class="card return">
-    <strong>↶ 수정 후 다시 검토</strong>
+    <span class="design-role">↓ 수정 경로</span>
     <strong class="design-ref">루프 엔지니어링</strong>
+    <p>검사와 별도 AI 평가에서 찾은 문제를 계획에 반영한 뒤, 다시 개발하고 검증합니다.</p>
     <ul class="revision-sources" aria-label="다시 개발하는 두 가지 경우">
       <li class="revision-node revision-auto"><b>AI 평가 기준 미달</b><span>자동 재작업 · 최대 2회</span></li>
       <li class="revision-node revision-human"><b>사람의 수정 요청</b><span>고칠 점 제출</span></li>
