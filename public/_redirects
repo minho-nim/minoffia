@@ -1,0 +1,4 @@
+# 옛 소개 페이지 주소(2026-12-11 /intro로 옮김, 소유자 "intro로 옮기고 workflow 페이지는 지워")
+/mino-ai-workflow /intro/ 301
+/mino-ai-workflow/ /intro/ 301
+/mino-ai-workflow/* /intro/ 301
