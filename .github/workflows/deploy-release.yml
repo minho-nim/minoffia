@@ -55,6 +55,7 @@ jobs:
             exit 1
           fi
       - name: release를 main으로 앞당기기(fast-forward만)
+        id: ff
         run: |
           if git rev-parse --verify -q origin/release >/dev/null; then
             if ! git merge-base --is-ancestor origin/release origin/main; then
@@ -67,7 +68,10 @@ jobs:
             fi
           fi
           from=$(git rev-parse --short origin/release 2>/dev/null || echo none)
+          # 버전 노트용: 이번 배포에 새로 들어간 범위(푸시하면 origin/release가 바뀌므로 먼저 적는다)
+          echo "from=$(git rev-parse -q --verify origin/release || true)" >> "$GITHUB_OUTPUT"
           git push origin origin/main:refs/heads/release
+          echo "to=$(git rev-parse origin/main)" >> "$GITHUB_OUTPUT"
           echo "release: ${from} → $(git rev-parse --short origin/main). Cloudflare 빌드가 끝나면(1~2분) 사이트에 반영됩니다."
       - name: 운영 반영 확인(버전)
         # v0.6.6(소유자 "왜 반영은 종종 안 하지"): Cloudflare 빌드가 밀리거나 늦게 끝난 옛 빌드가 덮어써, 배포가 '성공'인데
@@ -91,3 +95,17 @@ jobs:
           done
           echo "::error::12분이 지나도 운영 사이트가 ${want}가 아니에요. Cloudflare 빌드가 밀렸거나 실패했어요. Cloudflare Pages 배포 목록을 확인하거나, 새 커밋으로 다시 배포하세요."
           exit 1
+      - name: 옵시디언 버전 노트(앱 밖 배포도)
+        # 2026-12-11 소유자 "내 노트에 클로드가 안 들어 있다, 코덱스처럼 연결": 앱의 배포 승인만 버전 노트를 써서
+        # 이 버튼으로 낸 배포(Claude 세션 작업)가 빠졌다. 사이트 반영을 확인한 뒤에만, 새로 들어간 버전마다 칸을 더한다.
+        # 만든 AI는 커밋의 Claude 표시(Co-Authored-By·Claude-Session)로 고른다. 노트 실패는 배포를 막지 않는다.
+        if: steps.ff.outputs.from != '' && steps.ff.outputs.to != ''
+        env:
+          NOTES_REPO: ${{ vars.NOTES_REPO || 'minho-nim/minoffia-notes' }}
+          NOTES_TOKEN: ${{ secrets.NOTES_REPO_TOKEN || secrets.TARGET_REPO_TOKEN }}
+          FROM: ${{ steps.ff.outputs.from }}
+          TO: ${{ steps.ff.outputs.to }}
+        run: |
+          node scripts/notes-history.mjs release . "$FROM" "$TO" /tmp/entries.json || { echo "::warning::버전 칸을 읽지 못했어요."; exit 0; }
+          [ "$(node -p 'require("/tmp/entries.json").length')" = "0" ] && { echo "새 버전 없음"; exit 0; }
+          bash scripts/notes-run.sh "버전: 미노피아 $(node -p "require('./package.json').version")" version "미노피아" /tmp/entries.json
