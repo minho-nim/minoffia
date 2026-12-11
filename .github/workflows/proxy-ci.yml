@@ -2,7 +2,8 @@
 # 그 PR의 커밋을 받아 package.json에 있는 typecheck·lint·test·build만 돌린다. 모델 호출 없음.
 # 대상 코드를 돌리는 단계에는 비밀값을 주지 않는다(받기만 읽기 토큰, 자격 증명은 남기지 않음). 결과는 이 실행의 성공/실패로만 남는다.
 name: 대신 검사
-run-name: 대신 검사 ${{ inputs.repo }}@${{ inputs.sha }}
+# 실행 이름에는 커밋 번호만 둔다(v0.8.44 보안 점검: 이 저장소는 공개라 비공개 저장소 이름이 Actions 목록에 보였다)
+run-name: 대신 검사 ${{ inputs.sha }}
 on:
   workflow_dispatch:
     inputs:

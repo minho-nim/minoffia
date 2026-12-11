@@ -128,7 +128,10 @@ Deno.serve(async (req) => {
       }).catch(() => null);
     const listed = await office('/actions/workflows/proxy-ci.yml/runs?per_page=30');
     const proxyRuns = listed?.ok ? (((await listed.json()) as { workflow_runs?: { display_title?: string; status: string; conclusion: string | null }[] }).workflow_runs ?? []) : [];
-    const mine = proxyRuns.find((r) => r.display_title === `대신 검사 ${target}@${sha}`);
+    // 실행 이름은 커밋 번호만(v0.8.44, 공개 저장소에 비공개 저장소 이름을 남기지 않게). 40자 커밋 번호라 다른 저장소와 겹치지 않는다.
+    // 예전 이름(저장소@커밋)도 같이 찾는다: 이미 돌린 검사를 다시 시작하지 않게
+    const titles = new Set([`대신 검사 ${sha}`, `대신 검사 ${target}@${sha}`]);
+    const mine = proxyRuns.find((r) => titles.has(String(r.display_title ?? '')));
     if (mine) runs.push({ name: '미노피아 대신 검사', status: mine.status, conclusion: mine.conclusion });
     else {
       const started = await office('/actions/workflows/proxy-ci.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { repo: target, sha } }) });
