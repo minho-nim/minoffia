@@ -388,6 +388,8 @@ export function App() {
     }
   };
   const [selected, setSelected] = useState<AgentId | null>(null);
+  /** 사무실 창에서 처음 누른 캐릭터(말풍선만). 창을 닫으면 비운다 */
+  const [officePick, setOfficePick] = useState<AgentId | null>(null);
   // 오늘 사용량의 Tavily·Firecrawl(v0.7.55 소유자 "다른 API처럼, 대시보드의 토큰을 연결"): 각 서비스 키로 실제 사용량을 읽는다(켤 때, 10분마다). 막히면 앱이 센 추정
   const [liveCredits, setLiveCredits] = useState<{ tavily: Credits | null; firecrawl: Credits | null } | null>(null);
   useEffect(() => {
@@ -2148,12 +2150,6 @@ export function App() {
     }
   };
 
-  const selectAgent = (id: AgentId) => {
-    setSelected((cur) => (cur === id && tab === 'agent' ? null : id));
-    setTab('agent');
-    setRosterOpen(true);
-  };
-
   // 프로젝트 칩을 고르면 상태 칩 숫자도 그 프로젝트 것만 센다. 지운 프로젝트를 고른 채면 전체로 본다.
   const pf = projectFilter !== 'all' && snap.projects.some((p) => p.id === projectFilter) ? projectFilter : 'all';
   // 키 A = Studio A, 키 B = Studio B(v0.4.44). 둘 다 휴가면 Gemini를 부르지 않는다.
@@ -2431,14 +2427,23 @@ export function App() {
         </FormPopup>
       )}
       {officeOpen && (
-        <FormPopup wide title="사무실" onClose={() => setOfficeOpen(false)}>
+        <FormPopup wide title="사무실" onClose={() => { setOfficeOpen(false); setOfficePick(null); }}>
           <OfficeView
             lamps={serviceLamps(snap.workflow, snap.aiCalls ?? [], store.mode === 'supabase')}
             tasks={snap.tasks}
             assignments={snap.workflow.assignments}
             workflow={snap.workflow}
-            selected={selected}
-            onSelect={(id) => { setOfficeOpen(false); selectAgent(id); }}
+            selected={officePick}
+            openOnTap={false}
+            // 2026-12-12 소유자: 처음 누르면 그 캐릭터 말풍선만, 같은 캐릭터를 한 번 더 누르면 에이전트 탭으로
+            onSelect={(id) => {
+              if (officePick !== id) { setOfficePick(id); return; }
+              setOfficeOpen(false);
+              setOfficePick(null);
+              setSelected(id);
+              setTab('agent');
+              setRosterOpen(true);
+            }}
             onOpenTask={(id) => {
               setOfficeOpen(false);
               showTask(id);
