@@ -17,6 +17,7 @@ import { Login } from './components/Login';
 import { ProjectPanel } from './components/ProjectPanel';
 import { setupIssues } from './domain/projectSetup';
 import { orderProjects } from './domain/projectOrder';
+import { LeftNav } from './components/LeftNav';
 import { taskTimeline } from './domain/timeline';
 import { TaskBoard } from './components/TaskBoard';
 import { SkillsPanel } from './components/SkillsPanel';
@@ -236,6 +237,8 @@ export function App() {
   /** 결과물 팝업(v0.8.21, 휴대폰에서도 결과물 보기) */
   const [resultsOpen, setResultsOpen] = useState(false);
   const [officeOpen, setOfficeOpen] = useState(false);
+  // 왼쪽 목록에서 지금 보고 있는 업무(v0.8.48)
+  const [navTask, setNavTask] = useState<string | null>(null);
   /** 지운 대화 되돌리기(v0.8.21): 5초 안에 누르면 지우지 않는다 */
   const undoRemove = useRef<{ commit: () => void; undo: () => void } | null>(null);
   const [undoTitle, setUndoTitle] = useState<string | null>(null);
@@ -1336,6 +1339,7 @@ export function App() {
   /** 업무 카드로 이동(입력창 알림·사무실 말풍선). 지금 필터에 없으면 '전체'로 바꾼다. */
   const showTask = (id: string, step?: TurnStep) => {
     setTab('tasks');
+    setNavTask(id);
     setOpenCards((cur) => new Set(cur).add(id));
     // 그 일을 하는 칸까지 바로 내려간다(v0.4.86): 업무 카드가 펼쳐진 뒤 진행 단계 패널이 그 칸을 펼치고 보여 준다.
     if (step) setJump((j) => ({ taskId: id, step, n: (j?.n ?? 0) + 1 }));
@@ -2355,7 +2359,7 @@ export function App() {
           </div>
         </FormPopup>
       )}
-      <main className={`layout chat-first${barOn ? ' is-mini' : ''} tab-${tab === 'skills' ? 'settings tab-skills' : tab}`}>
+      <main className={`layout chat-first has-nav${barOn ? ' is-mini' : ''} tab-${tab === 'skills' ? 'settings tab-skills' : tab}`}>
         {/* 휴대폰 대화 탭: 왼쪽 아래 ☰(v0.8.1). 위 머리 줄이 스크롤로 안 보여도 대화 목록을 연다 */}
         {tab === 'chat' && !headSeen && (
           <button type="button" className="office-dock-btn chat-menu-float" aria-label="대화 목록 열기" onClick={() => setDrawerOpen(true)}>
@@ -2391,6 +2395,26 @@ export function App() {
           </button>
           </span>
         )}
+        <LeftNav
+          tab={tab}
+          onTab={(t) => {
+            if (t === 'agent') setSelected((s) => s ?? 'mina');
+            setTab(t);
+          }}
+          onNew={() => setTab('chat')}
+          tasks={snap.tasks}
+          turns={turns}
+          projects={snap.projects}
+          activeTaskId={tab === 'tasks' ? navTask : null}
+          onTask={(id) => {
+            // 보드 칸을 눌렀을 때와 같이 목록 보기로 바꿔 카드를 연다
+            setTaskView('list');
+            showTask(id);
+          }}
+          onDash={() => setDashOpen(true)}
+          onResults={() => setResultsOpen(true)}
+          onOffice={() => setOfficeOpen(true)}
+        />
         <aside className="panel">
           <nav className="tabs" role="tablist" ref={watchTabsHeight}>
             <button type="button" role="tab" aria-selected={tab === 'chat'} onClick={() => setTab('chat')}>
