@@ -29,8 +29,12 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then echo "db=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then echo "db=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           files=$(git diff --name-only "$BASE" "$GITHUB_SHA")
+          # 화면 연기 시험은 화면 파일이 바뀐 때만(v0.8.52, 브라우저 설치에 1분쯤 들어 Actions 분량 아끼기)
+          if echo "$files" | grep -qE '^(src/.*\.(tsx|css)$|src/data/sample\.ts$|index\.html$|scripts/ui-smoke\.mjs$|package-lock\.json$)'; then ui=true; else ui=false; fi
+          echo "ui=$ui" >> "$GITHUB_OUTPUT"
+          echo "화면 시험: $ui"
           if echo "$files" | grep -qE '^(supabase/migrations/|supabase/tests/|scripts/test-db\.sh$|\.github/workflows/verify\.yml$)'; then db=true; else db=false; fi
           echo "db=$db" >> "$GITHUB_OUTPUT"
           echo "DB 시험: $db"
@@ -42,6 +46,12 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: 화면 연기 시험 준비(브라우저)
+        if: steps.changes.outputs.ui == 'true'
+        run: npx playwright install --with-deps chromium
+      - name: 화면 연기 시험(1400·400px 데모)
+        if: steps.changes.outputs.ui == 'true'
+        run: node scripts/ui-smoke.mjs
 
   verify-db:
     needs: verify

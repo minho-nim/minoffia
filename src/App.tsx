@@ -6,7 +6,7 @@ import { TurnMenu } from './components/TurnMenu';
 import { ThemeToggle } from './components/ThemeToggle';
 import { FlowStrip } from './components/FlowStrip';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AgentRoster, ReviewLog } from './components/AgentPanel';
 import { DevlogPanel } from './components/DevlogPanel';
 import { ProjectHistory } from './components/ProjectHistory';
@@ -18,10 +18,8 @@ import { ProjectPanel } from './components/ProjectPanel';
 import { setupIssues } from './domain/projectSetup';
 import { orderProjects } from './domain/projectOrder';
 import { LeftNav, MobileBar } from './components/LeftNav';
-import { TaskThread } from './components/TaskThread';
-import { StatusPane } from './components/StatusPane';
-import { SubtaskMap } from './components/SubtaskMap';
-import { changeTotals, gateRows, inboxRows, skillCountsByProject, subTaskRows, usedMcp } from './domain/statusPane';
+import { TaskScreen } from './components/TaskScreen';
+import { navSubLine } from './domain/statusPane';
 import { taskTimeline } from './domain/timeline';
 import { TaskBoard } from './components/TaskBoard';
 import { SkillsPanel } from './components/SkillsPanel';
@@ -39,7 +37,7 @@ import { NoticeToast } from './components/NoticeToast';
 import { OfficeMap } from './components/OfficeMap';
 import { FormPopup } from './components/FormPopup';
 import { ProjectSkills } from './components/ProjectSkills';
-import { SKILLS_REPO, skillUsage, toSkillView, usedSkills } from './domain/skills';
+import { SKILLS_REPO, skillUsage, toSkillView } from './domain/skills';
 import { ProjectOrder } from './components/ProjectOrder';
 import { ProjectViews } from './components/ProjectViews';
 import { KeyStatusList } from './components/KeyStatusList';
@@ -202,8 +200,6 @@ export function App() {
   // 휴대폰 첫 화면은 업무 목록(v0.8.50 소유자 결정), 넓은 화면은 대화
   const [tab, setTab] = useState<Tab>(() => (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 1039px)').matches ? 'tasks' : 'chat'));
   const [mMenu, setMMenu] = useState(false);
-  // 하위 작업 지도(조각 4)를 연 업무
-  const [mapTask, setMapTask] = useState<string | null>(null);
   // v0.7.76 소유자 "대화를 제외한 탭은 탭 이동한 뒤에는 맨 위가 보여야": 탭을 옮기면 맨 위부터(대화는 그대로 아래 대화가 보이게).
   // 특정 업무·프로젝트로 가는 이동은 그 뒤에 따로 내려 준다(setTimeout으로 나중에 실행되어 이것보다 우선)
   const firstTab = useRef(true);
@@ -2271,38 +2267,6 @@ export function App() {
   const meInitial = store.mode === 'local' ? '체' : (session?.user.email ?? '?').slice(0, 1).toUpperCase();
   const focusTask = navTask ? (snap.tasks.find((x) => x.id === navTask) ?? null) : null;
   // 업무 카드 하나(목록과 업무 대화 화면이 같이 쓴다, v0.8.49)
-  // 오른쪽 상태 칸(v0.8.50): DB 기록에서 확인한 것만
-  const renderStatusPane = (t: Task, turnGate?: 'A' | 'B' | 'C') => {
-    const wf = snap.workflow;
-    const view = deriveWorkflow(t, wf);
-    const project = projectById.get(t.projectId);
-    const first = view.assignments[0];
-    const agentId = first?.assignee === 'claude' || first?.assignee === 'codex' ? first.assignee : null;
-    const result = view.result;
-    const projectTasks = new Set(snap.tasks.filter((x) => x.projectId === t.projectId).map((x) => x.id));
-    const pr = wf.prChecks.filter((c) => c.taskId === t.id).sort((a, b) => b.checkedAt.localeCompare(a.checkedAt))[0];
-    return (
-      <StatusPane
-        gates={gateRows(t.id, view, wf.approvals, turnGate)}
-        repo={project?.repo ?? null}
-        branch={first ? codexBranch(t, first.workItemId, first.assignee) : null}
-        aiLabel={first ? `${first.assignee === 'claude' ? 'Claude 세션' : first.assignee === 'codex' ? 'Codex' : 'Gemini'}` : null}
-        sessionUrl={first?.providerTaskUrl && /^https:\/\//.test(first.providerTaskUrl) ? first.providerTaskUrl : null}
-        runsToday={agentId ? runsToday(snap.usage, agentId) : null}
-        subs={subTaskRows(view)}
-        skills={result ? usedSkills(result.summary, result.testLog) : []}
-        mcps={result ? usedMcp(result.summary) : []}
-        topSkills={skillCountsByProject(wf.results, projectTasks)}
-        onSkills={() => { setNavTask(null); setTab('skills'); }}
-        shots={result ? attachmentsOf(wf.attachments, t.id, 'result', result.revision).length : 0}
-        resultLabel={result ? `결과 v${result.revision}${result.testLog ? ' · 시험 결과' : ''}${view.spec ? ` · 기획서 v${view.spec.revision}` : ''}` : null}
-        changes={result?.diff ? changeTotals(result.diff) : null}
-        prUrl={pr?.prUrl && /^https:\/\/github\.com\//.test(pr.prUrl) ? pr.prUrl : null}
-        bApproved={view.bApproved}
-        onMap={() => setMapTask(t.id)}
-      />
-    );
-  };
   const renderTaskCard = (t: Task) => (
                   <TaskCard
                     key={t.id}
@@ -2535,17 +2499,7 @@ export function App() {
           mobile={mMenu ? 'menu' : tab === 'tasks' && !navTask ? 'home' : 'off'}
           onCloseMenu={() => setMMenu(false)}
           agentsLine={`${nowWorking(snap.tasks, AGENTS.map((a) => a.id)).working.length}/${AGENTS.length} 일함`}
-          subOf={(task) => {
-            // 휴대폰 목록 둘째 줄(v0.8.51 시안): 담당 · 상태 · 하위 작업 진행. 기록에 있는 것만
-            const v = deriveWorkflow(task, snap.workflow);
-            const subs = subTaskRows(v);
-            const done = subs.filter((x) => x.state === 'done').length;
-            const who = AGENT_BY_ID[task.assignee]?.name ?? '';
-            if (task.status === 'blocked') return '막힘';
-            if (task.status === 'done') return v.bApproved && !v.cApproved ? '끝남 · 배포 기다림' : '끝남';
-            if (task.status === 'in_progress') return `${who} 작업 중${subs.length ? ` · ${done}/${subs.length} 하위 작업` : ''}`;
-            return task.status === 'review' ? `${who} · 검토` : '대기';
-          }}
+          subOf={(task) => navSubLine(task, deriveWorkflow(task, snap.workflow), AGENT_BY_ID[task.assignee]?.name ?? '')}
           onTab={(t) => {
             if (t === 'agent') setSelected((s) => s ?? 'mina');
             setMMenu(false);
@@ -2861,19 +2815,19 @@ export function App() {
             const t = focusTask;
             const it = turns.find((x) => x.taskId === t.id);
             return (
-              <Fragment key={t.id}>
-              <TaskThread
+              <TaskScreen
+                key={t.id}
                 task={t}
-                projectName={projectById.get(t.projectId)?.name ?? ''}
-                stageLabel={STAGE_LABEL[deriveWorkflow(t, snap.workflow).stage]}
-                events={taskTimeline(t.id, snap.workflow)}
+                snap={snap}
+                project={projectById.get(t.projectId)}
                 turn={it}
+                jumpKey={jump?.taskId === t.id ? jump.n : 0}
+                card={renderTaskCard(t)}
                 onQuick={(gate) => quickApprove(t, gate)}
                 onJump={it?.step ? () => showTask(t.id, it.step) : undefined}
                 onBack={() => setNavTask(null)}
                 onOffice={() => setOfficeOpen(true)}
-                jumpKey={jump?.taskId === t.id ? jump.n : 0}
-                side={renderStatusPane(t, it?.quick)}
+                onSkills={() => { setNavTask(null); setTab('skills'); }}
                 onSend={(msg) => {
                   // 업무 화면 입력칸(v0.8.51): 대화와 같은 길로 보내고, 그 업무 상태를 참고로 붙인다
                   const prefix = `'${t.title}' 업무:`;
@@ -2881,23 +2835,7 @@ export function App() {
                   setTab('chat');
                   setDraft((d) => ({ text: `${prefix} ${msg}`, n: (d?.n ?? 0) + 1, taskId: t.id, send: true, prefix }));
                 }}
-              >
-                {renderTaskCard(t)}
-              </TaskThread>
-              {mapTask === t.id && (() => {
-                const v = deriveWorkflow(t, snap.workflow);
-                const subs = subTaskRows(v);
-                return (
-                  <SubtaskMap
-                    title={t.title}
-                    stageLabel={STAGE_LABEL[v.stage]}
-                    subs={subs}
-                    inbox={inboxRows(subs, snap.workflow.results.filter((r) => r.taskId === t.id), v.plan?.planRevision ?? null)}
-                    onClose={() => setMapTask(null)}
-                  />
-                );
-              })()}
-              </Fragment>
+              />
             );
           })()}
           {tab === 'tasks' && !focusTask && (

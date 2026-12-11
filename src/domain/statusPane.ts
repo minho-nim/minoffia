@@ -4,6 +4,7 @@ import { usedSkills } from './skills';
 import { diffStats } from './fileTree';
 import type { WorkflowView } from './workflow';
 import type { WorkflowData } from './workflow-types';
+import type { Task } from './types';
 
 export type GateState = 'done' | 'turn' | 'wait';
 export interface GateRow { gate: 'A' | 'B' | 'C'; label: string; state: GateState; at: string | null }
@@ -102,4 +103,15 @@ export function elapsedWord(from: string | null, now: number = Date.now()): stri
   if (min < 60) return `${min}분째`;
   const h = Math.floor(min / 60);
   return h < 24 ? `${h}시간째` : `${Math.floor(h / 24)}일째`;
+}
+
+/** 휴대폰 목록 둘째 줄(v0.8.51 시안): 담당 · 상태 · 하위 작업 진행. 기록에 있는 것만 */
+export function navSubLine(task: Pick<Task, 'status'>, view: Pick<WorkflowView, 'plan' | 'assignments' | 'bApproved' | 'cApproved'>, who: string): string {
+  if (task.status === 'blocked') return '막힘';
+  if (task.status === 'done') return view.bApproved && !view.cApproved ? '끝남 · 배포 기다림' : '끝남';
+  if (task.status === 'queued') return '대기';
+  const subs = subTaskRows(view);
+  const done = subs.filter((x) => x.state === 'done').length;
+  if (task.status === 'in_progress') return `${who} 작업 중${subs.length ? ` · ${done}/${subs.length} 하위 작업` : ''}`;
+  return `${who} · 검토`;
 }
