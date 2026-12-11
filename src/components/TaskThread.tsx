@@ -1,0 +1,113 @@
+// 업무 = 대화 한 줄기(v0.8.49, 소유자 "코덱스 느낌 시안 A" 조각 2): 업무를 고르면 처음 요청 → 한 일(접힘) → 내 차례 카드가
+// 대화처럼 이어진다. 모든 버튼이 있는 업무 카드(진행 단계)는 그대로 아래에 둔다(규칙·승인 게이트는 지금과 같음).
+import { useState, type ReactNode } from 'react';
+import { threadSteps } from '../domain/threadSteps';
+import { timelineTime, type TimelineEvent } from '../domain/timeline';
+import type { MyTurn } from '../domain/myTurn';
+import type { Task } from '../domain/types';
+
+const QUICK_LABEL: Record<'A' | 'B' | 'C', string> = { A: '기획 승인', B: '올리기 승인', C: '배포 승인' };
+
+export function TaskThread({ task, projectName, stageLabel, events, turn, onQuick, onJump, onBack, onOffice, onAsk, jumpKey = 0, side, children }: {
+  task: Task;
+  projectName: string;
+  stageLabel: string;
+  events: TimelineEvent[];
+  turn?: MyTurn;
+  /** 목록에서 바로 누르는 승인(지금 내 차례 목록과 같은 함수) */
+  onQuick: (gate: 'A' | 'B' | 'C') => Promise<boolean>;
+  /** 내 차례 칸으로 내려가기(업무 카드의 그 단계) */
+  onJump?: () => void;
+  onBack: () => void;
+  onOffice: () => void;
+  onAsk: () => void;
+  /** '그 칸 보기'를 누를 때마다 바뀌는 수: 아래 업무 카드를 펼친다 */
+  jumpKey?: number;
+  /** 오른쪽 상태 칸(넓은 화면은 기둥, 휴대폰은 '상태 보기' 시트) */
+  side?: ReactNode;
+  children: ReactNode;
+}) {
+  const steps = threadSteps(events);
+  const [busy, setBusy] = useState(false);
+  const [sideOpen, setSideOpen] = useState(false);
+  const request = (task.userOriginalText || task.description || '').trim();
+  return (
+    <div className="task-split">
+    <section className="thread" aria-label={`업무: ${task.title}`}>
+      <header className="thread-head">
+        <button type="button" className="thread-back" onClick={onBack}>‹ 모든 업무</button>
+        <div className="thread-title">
+          <h2>{task.title}</h2>
+          <span className="muted small">{projectName} · {stageLabel}</span>
+        </div>
+        <button type="button" className="thread-office" aria-haspopup="dialog" onClick={onOffice}>사무실 보기</button>
+        {side && <button type="button" className="thread-side-btn" aria-expanded={sideOpen} onClick={() => setSideOpen((v) => !v)}>상태</button>}
+      </header>
+      <ol className="thread-steps">
+        {request && (
+          <li className="thread-ask">
+            <p>{request}</p>
+          </li>
+        )}
+        {steps.map((s, i) => (
+          <li key={`${s.at}-${i}`} className={`thread-step is-${s.kind} tone-${s.tone}`}>
+            {s.children.length > 1 ? (
+              <details>
+                <summary>{s.who} · {s.children.length}개 · {timelineTime(s.at)} ›</summary>
+                <ul>
+                  {s.children.slice(0, -1).map((c, j) => (
+                    <li key={j}>{c.text}</li>
+                  ))}
+                </ul>
+              </details>
+            ) : (
+              <span className="who">{s.who} · {timelineTime(s.at)}</span>
+            )}
+            <p className="last">{s.title}</p>
+          </li>
+        ))}
+        {!steps.length && <li className="thread-step muted">아직 기록이 없어요. PM이 기획서를 쓰면 여기에 이어져요.</li>}
+        {turn && (
+          <li className={`thread-turn${turn.alert ? ' is-alert' : ''}`}>
+            <b>{turn.word} · 내 차례</b>
+            <p>{turn.label}</p>
+            <div className="thread-turn-actions">
+              {turn.quick && (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    try { await onQuick(turn.quick!); } finally { setBusy(false); }
+                  }}
+                >
+                  {QUICK_LABEL[turn.quick]}
+                </button>
+              )}
+              {onJump && <button type="button" className="btn" onClick={onJump}>그 칸 보기</button>}
+            </div>
+          </li>
+        )}
+      </ol>
+      <details key={jumpKey} className="thread-card" open={jumpKey > 0 || (!!turn && !turn.quick)}>
+        <summary>진행 단계와 모든 버튼</summary>
+        {children}
+      </details>
+      <button type="button" className="thread-compose" onClick={onAsk} aria-label="이 업무에 더 할 말: 대화에서 이어서 써요">
+        <span>이 업무에 더 할 말 · 대화로 이어서</span>
+        <span className="thread-compose-row" aria-hidden="true">
+          <span className="thread-compose-chip">승인 3개만 내가</span>
+          <span className="thread-compose-send">↑</span>
+        </span>
+      </button>
+    </section>
+    {side && (
+      <div className={`thread-side${sideOpen ? ' is-open' : ''}`}>
+        <button type="button" className="thread-side-close" onClick={() => setSideOpen(false)}>닫기</button>
+        {side}
+      </div>
+    )}
+    </div>
+  );
+}
