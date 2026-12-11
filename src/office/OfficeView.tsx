@@ -5,7 +5,7 @@ import { AGENT_BY_ID, AGENTS } from '../domain/agents';
 import type { AgentId, Task } from '../domain/types';
 import type { AgentAssignment, WorkflowData } from '../domain/workflow-types';
 import { drawOffice } from './draw';
-import { EXIT, H, HALL_Y, MEMO_BOARD, pathBetween, ROOMS, SPARE_SPOTS, W, zoneAt, type Point, type Spot } from './layout';
+import { EXIT, H, MEMO_BOARD, pathBetween, ROOMS, SPARE_SPOTS, W, zoneAt, type Point, type Spot } from './layout';
 import { dimAt, furnitureList } from './furniture';
 import { useSkinPrefs } from './skins';
 import { unassignedCharacters } from './unassigned';
@@ -59,6 +59,8 @@ const RACK_TOP = 131;
 const RACK_H = 35;
 /** 랙 불빛은 서버 랙 가구(바닥선 166.5) 위에 얹는다 */
 const RACK_Z = 10 + 167 + 1;
+/** 층(2026-12-12 소유자 "레이어 나눠서"): 바닥·벽(캔버스) < 가구·캐릭터(10+바닥선 y, 최대 234) < 방 이름표 < 말풍선 뜬 캐릭터·서버 설명 */
+const LABEL_Z = 300;
 const FURNITURE = furnitureList();
 const RACK_TAG: Record<string, string> = { github: 'GH', cloudflare: 'CF', supabase: 'SB' };
 
@@ -267,8 +269,8 @@ export function OfficeView({ tasks, assignments = [], selected, onSelect, workfl
         <span
           key={r.id}
           className="room-tag"
-          // 아래층 방 이름표는 커피 카운터·서버 랙 가구 위에 보이게(2026-12). 위층은 그대로(말풍선을 가리지 않게)
-          style={{ left: pct(r.rect.x + 2, W), top: pct(r.rect.y + 2, H), background: r.tag, zIndex: r.rect.y > HALL_Y ? RACK_Z : undefined }}
+          // 방 이름표는 늘 가구·캐릭터 위 층(가려지지 않게). 말풍선이 뜬 캐릭터만 그 위로 올라온다(styles.css)
+          style={{ left: pct(r.rect.x + 2, W), top: pct(r.rect.y + 2, H), background: r.tag, zIndex: LABEL_Z }}
         >
           {r.label}
         </span>
@@ -296,7 +298,7 @@ export function OfficeView({ tasks, assignments = [], selected, onSelect, workfl
               </button>
             ))}
             {open && (
-              <p className="lamp-detail" style={{ right: pct(W - 290, W), top: pct(RACK_TOP + RACK_H + 9, H), zIndex: RACK_Z + 60 }}>
+              <p className="lamp-detail" style={{ right: pct(W - 290, W), top: pct(RACK_TOP + RACK_H + 9, H), zIndex: LABEL_Z + 40 }}>
                 <b>{open.label}</b> {open.detail}
               </p>
             )}
