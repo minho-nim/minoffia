@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/icons/icon-192.png" width="88" alt="미노피아 아이콘">
+  <img src="docs/screenshots/mina-face.png" width="88" alt="미노피아 아이콘(미니엉)">
 </p>
 
 <h1 align="center">미노피아</h1>
