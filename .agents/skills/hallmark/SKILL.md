@@ -11,7 +11,7 @@ metadata:
 
 # AI 티 안 나는 새 화면 만들기
 
-> **minoffia 메모:** 출처 Nutlope/hallmark@04977e1 (MIT). 뺀 것과 이유는 같은 폴더 MINOFFIA.md. 새 화면에만 쓰고 기존 화면은 impeccable·unslop. 아래 The Floor는 꼭 지키고, 끝내기 전 sloplint로 검사한다. 유료 그림 생성은 없다. 화면 문구는 한국어로.
+> **minoffia 메모:** 출처 Nutlope/hallmark@04977e1 (MIT). 뺀 것과 이유는 같은 폴더 MINOFFIA.md. 새 화면에만 쓰고 기존 화면은 impeccable·unslop. 아래 The Floor는 꼭 지키고, 끝내기 전 sloplint로 검사한다. 유료 그림 생성은 없다. 화면 문구는 한국어로. 시작 전에 저장소의 `PRODUCT.md` 맥락 카드(누가·언제·분위기·다른 점·먼저 보여 줄 것)를 먼저 읽고, 없으면 screen-context로 먼저 만든다.
 
 ## 원문(영어)
 
