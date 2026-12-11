@@ -1,6 +1,6 @@
 # 현재 상태 · 2026-12-07
 
-소스 버전은 package.json(지금 v0.8.44). 운영 사이트 minlab-ai-office.pages.dev는 v0.8.43까지 배포(2026-12-11 release·서버 함수 draft-plan·dispatch-claude·dispatch-claude-dev 배포 확인). 다음 배포 때 함께: v0.8.44 서버 함수 pr-status(대신 검사 이름 찾기). /portfolio = 포트폴리오, /demo = 데모판(예시 데이터·이 기기만·클라우드·AI 안 씀, '체험 업무 시작'으로 승인 3번 흐름 체험), / = 소유자 앱(로그인). 운영 Supabase에는 마이그레이션 0073까지 적용(0072·0073은 2026-12-10 확인·적용). 흐름은 [FLOW](FLOW.md), 변경 이력은 [CHANGELOG](../CHANGELOG.md).
+소스 버전은 package.json(지금 v0.8.45). 운영 사이트 minlab-ai-office.pages.dev는 v0.8.43까지 배포(2026-12-11 release 확인). 서버 함수는 2026-12-11 pr-status까지 반영(v0.8.44). 다음 배포 때 함께: v0.8.45 화면 맥락 스킬 추천(앱 화면 코드라 release 필요). /portfolio = 포트폴리오, /demo = 데모판(예시 데이터·이 기기만·클라우드·AI 안 씀, '체험 업무 시작'으로 승인 3번 흐름 체험), / = 소유자 앱(로그인). 운영 Supabase에는 마이그레이션 0073까지 적용(0072·0073은 2026-12-10 확인·적용). 흐름은 [FLOW](FLOW.md), 변경 이력은 [CHANGELOG](../CHANGELOG.md).
 
 ## 소유자 결정(현재 기준)
 

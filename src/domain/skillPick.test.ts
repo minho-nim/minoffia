@@ -69,3 +69,15 @@ describe('새로 넣은 스킬 추천(v0.8.43)', () => {
     expect(suggestSkills('구조도 그려 줘', ['code-graph'])).not.toContain('diagram-design');
   });
 });
+
+describe('화면 맥락 먼저(v0.8.45)', () => {
+  const all = ['screen-context', 'hallmark', 'impeccable', 'ui-check', 'frontend-ui-engineering'];
+  it('새 화면·화면 개선이면 screen-context를 화면 스킬보다 먼저', () => {
+    expect(suggestSkills('랜딩 새 페이지 만들어 줘', all).slice(0, 2)).toEqual(['screen-context', 'hallmark']);
+    expect(suggestSkills('설정 화면 UI 개선해 줘', all)[0]).toBe('screen-context');
+  });
+  it('작은 화면 수정이나 스킬이 없는 저장소면 추천하지 않는다', () => {
+    expect(suggestSkills('버튼 글자 하나 고쳐', all)).not.toContain('screen-context');
+    expect(suggestSkills('랜딩 새 페이지 만들어 줘', ['hallmark'])).toEqual(['hallmark']);
+  });
+});
