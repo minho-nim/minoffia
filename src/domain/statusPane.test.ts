@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changeTotals, elapsedWord, gateRows, inboxRows, skillCountsByProject, subTaskRows, usedMcp } from './statusPane';
+import { changeTotals, elapsedWord, gateRows, inboxRows, navSubLine, skillCountsByProject, subTaskRows, usedMcp } from './statusPane';
 
 describe('usedMcp', () => {
   it('"쓴 MCP" 줄의 이름만 읽는다', () => {
@@ -111,5 +111,21 @@ describe('elapsedWord', () => {
     expect(elapsedWord(null, now)).toBe('');
     expect(elapsedWord('2026-12-11T11:00:00Z', now)).toBe('');
     expect(elapsedWord('nope', now)).toBe('');
+  });
+});
+
+describe('navSubLine', () => {
+  const plan = { plan: { work_items: [{ id: 'A', title: 'a', dependencies: [] }, { id: 'B', title: 'b', dependencies: ['A'] }] } } as unknown as Parameters<typeof subTaskRows>[0]['plan'];
+  const assignments = [{ workItemId: 'A', dispatchStatus: 'completed', assignee: 'codex' }] as unknown as Parameters<typeof subTaskRows>[0]['assignments'];
+  const v = { plan, assignments, bApproved: false, cApproved: false };
+  it('진행 중이면 담당과 하위 작업 진행', () => {
+    expect(navSubLine({ status: 'in_progress' }, v, 'Codex')).toBe('Codex 작업 중 · 1/2 하위 작업');
+    expect(navSubLine({ status: 'in_progress' }, { ...v, plan: null, assignments: [] }, 'Claude')).toBe('Claude 작업 중');
+  });
+  it('끝남은 배포 기다림까지, 막힘·대기는 한 낱말', () => {
+    expect(navSubLine({ status: 'done' }, { ...v, bApproved: true }, 'x')).toBe('끝남 · 배포 기다림');
+    expect(navSubLine({ status: 'done' }, { ...v, bApproved: true, cApproved: true }, 'x')).toBe('끝남');
+    expect(navSubLine({ status: 'blocked' }, v, 'x')).toBe('막힘');
+    expect(navSubLine({ status: 'queued' }, v, 'x')).toBe('대기');
   });
 });
