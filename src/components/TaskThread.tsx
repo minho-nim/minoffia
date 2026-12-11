@@ -5,6 +5,16 @@ import { threadSteps } from '../domain/threadSteps';
 import { timelineTime, type TimelineEvent } from '../domain/timeline';
 import type { MyTurn } from '../domain/myTurn';
 import type { Task } from '../domain/types';
+import { agentOfWho } from '../domain/faces';
+import { characterUrl } from '../office/assets';
+
+/** 줄 앞 얼굴(v0.8.54): 이름이 확실한 캐릭터만 그림, 나는 '나', 모르는 쪽은 첫 글자 */
+function Face({ who }: { who: string }) {
+  const id = agentOfWho(who);
+  const src = id ? characterUrl(id, 'stand') : null;
+  if (src) return <span className="thread-av" aria-hidden="true"><img src={src} alt="" /></span>;
+  return <span className={`thread-av${who === '나' ? ' is-me' : ''}`} aria-hidden="true">{who === '나' ? '나' : (who.trim()[0] ?? '·')}</span>;
+}
 
 const QUICK_LABEL: Record<'A' | 'B' | 'C', string> = { A: '기획 승인', B: '올리기 승인', C: '배포 승인' };
 
@@ -59,6 +69,8 @@ export function TaskThread({ task, projectName, stageLabel, events, turn, onQuic
         )}
         {steps.map((s, i) => (
           <li key={`${s.at}-${i}`} className={`thread-step is-${s.kind} tone-${s.tone}`}>
+            <Face who={s.who} />
+            <div className="thread-step-body">
             {s.children.length > 1 ? (
               <details>
                 <summary>{s.who} · {s.children.length}개 · {timelineTime(s.at)} ›</summary>
@@ -72,6 +84,7 @@ export function TaskThread({ task, projectName, stageLabel, events, turn, onQuic
               <span className="who">{s.who} · {timelineTime(s.at)}</span>
             )}
             <p className="last">{s.title}</p>
+            </div>
           </li>
         ))}
         {!steps.length && <li className="thread-step muted">아직 기록이 없어요. PM이 기획서를 쓰면 여기에 이어져요.</li>}

@@ -35,7 +35,7 @@ const MENU: { id: NavTab; label: string }[] = [
 const STATUS_DOT: Record<Task['status'], string> = { queued: 'is-wait', in_progress: 'is-run', review: 'is-turn', blocked: 'is-stop', done: 'is-done' };
 const STATUS_WORD: Record<Task['status'], string> = { queued: '대기', in_progress: '진행 중', review: '검토', blocked: '막힘', done: '끝남' };
 
-export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskId, onTask, version, footer, mobile = 'off', onCloseMenu, subOf, agentsLine }: {
+export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskId, onTask, version, footer, mobile = 'off', onCloseMenu, subOf, agentsLine, faceOf }: {
   tab: NavTab | 'team';
   onTab: (t: NavTab) => void;
   /** 새 업무: 대화 탭에서 요청을 쓴다(지금 흐름 그대로) */
@@ -55,6 +55,8 @@ export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskI
   subOf?: (t: Task) => string;
   /** 에이전트 메뉴 옆 '3/8 일함' */
   agentsLine?: string;
+  /** 일하는 업무 오른쪽의 캐릭터 얼굴 그림(시작 확인된 것만). 없으면 점 */
+  faceOf?: (t: Task) => { src: string; name: string } | null;
 }) {
   const [openDone, setOpenDone] = useState<Set<string>>(new Set());
   // 업무 찾기(v0.8.51): 제목·프로젝트 이름에 들어 있으면 남긴다. 찾는 중에는 끝난 업무도 다 보인다
@@ -93,9 +95,14 @@ export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskI
               </span>
               {t.status === 'blocked' ? (
                 <span className="lnav-stop">막힘</span>
-              ) : (
-                <span className={`lnav-dot ${STATUS_DOT[t.status]}`} title={STATUS_WORD[t.status]} aria-label={STATUS_WORD[t.status]} />
-              )}
+              ) : (() => {
+                const f = t.status === 'done' ? null : faceOf?.(t);
+                return f ? (
+                  <span className="lnav-face" title={`${f.name} 작업 중`}><img src={f.src} alt={`${f.name} 작업 중`} /></span>
+                ) : (
+                  <span className={`lnav-dot ${STATUS_DOT[t.status]}`} title={STATUS_WORD[t.status]} aria-label={STATUS_WORD[t.status]} />
+                );
+              })()}
             </>
           )}
         </button>
@@ -159,10 +166,13 @@ export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskI
 }
 
 /** 휴대폰 위 줄(v0.8.50 휴대폰 시안): 이름 + 내 메뉴(동그라미). 넓은 화면에서는 CSS로 숨긴다 */
-export function MobileBar({ initial, turnCount, menuOpen, onMenu, onHome, onSearch }: { initial: string; turnCount: number; menuOpen: boolean; onMenu: () => void; onHome: () => void; onSearch: () => void }) {
+export function MobileBar({ initial, version, turnCount, menuOpen, onMenu, onHome, onSearch }: { initial: string; version: string; turnCount: number; menuOpen: boolean; onMenu: () => void; onHome: () => void; onSearch: () => void }) {
   return (
     <header className="mbar">
-      <button type="button" className="mbar-logo" onClick={onHome} aria-label="업무 목록으로">minoffia<span>.</span></button>
+      <span className="mbar-brand">
+        <button type="button" className="mbar-logo" onClick={onHome} aria-label="업무 목록으로">minoffia<span>.</span></button>
+        <span className="mbar-ver">v{version}</span>
+      </span>
       <span className="mbar-right">
       <button type="button" className="mbar-find" aria-label="업무 찾기" onClick={onSearch}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
