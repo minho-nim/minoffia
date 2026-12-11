@@ -20,14 +20,24 @@ export const SHARED_DIRS = { 스킬: `${KNOWLEDGE}/스킬`, AI: `${KNOWLEDGE}/AI
 export const WIKI_SKIP = ['테스트Repo', 'TestRepo', '2048 Puzzle Billiards', 'MINIGLASS'];
 /** 이 논리 경로(첫 칸 = 프로젝트 이름)를 보관함에 쓰지 않는가. 채팅은 '프로젝트/채팅/…'으로 온다 */
 export const skipPath = (logical) => WIKI_SKIP.includes(String(logical).split('/')[0]);
-const SKIP_LINK = new RegExp(`\\[\\[(?:${WIKI_SKIP.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})/[^\\]]*\\]\\]`);
+const SKIP_LINK = new RegExp(`!?\\[\\[(?:${WIKI_SKIP.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})/[^\\]]*\\]\\]`);
 const SKIP_ITEM = new RegExp(` · ${SKIP_LINK.source}|${SKIP_LINK.source} · |${SKIP_LINK.source}`, 'g');
-/** 보관함에 쓰지 않는 프로젝트(WIKI_SKIP) 노트로 가는 링크를 뺀다. 한 줄에 다른 링크가 남으면 그 링크만, 안 남으면 줄을 통째로 뺀다(v0.8.46 노트 점검: 데일리·한눈에·스킬 노트에 끊긴 링크가 남았다). */
+/** 링크 글자만 남긴다: [[p/a/b\\|보일 말]] → 보일 말, 없으면 마지막 이름 */
+const linkText = (link) => {
+  const inner = link.replace(/^!?\[\[|\]\]$/g, '');
+  const bar = inner.search(/\\?\|/);
+  return bar >= 0 ? inner.slice(inner.indexOf('|', bar) + 1) : inner.split('/').pop() ?? '';
+};
+/** 보관함에 쓰지 않는 프로젝트(WIKI_SKIP) 노트로 가는 링크를 뺀다(v0.8.46 노트 점검: 데일리·한눈에·스킬 노트에 끊긴 링크가 남았다).
+ *  다른 링크가 남는 줄은 그 링크만, 목록·표 줄은 통째로 빼고, 그 밖의 글은 링크를 보통 글자로 바꿔 문장을 지킨다(v0.8.47 코드 리뷰).
+ *  shortcut: 글을 다 만든 뒤 링크만 빼서 주간·데일리의 건수 숫자에는 시험용 업무가 남는다, 숫자가 헷갈린다는 말이 나오면 brainNotes에서 처음부터 빼기. */
 export const dropSkippedLinks = (text) =>
   String(text).split('\n').flatMap((line) => {
     if (!SKIP_LINK.test(line)) return [line];
     const kept = line.replace(SKIP_ITEM, '');
-    return kept.includes('[[') ? [kept] : [];
+    if (kept.includes('[[')) return [kept];
+    if (/^\s*([-*+]\s|\|)/.test(line)) return [];
+    return [line.replace(new RegExp(SKIP_LINK.source, 'g'), (m) => linkText(m))];
   }).join('\n');
 
 /** 같은 프로젝트의 옛 이름 → 지금 이름(2026-12-07 소유자: 12-01 지난 기록 채우기가 '미니허브'로 돌아 폴더가 둘로 갈렸다) */
