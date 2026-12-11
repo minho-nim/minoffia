@@ -25,7 +25,9 @@ metadata:
 |---|---|---|
 | 처음 보는 저장소, 구조 파악 | repo-map → code-graph | 프로젝트 이름(코드 지도·위키) |
 | 여러 파일에 걸친 기능 추가·수정 | code-graph, incremental-implementation | `코드 레시피` + 기능 이름 |
-| 버그·오류 메시지·깨진 시험 | debugging-and-error-recovery, code-graph | 같은 증상의 지난 세션 기록 |
+| 여러 단계 일의 계획(기획서에 작업별 파일·확인 방법이 없을 때) | writing-plans → incremental-implementation | |
+| 버그·오류 메시지·깨진 시험 | debugging-and-error-recovery, test-driven-development, code-graph | 같은 증상의 지난 세션 기록 |
+| 새 앱·새 화면·화면 개선 시작(맥락 카드 PRODUCT.md 확인) | screen-context → 아래 화면 스킬 | |
 | 화면 만들기·고치기 | frontend-ui-engineering → ui-check | `코드 레시피` + 화면 이름 |
 | 화면 규칙 점검(코드만) | web-design-guidelines | |
 | 새 화면 첫 디자인·뻔한 AI 화면 고치기 | (디자인 꾸러미) hallmark·impeccable·unslop | |
@@ -36,6 +38,10 @@ metadata:
 | 이런 스킬 있나? | find-skills | |
 | 게임 | (게임 꾸러미) game-director부터 | |
 | 발표자료·포트폴리오·보안 감사·앱 지도·브라우저 자동화 | (부가 꾸러미) ppt·portfolio·security-audit·floorplan·agent-browser | 포트폴리오는 '업데이트'라고 할 때만 |
+| 리뷰·검토 AI 의견을 받음 | receiving-code-review | |
+| 도표(구조도·순서도·간트 등) | (부가 꾸러미) diagram-design | |
+| 요즘 반응·최근 이슈 모으기 | (부가 꾸러미) last30days | |
+| 완료·통과라고 말하기 전 | verification-before-completion | |
 | 일을 마침 | session-log | |
 | 노트 업데이트(낡은 '지금 상태') | session-log | 보관함 `90 대시보드/지금 상태 점검` |
 

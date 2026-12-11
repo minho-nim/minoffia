@@ -12,7 +12,7 @@ metadata:
 
 # 화면 디자인 다듬기
 
-> **minoffia 메모:** 원문 pbakaus/impeccable@d41d986 (v4.9.2, Apache-2.0), LICENSE 동봉. 설명·이 요약만 한국어로 붙였고 아래 원문은 고치지 않았다(2026-11-16 최신으로 올림).
+> **minoffia 메모:** 원문 pbakaus/impeccable@d41d986 (v4.9.2, Apache-2.0), LICENSE 동봉. 설명·이 요약만 한국어로 붙였고 아래 원문은 고치지 않았다(2026-11-16 최신으로 올림). 시작 전에 저장소의 `PRODUCT.md` 맥락 카드(누가·언제·분위기·다른 점·먼저 보여 줄 것)를 먼저 읽고, 없으면 screen-context로 먼저 만든다.
 
 ## 지시서용 요약
 

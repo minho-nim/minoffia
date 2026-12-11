@@ -9,7 +9,7 @@ metadata:
 
 # 유명 서비스 디자인 참고
 
-> **minoffia 메모:** 출처 VoltAgent/awesome-design-md@fcc7028 (MIT, LICENSE 같이 둠)의 `design-md/<서비스>/DESIGN.md` 84개를 `brands/<서비스>.md`로 고정해 두었다(인터넷에서 받지 않음, 미리보기 그림·README는 뺌). 각 파일은 그 서비스를 "보고 해석한" 규칙이지 공식 브랜드 문서가 아니다.
+> **minoffia 메모:** 출처 VoltAgent/awesome-design-md@fcc7028 (MIT, LICENSE 같이 둠)의 `design-md/<서비스>/DESIGN.md` 84개를 `brands/<서비스>.md`로 고정해 두었다(인터넷에서 받지 않음, 미리보기 그림·README는 뺌). 각 파일은 그 서비스를 "보고 해석한" 규칙이지 공식 브랜드 문서가 아니다. 2026-12-10 확인: 그 뒤 원본에 더해진 50개(anthropic·github·openai 등)는 파일마다 'getdesign.md License'가 따로 붙어 MIT가 아니라서 넣지 않았다(라이선스를 확인하기 전까지).
 
 ## 언제 쓰나
 
