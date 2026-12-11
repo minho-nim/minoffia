@@ -1,6 +1,7 @@
 // 업무 오른쪽 상태 칸(v0.8.50, 시안 A 조각 3). 넓은 화면은 오른쪽 기둥, 휴대폰은 '상태 보기'로 펼치는 시트.
 import { timelineTime } from '../domain/timeline';
-import type { GateRow, SubRow } from '../domain/statusPane';
+import { elapsedWord, type GateRow, type SubRow } from '../domain/statusPane';
+import { useNow } from './useNow';
 
 const SUB_WORD = { done: '끝남', running: '진행 중', todo: '시작 전', stuck: '멈춤' } as const;
 
@@ -25,6 +26,7 @@ export function StatusPane({ onMap, gates, repo, branch, aiLabel, sessionUrl, ru
   onMap?: () => void;
 }) {
   const max = Math.max(1, ...topSkills.map((s) => s.count));
+  const now = useNow();
   return (
     <aside className="spane" aria-label="업무 상태">
       <section>
@@ -54,7 +56,7 @@ export function StatusPane({ onMap, gates, repo, branch, aiLabel, sessionUrl, ru
           {subs.map((s) => (
             <div key={s.id} className={`spane-row sub-${s.state}`}>
               <span className="spane-ellipsis">{s.id} {s.title}</span>
-              <span>{s.state === 'waiting' ? `${s.waitFor.join('·')} 기다림` : SUB_WORD[s.state]}</span>
+              <span>{s.state === 'waiting' ? `${s.waitFor.join('·')} 기다림` : SUB_WORD[s.state]}{s.since && elapsedWord(s.since, now) ? ` · ${elapsedWord(s.since, now)}` : ''}</span>
             </div>
           ))}
         </section>

@@ -35,7 +35,7 @@ const MENU: { id: NavTab; label: string }[] = [
 const STATUS_DOT: Record<Task['status'], string> = { queued: 'is-wait', in_progress: 'is-run', review: 'is-turn', blocked: 'is-stop', done: 'is-done' };
 const STATUS_WORD: Record<Task['status'], string> = { queued: '대기', in_progress: '진행 중', review: '검토', blocked: '막힘', done: '끝남' };
 
-export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskId, onTask, version, footer, mobile = 'off', onCloseMenu }: {
+export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskId, onTask, version, footer, mobile = 'off', onCloseMenu, subOf, agentsLine }: {
   tab: NavTab | 'team';
   onTab: (t: NavTab) => void;
   /** 새 업무: 대화 탭에서 요청을 쓴다(지금 흐름 그대로) */
@@ -51,12 +51,22 @@ export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskI
   /** 휴대폰에서 이 목록을 어떻게 보일지: home = 첫 화면 목록, menu = 내 메뉴 시트, off = 숨김 */
   mobile?: 'home' | 'menu' | 'off';
   onCloseMenu?: () => void;
+  /** 휴대폰 목록 두 번째 줄(담당·하위 작업 진행 등). 없으면 상태 낱말 */
+  subOf?: (t: Task) => string;
+  /** 에이전트 메뉴 옆 '3/8 일함' */
+  agentsLine?: string;
 }) {
   const [openDone, setOpenDone] = useState<Set<string>>(new Set());
-  const g = groupTasks(tasks, turns, projects);
+  // 업무 찾기(v0.8.51): 제목·프로젝트 이름에 들어 있으면 남긴다. 찾는 중에는 끝난 업무도 다 보인다
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+  const nameOf = new Map(projects.map((p) => [p.id, p.name.toLowerCase()]));
+  const hit = (t: Task) => !q || t.title.toLowerCase().includes(q) || (nameOf.get(t.projectId) ?? '').includes(q);
+  const found = tasks.filter(hit);
+  const g = groupTasks(found, turns.filter((t) => found.some((x) => x.id === t.taskId)), projects);
   const turnOf = new Map(turns.map((t) => [t.taskId, t]));
   const projectName = new Map(projects.map((p) => [p.id, p.name]));
-  const allDone = (pid: string) => tasks.filter((t) => t.projectId === pid && t.status === 'done').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const allDone = (pid: string) => found.filter((t) => t.projectId === pid && t.status === 'done').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const item = (t: Task, turn = false) => {
     const it = turnOf.get(t.id);
     return (
@@ -68,15 +78,18 @@ export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskI
           onClick={() => onTask(t.id)}
         >
           {turn ? (
-            <span className="lnav-task-col">
-              <span className="lnav-task-title">{t.title}</span>
-              <span className="lnav-task-sub">{it?.label ? `${it.word} · ` : ''}{projectName.get(t.projectId) ?? ''}</span>
-            </span>
+            <>
+              <span className="lnav-task-col">
+                <span className="lnav-task-title">{t.title}</span>
+                <span className="lnav-task-sub">{it?.label ? `${it.word}${it.quick ? ' 승인 기다림' : ''} · ` : ''}{projectName.get(t.projectId) ?? ''}</span>
+              </span>
+              {it?.quick && <span className="lnav-go" aria-hidden="true">승인 ›</span>}
+            </>
           ) : (
             <>
               <span className="lnav-task-col">
                 <span className="lnav-task-title">{t.title}</span>
-                <span className="lnav-task-msub">{STATUS_WORD[t.status]}</span>
+                <span className="lnav-task-msub">{subOf?.(t) || STATUS_WORD[t.status]}</span>
               </span>
               {t.status === 'blocked' ? (
                 <span className="lnav-stop">막힘</span>
@@ -104,11 +117,16 @@ export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskI
           <li key={m.id}>
             <button type="button" className="lnav-menu-btn" aria-current={tab === m.id || (m.id === 'settings' && tab === 'team') ? 'page' : undefined} onClick={() => onTab(m.id)}>
               <span className="lnav-ico"><Icon name={m.id} />{m.label}</span>
+              {m.id === 'agent' && agentsLine && <span className="lnav-count">{agentsLine}</span>}
               {m.id === 'tasks' && turns.length > 0 && <span className="lnav-badge" aria-label={`내 차례 ${turns.length}개`}>{turns.length}</span>}
             </button>
           </li>
         ))}
       </ul>
+      <div className="lnav-search">
+        <label htmlFor="lnav-q" className="sr-only">업무 찾기</label>
+        <input id="lnav-q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="업무 찾기" autoComplete="off" maxLength={80} />
+      </div>
       <div className="lnav-list">
         {g.turn.length > 0 && (
           <section aria-label="내 차례">
@@ -117,13 +135,13 @@ export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskI
           </section>
         )}
         {g.byProject.map(({ project, tasks: list, hiddenDone }) => {
-          const open = openDone.has(project.id);
+          const open = !!q || openDone.has(project.id);
           const shown = open ? [...list.filter((t) => t.status !== 'done'), ...allDone(project.id)] : list;
           return (
             <section key={project.id} aria-label={project.name}>
               <h2 className="lnav-group">{project.name}</h2>
               <ul>{shown.map((t) => item(t))}</ul>
-              {hiddenDone > 0 && (
+              {hiddenDone > 0 && !q && (
                 <button type="button" className="lnav-more" aria-expanded={open} onClick={() => setOpenDone((s) => { const n = new Set(s); if (open) n.delete(project.id); else n.add(project.id); return n; })}>
                   {open ? '끝난 업무 접기' : `끝난 업무 ${hiddenDone}개 더 보기`}
                 </button>
@@ -132,6 +150,7 @@ export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskI
           );
         })}
         {!tasks.length && <p className="lnav-empty">아직 업무가 없어요. ‘새 업무’로 시작해요.</p>}
+        {tasks.length > 0 && q && !found.length && <p className="lnav-empty">‘{query.trim()}’에 맞는 업무가 없어요.</p>}
       </div>
       <div className="lnav-foot">{footer}</div>
       {mobile === 'home' && <button type="button" className="lnav-fab" onClick={onNew}>+ 새 업무</button>}
@@ -140,14 +159,19 @@ export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskI
 }
 
 /** 휴대폰 위 줄(v0.8.50 휴대폰 시안): 이름 + 내 메뉴(동그라미). 넓은 화면에서는 CSS로 숨긴다 */
-export function MobileBar({ initial, turnCount, menuOpen, onMenu, onHome }: { initial: string; turnCount: number; menuOpen: boolean; onMenu: () => void; onHome: () => void }) {
+export function MobileBar({ initial, turnCount, menuOpen, onMenu, onHome, onSearch }: { initial: string; turnCount: number; menuOpen: boolean; onMenu: () => void; onHome: () => void; onSearch: () => void }) {
   return (
     <header className="mbar">
       <button type="button" className="mbar-logo" onClick={onHome} aria-label="업무 목록으로">minoffia<span>.</span></button>
+      <span className="mbar-right">
+      <button type="button" className="mbar-find" aria-label="업무 찾기" onClick={onSearch}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      </button>
       <button type="button" className="mbar-me" aria-expanded={menuOpen} aria-label={`내 메뉴: 대화·에이전트·프로젝트·스킬·설정${turnCount ? ` (내 차례 ${turnCount}개)` : ''}`} onClick={onMenu}>
         {initial}
         {turnCount > 0 && <span className="mbar-dot" aria-hidden="true" />}
       </button>
+      </span>
     </header>
   );
 }

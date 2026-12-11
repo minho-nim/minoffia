@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changeTotals, gateRows, inboxRows, skillCountsByProject, subTaskRows, usedMcp } from './statusPane';
+import { changeTotals, elapsedWord, gateRows, inboxRows, skillCountsByProject, subTaskRows, usedMcp } from './statusPane';
 
 describe('usedMcp', () => {
   it('"쓴 MCP" 줄의 이름만 읽는다', () => {
@@ -96,5 +96,20 @@ describe('inboxRows', () => {
       { id: 'A', title: 'a', at: '2026-12-11T02:00:00Z', line: '부위 고르기 끝', files: 1 },
       { id: 'B', title: 'b', at: null, line: '', files: 0 },
     ]);
+  });
+});
+
+describe('elapsedWord', () => {
+  const now = Date.parse('2026-12-11T10:00:00Z');
+  it('분·시간·일로', () => {
+    expect(elapsedWord('2026-12-11T09:59:40Z', now)).toBe('방금');
+    expect(elapsedWord('2026-12-11T09:48:00Z', now)).toBe('12분째');
+    expect(elapsedWord('2026-12-11T07:00:00Z', now)).toBe('3시간째');
+    expect(elapsedWord('2026-12-09T09:00:00Z', now)).toBe('2일째');
+  });
+  it('없거나 미래·잘못된 시각은 빈 글', () => {
+    expect(elapsedWord(null, now)).toBe('');
+    expect(elapsedWord('2026-12-11T11:00:00Z', now)).toBe('');
+    expect(elapsedWord('nope', now)).toBe('');
   });
 });

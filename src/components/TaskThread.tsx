@@ -8,7 +8,7 @@ import type { Task } from '../domain/types';
 
 const QUICK_LABEL: Record<'A' | 'B' | 'C', string> = { A: '기획 승인', B: '올리기 승인', C: '배포 승인' };
 
-export function TaskThread({ task, projectName, stageLabel, events, turn, onQuick, onJump, onBack, onOffice, onAsk, jumpKey = 0, side, children }: {
+export function TaskThread({ task, projectName, stageLabel, events, turn, onQuick, onJump, onBack, onOffice, onSend, jumpKey = 0, side, children }: {
   task: Task;
   projectName: string;
   stageLabel: string;
@@ -20,7 +20,8 @@ export function TaskThread({ task, projectName, stageLabel, events, turn, onQuic
   onJump?: () => void;
   onBack: () => void;
   onOffice: () => void;
-  onAsk: () => void;
+  /** 이 업무에 더 할 말: 대화와 같은 길로 보낸다(보내면 대화 탭으로 넘어가 답을 본다) */
+  onSend: (text: string) => void;
   /** '그 칸 보기'를 누를 때마다 바뀌는 수: 아래 업무 카드를 펼친다 */
   jumpKey?: number;
   /** 오른쪽 상태 칸(넓은 화면은 기둥, 휴대폰은 '상태 보기' 시트) */
@@ -30,6 +31,13 @@ export function TaskThread({ task, projectName, stageLabel, events, turn, onQuic
   const steps = threadSteps(events);
   const [busy, setBusy] = useState(false);
   const [sideOpen, setSideOpen] = useState(false);
+  const [text, setText] = useState('');
+  const send = () => {
+    const v = text.trim();
+    if (!v) return;
+    setText('');
+    onSend(v);
+  };
   const request = (task.userOriginalText || task.description || '').trim();
   return (
     <div className="task-split">
@@ -41,7 +49,7 @@ export function TaskThread({ task, projectName, stageLabel, events, turn, onQuic
           <span className="muted small">{projectName} · {stageLabel}</span>
         </div>
         <button type="button" className="thread-office" aria-haspopup="dialog" onClick={onOffice}>사무실 보기</button>
-        {side && <button type="button" className="thread-side-btn" aria-expanded={sideOpen} onClick={() => setSideOpen((v) => !v)}>상태</button>}
+        {side && <button type="button" className="thread-side-btn" aria-expanded={sideOpen} onClick={() => setSideOpen((v) => !v)}>상태{turn?.quick ? ` ${({ A: '①', B: '②', C: '③' } as const)[turn.quick]}` : ''}</button>}
       </header>
       <ol className="thread-steps">
         {request && (
@@ -94,13 +102,24 @@ export function TaskThread({ task, projectName, stageLabel, events, turn, onQuic
         <summary>진행 단계와 모든 버튼</summary>
         {children}
       </details>
-      <button type="button" className="thread-compose" onClick={onAsk} aria-label="이 업무에 더 할 말: 대화에서 이어서 써요">
-        <span>이 업무에 더 할 말 · 대화로 이어서</span>
-        <span className="thread-compose-row" aria-hidden="true">
+      <form className="thread-compose" onSubmit={(e) => { e.preventDefault(); send(); }}>
+        <label htmlFor={`ask-${task.id}`} className="sr-only">이 업무에 더 할 말</label>
+        <textarea
+          id={`ask-${task.id}`}
+          rows={2}
+          value={text}
+          maxLength={4000}
+          placeholder="이 업무에 더 할 말 · 보내면 대화에서 답해요"
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); }
+          }}
+        />
+        <span className="thread-compose-row">
           <span className="thread-compose-chip">승인 3개만 내가</span>
-          <span className="thread-compose-send">↑</span>
+          <button type="submit" className="thread-compose-send" aria-label="보내기" disabled={!text.trim()}>↑</button>
         </span>
-      </button>
+      </form>
     </section>
     {side && (
       <div className={`thread-side${sideOpen ? ' is-open' : ''}`}>

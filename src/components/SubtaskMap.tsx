@@ -2,7 +2,8 @@
 // 하위 작업은 지시서만 받고 대화 내용은 나누지 않는다(사실 그대로 적는다).
 import { useEffect, useRef } from 'react';
 import { timelineTime } from '../domain/timeline';
-import type { InboxRow, SubRow } from '../domain/statusPane';
+import { elapsedWord, type InboxRow, type SubRow } from '../domain/statusPane';
+import { useNow } from './useNow';
 
 const WORD = { done: '끝남', running: '진행 중', todo: '시작 전', stuck: '멈춤' } as const;
 
@@ -14,6 +15,7 @@ export function SubtaskMap({ title, stageLabel, subs, inbox, onClose }: {
   onClose: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const now = useNow();
   useEffect(() => {
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -29,7 +31,7 @@ export function SubtaskMap({ title, stageLabel, subs, inbox, onClose }: {
         <header className="smap-head">
           <div>
             <button ref={closeRef} type="button" className="smap-close" onClick={onClose}>‹ {title}</button>
-            <h2 id="smap-title">하위 작업 지도</h2>
+            <h2 id="smap-title">하위 작업 지도{subs.length > 0 && <span className="smap-count"> {subs.filter((s) => s.state === 'done').length}/{subs.length} 끝</span>}</h2>
             <p>PM이 나눈 작업과 서로 기다리는 관계. 작업끼리는 대화 내용을 나누지 않고 결과만 받아요.</p>
           </div>
           <div className="smap-legend" aria-hidden="true"><span>━ 맡김</span><span>┅ 결과 기다림</span><span className="is-x">✕ 대화 내용 안 나눔</span></div>
@@ -47,7 +49,7 @@ export function SubtaskMap({ title, stageLabel, subs, inbox, onClose }: {
                 {subs.map((s) => (
                   <li key={s.id} className={`smap-card is-${s.state}`}>
                     <div className="smap-card-top"><b>{s.id} {s.title}</b><span>{word(s)}</span></div>
-                    <span className="smap-faint">{s.agent || '담당 전'}</span>
+                    <span className="smap-faint">{s.agent || '담당 전'}{s.since && elapsedWord(s.since, now) ? ` · ${elapsedWord(s.since, now)}` : ''}</span>
                     {s.waitFor.length > 0 && <span className="smap-faint">┅ {s.waitFor.join('·')} 결과를 받아서 시작</span>}
                   </li>
                 ))}
