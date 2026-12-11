@@ -1,7 +1,7 @@
 // 지금 할 일(v0.6.27, 소유자 2026-11-10 "너무 복잡해" → 화면 상태 5개 + 지금 할 일 버튼 하나):
 // 업무 카드 맨 위에 '지금 상태 한 줄 + 눌러야 할 버튼 하나'만 보여 주고 단계별 기록은 접는다(규칙만, 모델 호출 없음).
 import type { WorkflowView } from './workflow';
-import { canApprove } from './workflow';
+import { canApprove, resultNoChange } from './workflow';
 import type { AgentAssignment, ResultReview } from './workflow-types';
 import type { SimpleState } from './simpleState';
 
@@ -72,6 +72,9 @@ export function nowInfo(view: WorkflowView, opts: { done: boolean; review?: Resu
       const waiting = panel.some((p) => p.status === 'pending');
       const avg = r?.crossTotal != null && r.total !== null ? Math.round((r.total + r.crossTotal) / 2) : r?.total;
       const score = !r ? ' · 평가 중' : avg == null ? (waiting ? ' · 평가 모으는 중' : '') : ` · 평가 ${panel.length > 1 ? '평균 ' : ''}${avg}점${each ? `(${each})` : ''}${waiting ? ', 동료 점수 기다리는 중' : ''}`;
+      // v0.8.51: 바뀐 것이 없는 결과는 PR이 없다. 보고서를 보고 '바꿀 것 없음으로 끝내기'나 수정 요청(업무 카드)
+      if (resultNoChange(view.result))
+        return { tone: 'turn', text: `결과(v${view.result?.revision ?? ''})가 왔는데 바뀐 것이 없어요${score}. 보고서를 보고 끝내거나 수정 요청하세요.`, secondary: { label: '결과 보기', action: { kind: 'jump', step: 'B' } } };
       return {
         tone: 'turn',
         text: `결과(v${view.result?.revision ?? ''})가 왔어요${score}. 보고 결과 승인하면 PR이 열려요.`,

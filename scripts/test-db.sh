@@ -38,6 +38,7 @@ run supabase/tests/99_agent_leave.sql
 run supabase/tests/99_owner_settings.sql
 run supabase/tests/99_project_rules.sql
 run supabase/tests/99_result_reviews.sql
+run supabase/tests/99_no_change_close.sql
 run supabase/tests/99_claude_research.sql
 run supabase/tests/99_design_drafts.sql
 run supabase/tests/99_gemini_dev.sql
