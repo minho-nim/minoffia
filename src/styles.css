@@ -9162,3 +9162,73 @@ html.popup-open .project-sections > details[open] * {
 .lnav-go { flex: none; font-size: 12px; font-weight: 700; color: var(--sa-warn); }
 @media (min-width: 1040px) { .lnav-go { display: none; } }
 .smap-count { font-size: 13px; font-weight: 400; color: var(--muted); }
+
+/* v0.8.54 소유자 "여백이 너무 많아 줄였으면" · "원본 미노피아 느낌 조금만"(시안 ①나 ②얼굴 ③나):
+   흰 바탕은 두고 회색을 옛 크림 쪽으로, 로고·프로젝트 이름은 갈무리(도트), 내 차례는 옛 노랑 카드에 갈색 테두리 */
+:root:not([data-theme='dark']) {
+  --surface-2: #f7f1e6;
+  --line: #ebe2d2;
+  --ink: #241a12;
+  --muted: #6e5a48;
+  --turn-bg: #fbe7b5;
+  --pix: #3b2416;
+}
+:root[data-theme='dark'] { --pix: #c79a6e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --surface-2: #362d25; --line: #4a3e33; --ink: #f1e7d6; --muted: #b9ab95; --turn-bg: #45381f; --pix: #c79a6e; } }
+.mbar-logo, .lnav-logo { font-family: 'Galmuri11', var(--font-display); font-weight: 700; letter-spacing: 0; }
+.lnav-group { font-family: 'Galmuri11', var(--font-body); font-weight: 700; font-size: 11px; letter-spacing: 0; }
+.lnav-task.is-turn { background: var(--turn-bg); box-shadow: inset 0 0 0 2px var(--pix), 2px 2px 0 var(--pix); border-radius: 6px; }
+.lnav-task.is-turn .lnav-task-sub { color: color-mix(in srgb, var(--ink) 75%, var(--surface)); }
+.lnav-badge { background: var(--pix); color: var(--surface); border-radius: 4px; }
+.lnav-face, .thread-av {
+  flex: none; width: 24px; height: 24px; border-radius: 50%; overflow: hidden; display: flex; justify-content: center; align-items: flex-start;
+  background: var(--surface-2); font-size: 11px; font-weight: 700; color: var(--accent);
+}
+.lnav-face img { height: 43px; margin-top: -1px; image-rendering: pixelated; }
+.thread-av { width: 28px; height: 28px; align-items: center; }
+.thread-av:has(img) { align-items: flex-start; }
+.thread-av img { height: 52px; margin-top: -1px; image-rendering: pixelated; }
+.thread-av.is-me { background: var(--ink); color: var(--surface); }
+.thread-step { flex-direction: row; align-items: flex-start; gap: 10px; }
+.thread-step-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+/* 입력칸 아래로 글이 비치지 않게 */
+.thread-compose { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 16px 0 var(--surface); }
+/* 사무실 안 '지금' 목록 */
+.office-now { list-style: none; margin: 0; padding: 4px 12px 16px; display: flex; flex-direction: column; gap: 2px; }
+.office-now button { width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 8px 4px; border-radius: 10px; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.office-now button:hover { background: var(--surface-2); }
+.office-now-txt { display: flex; flex-direction: column; min-width: 0; }
+.office-now-txt small { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.office-now-empty { padding: 4px 16px 16px; }
+.mbar-brand { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.mbar-ver { font-size: 11px; color: var(--muted); }
+@media (max-width: 1039px) {
+  /* 위 줄은 화면 맨 위에 고정, 조금 더 위로 */
+  .mbar {
+    position: fixed; top: 0; left: 0; right: 0; margin: 0; z-index: 60;
+    padding: calc(env(safe-area-inset-top, 0px) + 6px) max(14px, env(safe-area-inset-right, 0px)) 8px max(14px, env(safe-area-inset-left, 0px));
+    border-bottom: 2px solid var(--pix);
+  }
+  body:has(.layout.has-nav) { padding-top: calc(env(safe-area-inset-top, 0px) + 52px); }
+  .app:has(.layout.has-nav) { padding-top: 0; }
+  .layout.has-nav { padding-top: 10px; }
+  .layout:has(.thread) > .office-dock { bottom: calc(max(16px, env(safe-area-inset-bottom) + 8px) + 128px); }
+  .lnav-group { margin: 12px 14px 2px; }
+  .lnav-task { padding: 8px 12px; border-radius: 10px; }
+  .lnav-task.is-turn { border-radius: 6px; margin: 2px 0; }
+  .lnav-task-title { line-height: 1.35; }
+  .lnav-task-sub, .lnav-task-msub { margin-top: 1px; line-height: 1.3; }
+  .lnav-fab { background: var(--pix); color: var(--surface) !important; border-radius: 8px; box-shadow: 3px 3px 0 color-mix(in srgb, var(--pix) 60%, #000); font-family: 'Galmuri11', var(--font-body); }
+  /* '…' 대신 미노 얼굴 하나(③나) */
+  .layout > .office-dock > .office-dock-face {
+    position: relative; width: 46px; height: 46px; padding: 0; border-radius: 50%; overflow: hidden; opacity: 1;
+    background: var(--turn-bg); border: 2px solid var(--pix); box-shadow: 2px 2px 0 var(--pix); display: flex; justify-content: center; align-items: flex-start;
+  }
+  .office-dock-face img { height: 82px; margin-top: -2px; image-rendering: pixelated; }
+  .office-dock-live { position: absolute; top: 3px; right: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--sa-run); box-shadow: 0 0 0 2px var(--surface); }
+  /* 창이 열리면 떠 있는 버튼은 숨겨 창 위로 겹치지 않게 */
+  body:has(.form-pop) .layout > .office-dock, body:has(.form-pop) .lnav-fab { display: none; }
+  /* 사무실 창은 아래까지 덮는 시트 */
+  .form-pop:has(.office-now, .office-now-empty) { place-items: end stretch; padding: calc(env(safe-area-inset-top, 0px) + 40px) 0 0; }
+  .form-pop:has(.office-now, .office-now-empty) > .form-pop-box { width: 100%; height: 100%; max-height: none; border-radius: 18px 18px 0 0; border-bottom: 0; }
+}

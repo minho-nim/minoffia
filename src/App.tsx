@@ -97,6 +97,8 @@ import { brainNotes, noteHash } from './domain/brainNotes';
 import { checkAllSummary, checkTargets } from './domain/healthText';
 import { NowWorking, RoleMatrix, WorkSplit } from './components/AgentRoles';
 import { nowWorking } from './domain/agentRoles';
+import { runningAgent } from './domain/faces';
+import { characterUrl } from './office/assets';
 import { ciFixDone, ciFixWhy, nextAgent, PREF_LABEL, prefOf, quotaHit, reassignPlanText } from './domain/reassign';
 import { trustCredits, type Credits } from './domain/searchCredits';
 
@@ -650,7 +652,6 @@ export function App() {
   // 휴대폰: 위 머리(이름·사용량)가 화면 밖으로 나가면 맨 위에 얇은 한 줄 머리를 고정한다(v0.4.14).
   // 사무실 지도 팝업(역할·클라우드)
   const [officePop, setOfficePop] = useState<'role' | 'cloud' | null>(null);
-  const [dockOpen, setDockOpen] = useState(false);
   // 에이전트 탭 'AI n명 자세히'는 접어 두고, 사람을 눌러 고를 때만 펼친다(v0.8.36). 처음 정해지는 기본 선택(데모의 미니엉 등)으로는 안 펼침
   const [rosterOpen, setRosterOpen] = useState(false);
   // 떠 있는 '…'(v0.8.36 소유자 시안 2): 아래로 내리는 동안은 숨겨 글을 가리지 않고, 멈추거나 위로 올리면 다시 보인다
@@ -675,7 +676,6 @@ export function App() {
   // 탭을 바꾸면 띄운 사무실과 '…' 펼침을 닫는다(탭마다 같은 시작 모습)
   useEffect(() => {
     setOfficeOpen(false);
-    setDockOpen(false);
   }, [tab]);
   const [directOpen, setDirectOpen] = useState(false);
   // 스킬 탭의 '구조 보기'·'점검' 칸(v0.6.70): 열었을 때만 그린다
@@ -1339,6 +1339,9 @@ export function App() {
     return view.result ? workflowActions.decide(task, 'B', view.result.revision, 'approved', '', { result_sha256: view.result.sha256 }) : false;
   };
   // 체험(로컬 데모)에서는 '배포' 차례에 [배포 승인] 바로 버튼(v0.7.7)
+  // 오른쪽 아래 사무실 버튼(v0.8.54): 미노 얼굴 + 누가 일하면 파란 점(지금 에이전트 메뉴의 'n/8 일함'과 같은 셈)
+  const workingNow = nowWorking(snap.tasks, AGENTS.map((a) => a.id)).working.length;
+  const miniFace = characterUrl('ci', 'stand');
   const turns = myTurns(snap.tasks, snap.workflow).map((it) => (store.mode === 'local' && it.word === '배포' && !it.alert && !it.quick ? { ...it, quick: 'C' as const } : it));
 
   /** 업무 카드로 이동(입력창 알림·사무실 말풍선). 지금 필터에 없으면 '전체'로 바꾼다. */
@@ -2448,6 +2451,25 @@ export function App() {
             <button className="btn btn-small" onClick={() => { setOfficeOpen(false); setOfficePop('role'); }}>역할</button>
             <button className="btn btn-small" onClick={() => { setOfficeOpen(false); setOfficePop('cloud'); }}>클라우드</button>
           </div>
+          {/* v0.8.54: 창 아래 빈 곳에 '지금 누가 무슨 업무'(업무 상태 기준, 누르면 그 업무) */}
+          {(() => {
+            const now = nowWorking(snap.tasks, AGENTS.map((a) => a.id)).working;
+            return now.length ? (
+              <ul className="office-now" aria-label="지금 맡은 업무">
+                {now.map((w) => {
+                  const src = characterUrl(w.id, 'stand');
+                  return (
+                    <li key={w.id}>
+                      <button type="button" onClick={() => { setOfficeOpen(false); showTask(w.task.id); }}>
+                        <span className="thread-av" aria-hidden="true">{src ? <img src={src} alt="" /> : AGENT_BY_ID[w.id].name[0]}</span>
+                        <span className="office-now-txt"><b>{AGENT_BY_ID[w.id].name.split(' (')[0]}</b><small>{w.task.title} · {w.chip}{w.more ? ` 외 ${w.more}` : ''}</small></span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : <p className="muted small office-now-empty">지금 맡은 업무가 없어요.</p>;
+          })()}
         </FormPopup>
       )}
       <main className={`layout chat-first has-nav${barOn ? ' is-mini' : ''} tab-${tab === 'skills' ? 'settings tab-skills' : tab}`}>
@@ -2460,34 +2482,17 @@ export function App() {
         {/* 사무실을 숨긴 탭(휴대폰)에서만 보이는 버튼: 누르고 있는 동안 사무실이 뜬다 */}
         {/* 오른쪽 아래 '…'(v0.6.77 소유자 "위치는 오른쪽 아래, 위로 열림, 대화·에이전트 탭에서는 사무실이 2단으로 열리게"): 모든 탭 */}
         {(
-          <span className={`office-dock${dockTucked && !dockOpen ? ' is-tucked' : ''}`}>
-          {/* v0.6.74 소유자 "… 하나만, 열면 사무실·역할·클라우드": 평소엔 … 하나, 누르면 펼친다. 역할·클라우드는 열린 채로 팝업 */}
-          {dockOpen && (
-            <>
-          <button type="button" className="office-dock-btn" onClick={() => { setDashOpen(true); setDockOpen(false); }}>
-            대시보드
-          </button>
-          <button type="button" className="office-dock-btn" onClick={() => { setResultsOpen(true); setDockOpen(false); }}>
-            결과물
-          </button>
-          <button type="button" className="office-dock-btn" onClick={() => { setOfficePop('role'); setDockOpen(false); }}>
-            역할
-          </button>
-          <button type="button" className="office-dock-btn" onClick={() => { setOfficePop('cloud'); setDockOpen(false); }}>
-            클라우드
-          </button>
-          <button type="button" className="office-hold" onClick={() => { setDockOpen(false); setOfficeOpen(true); }}>
-            사무실
-          </button>
-            </>
-          )}
-          <button type="button" className="office-dock-btn office-dock-more" aria-expanded={dockOpen} aria-label={dockOpen ? '닫기' : '사무실·역할·클라우드 보기'} onClick={() => setDockOpen((v) => !v)}>
-            {dockOpen ? '✕' : '…'}
+          <span className={`office-dock${dockTucked ? ' is-tucked' : ''}`}>
+          {/* v0.8.54 소유자 "사무실이랑 아래 점 때문에 어색": 펼치는 '…' 메뉴 대신 미노 얼굴 하나. 누르면 사무실(안에 대시보드·결과물·역할·클라우드) */}
+          <button type="button" className="office-dock-btn office-dock-face" aria-label={`사무실 열기${workingNow ? ` (${workingNow}명 일하는 중)` : ''}`} onClick={() => setOfficeOpen(true)}>
+            {miniFace ? <img src={miniFace} alt="" /> : '사무실'}
+            {workingNow > 0 && <span className="office-dock-live" aria-hidden="true" />}
           </button>
           </span>
         )}
         <MobileBar
           initial={meInitial}
+          version={version}
           turnCount={turns.length}
           menuOpen={mMenu}
           onMenu={() => setMMenu((v) => !v)}
@@ -2499,6 +2504,11 @@ export function App() {
           mobile={mMenu ? 'menu' : tab === 'tasks' && !navTask ? 'home' : 'off'}
           onCloseMenu={() => setMMenu(false)}
           agentsLine={`${nowWorking(snap.tasks, AGENTS.map((a) => a.id)).working.length}/${AGENTS.length} 일함`}
+          faceOf={(task) => {
+            const id = runningAgent(deriveWorkflow(task, snap.workflow));
+            const src = id ? characterUrl(id, 'stand') : null;
+            return id && src ? { src, name: AGENT_BY_ID[id].name.split(' (')[0] } : null;
+          }}
           subOf={(task) => navSubLine(task, deriveWorkflow(task, snap.workflow), AGENT_BY_ID[task.assignee]?.name ?? '')}
           onTab={(t) => {
             if (t === 'agent') setSelected((s) => s ?? 'mina');
