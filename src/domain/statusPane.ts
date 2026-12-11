@@ -1,0 +1,75 @@
+// 업무 오른쪽 상태 칸(v0.8.50, 소유자 "시안 A와 똑같이" 조각 3): DB 기록만으로 승인·하위 작업·스킬·커넥터·변경 사항을 계산한다.
+// 확인한 기록만 보여 준다(배정 ≠ 실행, 세션 시작 ≠ 완료).
+import { usedSkills } from './skills';
+import { diffStats } from './fileTree';
+import type { WorkflowView } from './workflow';
+import type { WorkflowData } from './workflow-types';
+
+export type GateState = 'done' | 'turn' | 'wait';
+export interface GateRow { gate: 'A' | 'B' | 'C'; label: string; state: GateState; at: string | null }
+
+const GATE_LABEL = { A: '① 기획', B: '② 올리기', C: '③ 배포' } as const;
+
+/** 승인 3개: 끝남(승인 시각) / 내 차례 / 대기 */
+export function gateRows(taskId: string, view: Pick<WorkflowView, 'aApproved' | 'bApproved' | 'cApproved'>, approvals: WorkflowData['approvals'], turnGate?: 'A' | 'B' | 'C'): GateRow[] {
+  const done = { A: view.aApproved, B: view.bApproved, C: view.cApproved };
+  return (['A', 'B', 'C'] as const).map((gate) => {
+    const last = approvals
+      .filter((a) => a.taskId === taskId && a.gate === gate && a.decision === 'approved')
+      .reduce<string | null>((m, a) => (!m || a.createdAt > m ? a.createdAt : m), null);
+    const state: GateState = done[gate] ? 'done' : turnGate === gate ? 'turn' : 'wait';
+    return { gate, label: GATE_LABEL[gate], state, at: done[gate] ? last : null };
+  });
+}
+
+/** 결과 요약의 "쓴 MCP: Supabase, Playwright" 줄(기본 규칙)을 읽는다. 이름은 글자·숫자·공백·-·.만, 32자까지 */
+export function usedMcp(summary: string): string[] {
+  const out = new Set<string>();
+  for (const m of summary.matchAll(/^쓴 MCP\s*[:：]\s*(.+)$/gim)) {
+    for (const n of m[1].split(/[,，、]+/)) {
+      const name = n.trim().replace(/[`'"]/g, '').replace(/\.$/, '');
+      if (/^[A-Za-z0-9가-힣][A-Za-z0-9가-힣 .-]{0,31}$/.test(name)) out.add(name);
+    }
+  }
+  return [...out];
+}
+
+/** 한 프로젝트의 업무들 결과에서 많이 쓴 스킬(같은 업무는 한 번만 셈) */
+export function skillCountsByProject(results: { taskId: string; summary: string; testLog?: string }[], taskIds: Set<string>, top = 3): { name: string; count: number }[] {
+  const seen = new Map<string, Set<string>>();
+  for (const r of results) {
+    if (!taskIds.has(r.taskId)) continue;
+    for (const n of usedSkills(r.summary, r.testLog ?? '')) seen.set(n, (seen.get(n) ?? new Set()).add(r.taskId));
+  }
+  return [...seen]
+    .map(([name, s]) => ({ name, count: s.size }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+    .slice(0, top);
+}
+
+export type SubState = 'done' | 'running' | 'waiting' | 'todo' | 'stuck';
+export interface SubRow { id: string; title: string; state: SubState; waitFor: string[] }
+
+/** 최신 계획의 하위 작업과 그 상태. 시작 확인(started)·완료(completed)만 그 상태로 보여 준다 */
+export function subTaskRows(view: Pick<WorkflowView, 'plan' | 'assignments'>): SubRow[] {
+  const items = view.plan?.plan.work_items ?? [];
+  const byItem = new Map(view.assignments.map((a) => [a.workItemId, a]));
+  const finished = (id: string) => byItem.get(id)?.dispatchStatus === 'completed';
+  return items.map((w) => {
+    const a = byItem.get(w.id);
+    const waitFor = (w.dependencies ?? []).filter((d) => !finished(d));
+    const s = a?.dispatchStatus;
+    const state: SubState =
+      s === 'completed' ? 'done'
+        : s === 'failed' || s === 'blocked_integration' || s === 'blocked_quota' ? 'stuck'
+          : s === 'started' ? 'running'
+            : waitFor.length ? 'waiting' : 'todo';
+    return { id: w.id, title: w.title, state, waitFor };
+  });
+}
+
+/** 결과 diff의 파일 수와 더한·뺀 줄 */
+export function changeTotals(diff: string): { files: number; add: number; del: number } {
+  const st = diffStats(diff);
+  return { files: st.length, add: st.reduce((n, f) => n + f.add, 0), del: st.reduce((n, f) => n + f.del, 0) };
+}
