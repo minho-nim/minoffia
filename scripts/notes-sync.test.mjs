@@ -236,3 +236,31 @@ describe('일부 프로젝트만 지난 기록 채우기(2026-12-07 12-01 노트
     fs.rmSync(notes, { recursive: true, force: true });
   });
 });
+
+describe('운영 배포 버튼으로 낸 버전도 노트에(2026-12-11 소유자 "클로드도 코덱스처럼")', () => {
+  it('버전이 바뀐 커밋마다 칸을 만들고 Claude 표시를 읽는다', async () => {
+    const { execFileSync } = await import('node:child_process');
+    const { releaseEntries } = await import('./notes-history.mjs');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rel-'));
+    const g = (...a) => execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8' }).trim();
+    g('init', '-q'); g('config', 'user.email', 'a@b'); g('config', 'user.name', 'me');
+    const commit = (v, msg, extra = '') => {
+      fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ version: v }));
+      if (extra) fs.writeFileSync(path.join(dir, 'x.txt'), extra);
+      g('add', '-A'); g('commit', '-q', '-m', msg);
+      return g('rev-parse', 'HEAD');
+    };
+    const from = commit('0.1.0', '처음');
+    commit('0.1.1', '코덱스 일 (v0.1.1) (#3)');
+    commit('0.1.1', '버전 그대로', 'x');
+    const to = commit('0.1.2', '클로드 일 (#4)\n\n쓴 스킬: ui-check\n\nCo-Authored-By: Claude <noreply@anthropic.com>');
+    const list = releaseEntries(dir, from, to, 'o/r');
+    expect(list.map((e) => [e.version, e.agent, e.task, e.pr])).toEqual([
+      ['0.1.1', 'Codex', '코덱스 일', 'https://github.com/o/r/pull/3'],
+      ['0.1.2', 'Claude', '클로드 일', 'https://github.com/o/r/pull/4'],
+    ]);
+    expect(list[1].skills).toEqual(['ui-check']);
+    expect(releaseEntries(dir, from, 'main; rm -rf /', 'o/r')).toEqual([]);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+});

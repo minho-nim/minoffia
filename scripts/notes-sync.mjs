@@ -523,7 +523,9 @@ function main([cmd, notes, projectRaw, ...rest]) {
     }
   } else if (cmd === 'version') {
     const [entryFile] = rest;
-    writeVersion(notes, project, JSON.parse(fs.readFileSync(entryFile, 'utf8')));
+    // 칸 하나 또는 여러 개(운영 배포 한 번에 여러 버전이 들어갈 때)
+    const data = JSON.parse(fs.readFileSync(entryFile, 'utf8'));
+    for (const e of Array.isArray(data) ? data : [data]) writeVersion(notes, project, e);
   } else if (cmd === 'backfill') {
     const [dataFile] = rest;
     writeBackfill(notes, JSON.parse(fs.readFileSync(dataFile, 'utf8')));

@@ -90,8 +90,8 @@ const git = (dir, args) => {
   }
 };
 /** 커밋 목록(오래된 것부터): [{ sha, date, author, subject, body }] */
-function commits(dir, file) {
-  const raw = git(dir, ['log', '--reverse', '--date=short', '--format=%H%x1f%ad%x1f%an <%ae>%x1f%s%x1f%B%x1e', ...(file ? ['--', file] : [])]);
+function commits(dir, file, range = []) {
+  const raw = git(dir, ['log', ...range, '--reverse', '--date=short', '--format=%H%x1f%ad%x1f%an <%ae>%x1f%s%x1f%B%x1e', ...(file ? ['--', file] : [])]);
   return raw.split('\x1e').map((r) => r.trim()).filter(Boolean).map((r) => {
     const [sha, date, author, subject, body] = r.split('\x1f');
     return { sha, date, author, subject, body: body ?? '' };
@@ -137,6 +137,33 @@ export function projectVersions(dir) {
   });
 }
 
+const versionAt = (dir, ref) => {
+  try { return JSON.parse(git(dir, ['show', `${ref}:package.json`]) || '{}').version ?? ''; } catch { return ''; }
+};
+/**
+ * Actions '운영 배포(release)'로 낸 버전 칸(2026-12-11 소유자 "내 노트에 클로드가 안 들어 있다, 코덱스처럼 연결"):
+ * 앱의 배포 승인(서버 함수)만 버전 노트를 써서, 앱 밖 세션(Claude)이 낸 배포가 빠졌다.
+ * from 다음부터 to까지 main에 들어온 커밋 중 package.json 버전이 바뀐 것마다 칸 하나. 만든 AI·스킬·MCP는 커밋 본문에서.
+ */
+export function releaseEntries(dir, from, to, repo = '') {
+  if (!/^[0-9a-f]{7,40}$/i.test(to ?? '') || (from && !/^[0-9a-f]{7,40}$/i.test(from))) return [];
+  let prev = from ? versionAt(dir, from) : '';
+  const out = [];
+  for (const c of commits(dir, 'package.json', ['--first-parent', from ? `${from}..${to}` : to])) {
+    const v = versionAt(dir, c.sha);
+    if (!VER.test(v) || v === prev) continue;
+    prev = v;
+    const pr = (c.subject.match(/\(#(\d+)\)\s*$/) ?? [])[1];
+    const task = c.subject.replace(/\s*\(#\d+\)\s*$/, '').replace(/\s*\(v\d+\.\d+\.\d+[\w.-]*\)\s*$/, '').trim().slice(0, 120);
+    out.push({
+      version: v, date: c.date, task: task || `버전 ${v}`,
+      pr: pr && /^[\w.-]+\/[\w.-]+$/.test(repo) ? `https://github.com/${repo}/pull/${pr}` : '',
+      agent: agentOfCommit(c.author, c.body), skills: skillsOfCommit(c.body), mcp: mcpOfCommit(c.body, c.sha),
+    });
+  }
+  return out;
+}
+
 /** 저장소에 들어 있는 스킬(.agents/skills·.claude/skills) */
 export function installedSkills(dir) {
   const names = new Set();
@@ -152,7 +179,15 @@ export function repoFiles(dir) {
   return git(dir, ['ls-files']).split('\n').filter((f) => f && !/(^|\/)(node_modules|dist|build|vendor|\.git|coverage|\.next|\.turbo|\.cache)\//.test(f)).slice(0, 3000);
 }
 
-function main([projectsFile, skillsDir, outFile]) {
+function main([projectsFile, skillsDir, outFile, ...more]) {
+  // 사용: node scripts/notes-history.mjs release <저장소 폴더> <이전 release> <새 main> <out.json>
+  if (projectsFile === 'release') {
+    const [to, out] = more;
+    const list = releaseEntries(skillsDir, outFile, to, process.env.GITHUB_REPOSITORY ?? '');
+    fs.writeFileSync(out, JSON.stringify(list));
+    console.log(`배포에 든 버전 ${list.length}개: ${list.map((e) => `v${e.version} ${e.agent}`).join(', ')}`);
+    return;
+  }
   const projects = JSON.parse(fs.readFileSync(projectsFile, 'utf8'));
   const skills = [];
   for (const d of ['.claude/skills', '.agents/skills']) {
