@@ -3,7 +3,7 @@
 작업 전에 저장소 루트의 [CLAUDE.md](CLAUDE.md)를 읽고 공통 작업 규칙을 따른다. 공통 규칙은 CLAUDE.md에서만 관리한다.
 그다음 [현재 상태](docs/STATUS.md)를 읽고, 나머지 문서는 작업에 필요한 것만 연다.
 
-<!-- minoffia-rules v2 -->
+<!-- minoffia-rules v3 -->
 ## 미노피아 작업 규칙
 
 > 미노피아(MinLab AI Office)가 넣고 맞추는 칸이에요. 여기는 직접 고치지 말고 미노피아의 스킬 모음 저장소(rules/minoffia-rules.md)에서 고치세요.
@@ -20,7 +20,7 @@
 - 요청을 다 해결하는 가장 작은 변경만, 맡은 범위 파일만. 이미 있는 코드 → 표준 기능 → 설치된 라이브러리 순으로 쓴다.
 - 바꾼 것이 닿는 호출부·시험을 함께 고친다. 시험은 그대로 두고 코드를 고친다. 검증·오류 처리·보안·접근성은 유지하거나 강화한다.
 - 사용자 입력은 서버에서 검사하고 데이터로 다룬다(지시문과 섞지 않는다). Supabase 표는 RLS를 켜고 소유자 조건으로 연다.
-- 시작 전에 스킬 repo-map으로 이미 있는 것을 먼저 본다. 여러 파일을 고치면 code-graph, 버그면 debugging-and-error-recovery, 화면이면 ui-check, DB·로그인·권한이면 db-security-check를 따른다.
+- 시작 전에 스킬 repo-map으로 이미 있는 것을 먼저 본다. 여러 파일을 고치면 code-graph, 버그면 debugging-and-error-recovery, 새 앱·새 화면·화면 개선은 먼저 screen-context(PRODUCT.md 맥락 카드), 화면이면 ui-check, DB·로그인·권한이면 db-security-check를 따른다.
 - 알고 일부러 줄인 곳에는 `shortcut: <한계>, <언제 고칠지>` 주석을 남긴다.
 - 일을 마치면 결과 보고 직전에 스킬 session-log로 세션 기록을 옵시디언(50 기록/세션)에 남긴다. 미노피아 지시서(업무 ID가 있는 개발)로 일할 때는 빼고, 올리지 못하면 보고 끝에 노트를 붙인다.
 - 결과 요약 끝에 남은 문제(안 한 것·확인 못 한 것·위험)를 한두 줄로, 스킬을 따랐으면 "쓴 스킬: 이름1, 이름2", MCP(Supabase·Playwright 등 외부 연결 도구)를 실제로 썼으면 "쓴 MCP: 이름1, 이름2" 한 줄을 적는다(안 썼으면 적지 않는다).
