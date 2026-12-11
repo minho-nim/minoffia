@@ -123,7 +123,8 @@ Deno.serve(async (req) => {
       }).catch(() => undefined);
       // 화면 확인(v0.6.9): 미리보기 주소가 있으면 실제 미리보기·운영 화면을 찍어 승인 전에 보게 한다.
       // v0.7.25: 없으면 미노(Actions)가 결과 변경을 적용·빌드해 찍는다(kind build, 저장소가 없으면 함수가 거절)
-      const shots = fetch(`${env('SUPABASE_URL').replace(/\/$/, '')}/functions/v1/site-check`, {
+      // v0.8.51: 바뀐 것이 없는 결과는 찍을 새 화면이 없어 건너뛴다(Actions 분량 아끼기)
+      const shots = !String(saved.diff ?? '').trim() ? Promise.resolve(undefined) : fetch(`${env('SUPABASE_URL').replace(/\/$/, '')}/functions/v1/site-check`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${serviceKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ taskId: ticket.task_id, kind: saved.preview_url ? 'preview' : 'build', ownerId: ticket.owner_id, screen: text(r.screen, 200) }),

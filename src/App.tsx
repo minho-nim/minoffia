@@ -75,7 +75,7 @@ import { projectChanges } from './domain/fileTree';
 import { checkSmallTask, OFFICE_REPOS, smallPlanText } from './domain/smallTask';
 import { mentionedAssignee } from './domain/mention';
 import { maskSecrets } from './domain/maskSecrets';
-import { canApprove, deriveWorkflow, latestDeployment, latestPrCheck, officeStatus, prCheckPasses, resultWithoutBranch, sha256Hex } from './domain/workflow';
+import { canApprove, canCloseNoChange, deriveWorkflow, latestDeployment, latestPrCheck, officeStatus, prCheckPasses, resultNoChange, resultWithoutBranch, sha256Hex } from './domain/workflow';
 import type { AgentAssignment, Approval, PmPlan } from './domain/workflow-types';
 import { EMPTY_WORKFLOW, STAGE_LABEL } from './domain/workflow-types';
 import { dispatchClaude } from './lib/dispatch';
@@ -1559,7 +1559,8 @@ export function App() {
           // v0.6.29(소유자 "PC 전에 더 해둘 것"): Gemini·Claude·Codex 자동 결과 모두 GitHub Actions가 PR을 연다(한 길).
           // Claude·Codex는 승인된 diff를 그대로 기본 브랜치에 적용해 작업 브랜치로 올린다(세션의 push 권한과 상관없이).
           const auto = r && ['gemini_actions_auto', 'claude_session_auto', 'claude_manual', 'codex_linear_auto'].includes(r.source);
-          if (r && auto && repo) {
+          // v0.8.51: 바뀐 것이 없는 결과는 올릴 것이 없다(PR을 열지 않음)
+          if (r && auto && repo && !resultNoChange(r)) {
             const tool = r.source === 'gemini_actions_auto' ? 'gemini' : r.source === 'codex_linear_auto' ? 'codex' : 'claude';
             const branch = codexBranch(task, r.workItemId, tool);
             try {
@@ -1574,7 +1575,7 @@ export function App() {
         }
       }
       // 소유자 결정(2026-10-30): 배포 승인 = 배포. 승인 뒤 바로 서버가 병합·release 앞당기기를 한다(v0.4.20).
-      if (ok && gate === 'C' && decision === 'approved' && store.mode === 'supabase') await workflowActions.deploy?.(task);
+      if (ok && gate === 'C' && decision === 'approved' && store.mode === 'supabase' && scope.no_change !== true) await workflowActions.deploy?.(task);
       // 소유자 결정(2026-10-30): 기획 승인 한 번이면 PM 전송까지, Gemini 초안에 수정 요청하면 Gemini가 다시 쓴다.
       if (ok && gate === 'A' && store.mode === 'supabase') {
         const spec = snap.workflow.specs.find((x) => x.taskId === task.id && x.revision === revision);
@@ -1582,6 +1583,19 @@ export function App() {
         if (decision === 'rejected' && spec?.planner === 'gemini_draft') await draftSpec(task.id);
       }
       return ok;
+    },
+    // v0.8.51 바꿀 것 없음으로 끝내기(소유자 "점검만 하고 고칠 게 없던 업무도 완료야"): 결과 승인(B)과 배포 승인(C)을
+    // 'no_change'로 함께 기록한다(감사 기록 유지). PR·배포는 하지 않는다. DB 트리거(0074)도 같은 규칙으로 막는다.
+    closeNoChange: async (task) => {
+      const view = deriveWorkflow(task, snap.workflow);
+      const check = canCloseNoChange(view);
+      if (!check.ok || !view.result) {
+        say('error', check.ok ? '검토할 결과 패키지가 없습니다.' : check.reason);
+        return false;
+      }
+      const r = view.result;
+      const ok = await workflowActions.decide(task, 'B', r.revision, 'approved', '', { result_sha256: r.sha256, no_change: true });
+      return ok && workflowActions.decide(task, 'C', r.revision, 'approved', '', { no_change: true });
     },
     approvePrototype: (task) =>
       step(

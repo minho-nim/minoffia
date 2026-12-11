@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Task } from './types';
-import { canApprove, deriveWorkflow, officeStatus, prCheckPasses } from './workflow';
+import { canApprove, canCloseNoChange, deriveWorkflow, officeStatus, prCheckPasses } from './workflow';
 import type { Approval, PmPlan, WorkflowData } from './workflow-types';
 import { EMPTY_WORKFLOW } from './workflow-types';
 
@@ -71,7 +71,7 @@ describe('deriveWorkflow', () => {
   it('실행 기록 → 개발 중, 결과 → B 대기, B → C 대기, C → 완료', () => {
     const base = { specs: [spec(1)], plans: [plan(1, 1)] };
     expect(deriveWorkflow(task, data({ ...base, approvals: [ok('A', 1), ok('E', 1, 'W1')], assignments: [assignment(1, 'started')] })).stage).toBe('executing');
-    const result = { id: 'r1', taskId: 't1', revision: 1, planRevision: 1, workItemId: 'W1', source: 'manual' as const, summary: '', diff: '', testLog: '', remainingIssues: '', sha256: '', createdAt: '' };
+    const result = { id: 'r1', taskId: 't1', revision: 1, planRevision: 1, workItemId: 'W1', source: 'manual' as const, summary: '', diff: 'diff --git a/x b/x', testLog: '', remainingIssues: '', sha256: '', createdAt: '' };
     const withResult = data({ ...base, results: [result], approvals: [ok('A', 1)] });
     const v1 = deriveWorkflow(task, withResult);
     expect(v1.stage).toBe('github_approval_pending');
@@ -83,7 +83,7 @@ describe('deriveWorkflow', () => {
   });
 
   it('새 결과가 오면 이전 B 승인으로 배포할 수 없다', () => {
-    const r = (revision: number) => ({ id: `r${revision}`, taskId: 't1', revision, planRevision: 1, workItemId: '', source: 'manual' as const, summary: '', diff: '', testLog: '', remainingIssues: '', sha256: '', createdAt: '' });
+    const r = (revision: number) => ({ id: `r${revision}`, taskId: 't1', revision, planRevision: 1, workItemId: '', source: 'manual' as const, summary: '', diff: 'diff --git a/x b/x', testLog: '', remainingIssues: '', sha256: '', createdAt: '' });
     const v = deriveWorkflow(task, data({ specs: [spec(1)], approvals: [ok('A', 1), ok('B', 1)], results: [r(1), r(2)] }));
     expect(v.bApproved).toBe(false);
     expect(canApprove(v, 'C').ok).toBe(false);
@@ -102,7 +102,7 @@ describe('officeStatus', () => {
 });
 
 describe('수정 루프', () => {
-  const result = (revision: number) => ({ id: `r${revision}`, taskId: 't1', revision, planRevision: revision, workItemId: '', source: 'manual' as const, summary: '', diff: '', testLog: '', remainingIssues: '', sha256: '', createdAt: '' });
+  const result = (revision: number) => ({ id: `r${revision}`, taskId: 't1', revision, planRevision: revision, workItemId: '', source: 'manual' as const, summary: '', diff: 'diff --git a/x b/x', testLog: '', remainingIssues: '', sha256: '', createdAt: '' });
   const rejectA = (revision: number, feedback: string): Approval => ({ ...ok('A', revision), id: `xA${revision}`, decision: 'rejected', scope: { feedback }, createdAt: '2026-10-29T10:00:00Z' });
 
   it('A에서 수정 요청하면 ChatGPT 재기획(planning)으로 돌아가고 내용을 기억한다', () => {
@@ -190,5 +190,35 @@ describe('배포 승인 조건(v0.4.5): 병합은 배포 승인 뒤 서버가 �
     expect(prCheckPasses(check('success', 'closed', false))).toBe(false);
     expect(prCheckPasses(check('pending', 'open', false))).toBe(false);
     expect(prCheckPasses(null)).toBe(false);
+  });
+});
+
+describe('바꿀 것 없음으로 끝내기(v0.8.51)', () => {
+  const base = { specs: [spec(1)], plans: [plan(1, 1)] };
+  const result = (diff: string) => ({ id: 'r1', taskId: 't1', revision: 1, planRevision: 1, workItemId: 'W1', source: 'claude_session_auto' as const, summary: '점검만', diff, testLog: '', remainingIssues: '', sha256: '', createdAt: '' });
+
+  it('바뀐 것이 없는 결과는 결과 승인(PR 열기) 대신 끝내기만 된다', () => {
+    const v = deriveWorkflow(task, data({ ...base, results: [result('  ')], approvals: [ok('A', 1)] }));
+    expect(v.stage).toBe('github_approval_pending');
+    expect(canApprove(v, 'B').ok).toBe(false);
+    expect(canCloseNoChange(v).ok).toBe(true);
+  });
+
+  it('바뀐 것이 있는 결과는 끝내기 대신 결과 승인', () => {
+    const v = deriveWorkflow(task, data({ ...base, results: [result('diff --git a/x b/x')], approvals: [ok('A', 1)] }));
+    expect(canApprove(v, 'B').ok).toBe(true);
+    expect(canCloseNoChange(v).ok).toBe(false);
+  });
+
+  it('B·C(no_change)를 기록하면 PR 없이 완료', () => {
+    const v = deriveWorkflow(task, data({ ...base, results: [result('')], approvals: [ok('A', 1), ok('B', 1), ok('C', 1)] }));
+    expect(v.stage).toBe('completed');
+    expect(canCloseNoChange(v).ok).toBe(false);
+  });
+
+  it('다른 작업이 아직 돌면 기다린다', () => {
+    const running = { id: 'as2', taskId: 't1', planRevision: 1, workItemId: 'W2', title: '', assignee: 'codex' as const, executionMode: 'codex_cloud' as const, dispatchStatus: 'started' as const, statusSource: 'none' as const, providerExecutionId: null, providerTaskUrl: null, actualProviderStatus: '', startedAt: null, lastVerifiedAt: null, updatedAt: '' };
+    const v = deriveWorkflow(task, data({ ...base, results: [result('')], approvals: [ok('A', 1)], assignments: [running] }));
+    expect(canCloseNoChange(v).ok).toBe(false);
   });
 });
