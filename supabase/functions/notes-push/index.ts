@@ -3,7 +3,7 @@
 // 자동 노트 자리(업무·채팅·위키·데일리)만 쓰고 '내 메모/'와 다른 파일은 건드리지 않는다(notePaths.ts). 같은 내용이면 커밋하지 않는다.
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { checkFiles } from './notePaths.ts';
-import { mapLinks, skipPath, vaultPath } from './vault.ts';
+import { dropSkippedLinks, mapLinks, skipPath, vaultPath } from './vault.ts';
 import { DIGEST_DIR, DIGEST_SYSTEM, GONE_WARN, MAX_DIGEST_SOURCES, tocVault, digestNotes, digestPrompt, lintVault, parseNote, type IndexedNote } from './wiki.ts';
 
 const env = (key: string) => (Deno.env.get(key) ?? '').trim();
@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
   const keep = files.filter((f) => !skipPath(f.path));
   if (!keep.length) return reply(200, { ok: true, changed: 0, files: 0, skipped: files.length });
   const done = await commit(
-    keep.map((f) => ({ path: vaultPath(f.path), content: f.path.endsWith('.md') ? mapLinks(f.content) : f.content })),
+    keep.map((f) => ({ path: vaultPath(f.path), content: f.path.endsWith('.md') ? mapLinks(dropSkippedLinks(f.content)) : f.content })),
     `세컨드 브레인: 노트 ${keep.length}개`,
   );
   if (done instanceof Response) return done;

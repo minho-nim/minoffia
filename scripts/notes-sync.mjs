@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ARCHIVE, AREAS, BOARDS, INBOX, KNOWLEDGE, LOGS, PROJECTS, SHARED_DIRS, SOURCES, SUB_PROJECTS, WIKI_SKIP, canonicalProject, mapLinks, projectDir } from './vaultLayout.mjs';
+import { ARCHIVE, AREAS, BOARDS, INBOX, KNOWLEDGE, LOGS, PROJECTS, SHARED_DIRS, SOURCES, SUB_PROJECTS, WIKI_SKIP, canonicalProject, dropSkippedLinks, mapLinks, projectDir } from './vaultLayout.mjs';
 /** 다른 프로젝트 아래 둔 프로젝트의 윗 폴더 이름(지우지 않게) */
 const SUB_PROJECTS_DIRS = Object.fromEntries(Object.entries(SUB_PROJECTS).map(([k, v]) => [k, v.split('/')[0]]));
 
@@ -475,7 +475,7 @@ function writeVersion(notes, project, entry) {
 
 /** 노트를 쓸 때 경로 링크를 새 구조로(v0.8.20) */
 function writeOut(file, text) {
-  fs.writeFileSync(file, typeof text === 'string' && String(file).endsWith('.md') ? mapLinks(text) : text);
+  fs.writeFileSync(file, typeof text === 'string' && String(file).endsWith('.md') ? mapLinks(dropSkippedLinks(text)) : text);
 }
 const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '');
 const copyIf = (from, to) => from && fs.existsSync(from) && fs.copyFileSync(from, to);
