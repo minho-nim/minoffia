@@ -2498,7 +2498,7 @@ export function App() {
           {!officeOpen && <FlowTail workflow={snap.workflow} />}
           <button type="button" className="office-dock-btn office-dock-face" aria-label={`사무실 열기${workingNow ? ` (${workingNow}명 일하는 중)` : ''}`} onClick={() => setOfficeOpen(true)}>
             {miniFace ? <img src={miniFace} alt="" /> : '사무실'}
-            {workingNow > 0 && <span className="office-dock-live" aria-hidden="true" />}
+            {/* v0.8.56 소유자 "얼굴만 보이게": 파란 점은 빼고, 누가 일하는지는 옆 말 꼬리·버튼 이름(n명 일하는 중)으로 */}
           </button>
           </span>
         )}
