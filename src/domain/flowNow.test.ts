@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_WORKFLOW } from './workflow-types';
-import { flowNow } from './flowNow';
+import { flowNow, flowShort } from './flowNow';
 
 describe('지금 주고받는 장면(v0.7.62)', () => {
   it('웹 조사: 찾는 중이면 Tavily 칸, 쓰는 중이면 Gemini 칸', () => {
@@ -16,5 +16,12 @@ describe('지금 주고받는 장면(v0.7.62)', () => {
     } as never;
     expect(flowNow(wf, null)).toMatchObject({ steps: ['codex', 'claude'], active: 0 });
     expect(flowNow(EMPTY_WORKFLOW, null)).toBeNull();
+  });
+
+  it('얼굴 버튼 옆 짧은 말(v0.8.55)', () => {
+    const name = (id: string) => ({ codex: 'Codex', claude: 'Claude' } as Record<string, string>)[id] ?? id;
+    expect(flowShort(['search', 'firecrawl', 'studioA'], true, name)).toBe('웹 조사 중');
+    expect(flowShort(['claude', 'codex'], false, name)).toBe('Claude → Codex 넘김');
+    expect(flowShort([], false, name)).toBe('');
   });
 });

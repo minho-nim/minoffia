@@ -1,7 +1,7 @@
 // 업무 = 대화 한 줄기(v0.8.49, 소유자 "코덱스 느낌 시안 A" 조각 2): 업무를 고르면 처음 요청 → 한 일(접힘) → 내 차례 카드가
 // 대화처럼 이어진다. 모든 버튼이 있는 업무 카드(진행 단계)는 그대로 아래에 둔다(규칙·승인 게이트는 지금과 같음).
-import { useState, type ReactNode } from 'react';
-import { threadSteps } from '../domain/threadSteps';
+import { Fragment, useState, type ReactNode } from 'react';
+import { dayDivider, isSystemStep, threadSteps } from '../domain/threadSteps';
 import { timelineTime, type TimelineEvent } from '../domain/timeline';
 import type { MyTurn } from '../domain/myTurn';
 import type { Task } from '../domain/types';
@@ -18,7 +18,7 @@ function Face({ who }: { who: string }) {
 
 const QUICK_LABEL: Record<'A' | 'B' | 'C', string> = { A: '기획 승인', B: '올리기 승인', C: '배포 승인' };
 
-export function TaskThread({ task, projectName, stageLabel, events, turn, onQuick, onJump, onBack, onOffice, onSend, jumpKey = 0, side, children }: {
+export function TaskThread({ task, projectName, stageLabel, events, turn, onQuick, onJump, onBack, onOffice, onSend, jumpKey = 0, side, officeTail, children }: {
   task: Task;
   projectName: string;
   stageLabel: string;
@@ -36,6 +36,8 @@ export function TaskThread({ task, projectName, stageLabel, events, turn, onQuic
   jumpKey?: number;
   /** 오른쪽 상태 칸(넓은 화면은 기둥, 휴대폰은 '상태 보기' 시트) */
   side?: ReactNode;
+  /** '사무실 보기' 옆 짧은 말(넓은 화면, v0.8.55): 지금 주고받는 일 */
+  officeTail?: ReactNode;
   children: ReactNode;
 }) {
   const steps = threadSteps(events);
@@ -58,6 +60,7 @@ export function TaskThread({ task, projectName, stageLabel, events, turn, onQuic
           <h2>{task.title}</h2>
           <span className="muted small">{projectName} · {stageLabel}</span>
         </div>
+        {officeTail}
         <button type="button" className="thread-office" aria-haspopup="dialog" onClick={onOffice}>사무실 보기</button>
         {side && <button type="button" className="thread-side-btn" aria-expanded={sideOpen} onClick={() => setSideOpen((v) => !v)}>상태{turn?.quick ? ` ${({ A: '①', B: '②', C: '③' } as const)[turn.quick]}` : ''}</button>}
       </header>
@@ -67,26 +70,47 @@ export function TaskThread({ task, projectName, stageLabel, events, turn, onQuic
             <p>{request}</p>
           </li>
         )}
-        {steps.map((s, i) => (
-          <li key={`${s.at}-${i}`} className={`thread-step is-${s.kind} tone-${s.tone}`}>
-            <Face who={s.who} />
-            <div className="thread-step-body">
-            {s.children.length > 1 ? (
-              <details>
-                <summary>{s.who} · {s.children.length}개 · {timelineTime(s.at)} ›</summary>
-                <ul>
-                  {s.children.slice(0, -1).map((c, j) => (
-                    <li key={j}>{c.text}</li>
-                  ))}
-                </ul>
-              </details>
-            ) : (
-              <span className="who">{s.who} · {timelineTime(s.at)}</span>
-            )}
-            <p className="last">{s.title}</p>
-            </div>
-          </li>
-        ))}
+        {steps.map((s, i) => {
+          // 메신저처럼(v0.8.55 소유자 "채팅에 나는 오른쪽"): 나는 오른쪽 말풍선, AI는 왼쪽 얼굴·이름, 승인·자동 기록은 가운데 알림
+          const day = dayDivider(s.at, i ? steps[i - 1].at : null);
+          const sys = isSystemStep(s);
+          const when = timelineTime(s.at);
+          return (
+            <Fragment key={`${s.at}-${i}`}>
+              {day && <li className="thread-day" aria-label={day}><span>{day}</span></li>}
+              {sys ? (
+                <li className={`thread-sys tone-${s.tone}`}>{s.who} · {s.title} · <time dateTime={s.at}>{when}</time></li>
+              ) : s.kind === 'me' ? (
+                <li className="thread-me">
+                  <span className="sr-only">나:</span>
+                  <p className="thread-bub">{s.title}</p>
+                  <time className="thread-time" dateTime={s.at}>{when}</time>
+                </li>
+              ) : (
+                <li className={`thread-step is-ai tone-${s.tone}`}>
+                  <Face who={s.who} />
+                  <div className="thread-step-body">
+                    <span className="who">{s.who}</span>
+                    {s.children.length > 1 && (
+                      <details>
+                        <summary>한 일 {s.children.length - 1}개 더 보기 ›</summary>
+                        <ul>
+                          {s.children.slice(0, -1).map((c, j) => (
+                            <li key={j}>{c.text}</li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+                    <span className="thread-bub-row">
+                      <p className="thread-bub last">{s.title}</p>
+                      <time className="thread-time" dateTime={s.at}>{when}</time>
+                    </span>
+                  </div>
+                </li>
+              )}
+            </Fragment>
+          );
+        })}
         {!steps.length && <li className="thread-step muted">아직 기록이 없어요. PM이 기획서를 쓰면 여기에 이어져요.</li>}
         {turn && (
           <li className={`thread-turn${turn.alert ? ' is-alert' : ''}`}>

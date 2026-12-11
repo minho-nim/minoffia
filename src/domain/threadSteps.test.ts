@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { threadSteps } from './threadSteps';
+import { dayDivider, isSystemStep, threadSteps } from './threadSteps';
 import type { TimelineEvent } from './timeline';
 
 const ev = (at: string, text: string, who?: string, tone: TimelineEvent['tone'] = 'info'): TimelineEvent => ({ at, text, tone, ...(who ? { who } : {}) });
@@ -29,5 +29,17 @@ describe('threadSteps', () => {
 
   it('기록이 없으면 빈 목록', () => {
     expect(threadSteps([])).toEqual([]);
+  });
+
+  it('내 승인·반려와 자동 기록은 가운데 알림, 내 말은 말풍선', () => {
+    const s = threadSteps([ev('1', '기획서 v1', '나'), ev('2', '✓ 기획 승인', '나', 'turn'), ev('3', '올리기 승인 반려', '나', 'bad'), ev('4', '넘겨주기: Claude → Codex', '자동'), ev('5', '결과 v1 도착', 'Codex')]);
+    expect(s.map(isSystemStep)).toEqual([false, true, true, true, false]);
+  });
+
+  it('한국 날짜가 바뀔 때만 날짜 구분을 넣는다', () => {
+    expect(dayDivider('2026-12-11T13:00:00Z', null)).toBe('12월 11일 금요일');
+    expect(dayDivider('2026-12-11T14:00:00Z', '2026-12-11T13:00:00Z')).toBeNull();
+    expect(dayDivider('2026-12-11T15:10:00Z', '2026-12-11T14:50:00Z')).toBe('12월 12일 토요일');
+    expect(dayDivider('잘못된 시각', null)).toBeNull();
   });
 });

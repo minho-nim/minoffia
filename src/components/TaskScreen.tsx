@@ -10,6 +10,7 @@ import { taskTimeline } from '../domain/timeline';
 import type { Project, Snapshot, Task } from '../domain/types';
 import { runsToday } from '../domain/usage';
 import { deriveWorkflow } from '../domain/workflow';
+import { FlowTail } from './FlowStrip';
 import { STAGE_LABEL } from '../domain/workflow-types';
 import { StatusPane } from './StatusPane';
 import { SubtaskMap } from './SubtaskMap';
@@ -74,6 +75,7 @@ export function TaskScreen({ task: t, snap, project, turn, jumpKey, card, onQuic
         onJump={onJump}
         onBack={onBack}
         onOffice={onOffice}
+        officeTail={<FlowTail workflow={snap.workflow} />}
         jumpKey={jumpKey}
         side={side}
         onSend={onSend}

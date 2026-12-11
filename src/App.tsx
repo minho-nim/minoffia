@@ -4,7 +4,7 @@ import { withBaseRules } from './domain/baseRules';
 import { TeamPanel } from './components/TeamPanel';
 import { TurnMenu } from './components/TurnMenu';
 import { ThemeToggle } from './components/ThemeToggle';
-import { FlowStrip } from './components/FlowStrip';
+import { FlowStrip, FlowTail } from './components/FlowStrip';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AgentRoster, ReviewLog } from './components/AgentPanel';
@@ -754,6 +754,7 @@ export function App() {
   };
   /** 얇은 머리 보이기(큰 머리가 화면 밖일 때) */
   const [barOn, setBarOn] = useState(false);
+  const [acctOpen, setAcctOpen] = useState(false);
   /** 펼친 업무 카드(v0.4.21): 기본은 접힘(한 줄), 누르거나 다른 곳에서 업무로 오면 펼친다 */
   const [openCards, setOpenCards] = useState<Set<string>>(() => new Set());
   /** 업무 카드의 어느 칸으로 갈지(내 차례 '보기'·카드의 ?표시, v0.4.86) */
@@ -2428,6 +2429,11 @@ export function App() {
       )}
       {officeOpen && (
         <FormPopup wide title="사무실" onClose={() => { setOfficeOpen(false); setOfficePick(null); }}>
+          {/* v0.8.55 소유자 '다시 생각한 방법': 예전 위 띠의 '지금 주고받는 장면'을 사무실 창 맨 위 줄로 */}
+          <div className="office-flow">
+            <FlowStrip workflow={snap.workflow} withLabel />
+            <span className="office-flow-idle">지금 주고받는 일은 없어요</span>
+          </div>
           <OfficeView
             lamps={serviceLamps(snap.workflow, snap.aiCalls ?? [], store.mode === 'supabase')}
             tasks={snap.tasks}
@@ -2489,6 +2495,7 @@ export function App() {
         {(
           <span className={`office-dock${dockTucked ? ' is-tucked' : ''}`}>
           {/* v0.8.54 소유자 "사무실이랑 아래 점 때문에 어색": 펼치는 '…' 메뉴 대신 미노 얼굴 하나. 누르면 사무실(안에 대시보드·결과물·역할·클라우드) */}
+          {!officeOpen && <FlowTail workflow={snap.workflow} />}
           <button type="button" className="office-dock-btn office-dock-face" aria-label={`사무실 열기${workingNow ? ` (${workingNow}명 일하는 중)` : ''}`} onClick={() => setOfficeOpen(true)}>
             {miniFace ? <img src={miniFace} alt="" /> : '사무실'}
             {workingNow > 0 && <span className="office-dock-live" aria-hidden="true" />}
@@ -2534,7 +2541,16 @@ export function App() {
           footer={
             <>
               <span className="lnav-avatar" aria-hidden>{meInitial}</span>
-              <span className="lnav-who">{store.mode === 'local' ? (trying ? '데모판 · 예시 데이터' : '로컬 데모') : '소유자 · 승인만'}</span>
+              {/* v0.8.55 소유자: 머리에서 빠진 이메일은 계정 줄을 누르면 보인다 */}
+              <button type="button" className="lnav-who" aria-expanded={acctOpen} aria-controls="lnav-acct" onClick={() => setAcctOpen((v) => !v)}>
+                {store.mode === 'local' ? (trying ? '데모판 · 예시 데이터' : '로컬 데모') : '소유자 · 승인만'}
+              </button>
+              {acctOpen && (
+                <span id="lnav-acct" className="lnav-acct" role="status">
+                  <small>로그인한 계정</small>
+                  <b>{store.mode === 'local' ? '로그인 없이 쓰는 중(이 기기에만 저장)' : (session?.user.email ?? '확인 못 함')}</b>
+                </span>
+              )}
               <span className="lnav-foot-btns">
                 <button type="button" onClick={() => setDashOpen(true)}>대시보드</button>
                 <button type="button" onClick={() => setResultsOpen(true)}>결과물</button>
@@ -2593,6 +2609,7 @@ export function App() {
                   ? `${chatProjectId ? workChatTitle(snap.projects.find((p) => p.id === chatProjectId), snap.tasks) : '예전 기본 대화'}`
                   : `${botCurrent.projectId ? `${snap.projects.find((p) => p.id === botCurrent.projectId)?.name ?? ''} · ` : ''}${chatTitle}`}
               </b>
+<FlowTail workflow={snap.workflow} />
               <button type="button" className="btn btn-small btn-ghost" aria-haspopup="dialog" onClick={() => setOfficeOpen(true)}>사무실 보기</button>
               <button type="button" className="btn btn-small btn-ghost" onClick={() => openBot(null, chatMode === 'work' ? chatProjectId : botCurrent.projectId)}>
                 새 대화
