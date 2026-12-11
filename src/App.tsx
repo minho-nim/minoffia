@@ -6,7 +6,7 @@ import { TurnMenu } from './components/TurnMenu';
 import { ThemeToggle } from './components/ThemeToggle';
 import { FlowStrip } from './components/FlowStrip';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AgentRoster, ReviewLog } from './components/AgentPanel';
 import { DevlogPanel } from './components/DevlogPanel';
 import { ProjectHistory } from './components/ProjectHistory';
@@ -20,7 +20,8 @@ import { orderProjects } from './domain/projectOrder';
 import { LeftNav, MobileBar } from './components/LeftNav';
 import { TaskThread } from './components/TaskThread';
 import { StatusPane } from './components/StatusPane';
-import { changeTotals, gateRows, skillCountsByProject, subTaskRows, usedMcp } from './domain/statusPane';
+import { SubtaskMap } from './components/SubtaskMap';
+import { changeTotals, gateRows, inboxRows, skillCountsByProject, subTaskRows, usedMcp } from './domain/statusPane';
 import { taskTimeline } from './domain/timeline';
 import { TaskBoard } from './components/TaskBoard';
 import { SkillsPanel } from './components/SkillsPanel';
@@ -200,6 +201,8 @@ export function App() {
   // 휴대폰 첫 화면은 업무 목록(v0.8.50 소유자 결정), 넓은 화면은 대화
   const [tab, setTab] = useState<Tab>(() => (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 1039px)').matches ? 'tasks' : 'chat'));
   const [mMenu, setMMenu] = useState(false);
+  // 하위 작업 지도(조각 4)를 연 업무
+  const [mapTask, setMapTask] = useState<string | null>(null);
   // v0.7.76 소유자 "대화를 제외한 탭은 탭 이동한 뒤에는 맨 위가 보여야": 탭을 옮기면 맨 위부터(대화는 그대로 아래 대화가 보이게).
   // 특정 업무·프로젝트로 가는 이동은 그 뒤에 따로 내려 준다(setTimeout으로 나중에 실행되어 이것보다 우선)
   const firstTab = useRef(true);
@@ -2281,6 +2284,7 @@ export function App() {
         changes={result?.diff ? changeTotals(result.diff) : null}
         prUrl={pr?.prUrl && /^https:\/\/github\.com\//.test(pr.prUrl) ? pr.prUrl : null}
         bApproved={view.bApproved}
+        onMap={() => setMapTask(t.id)}
       />
     );
   };
@@ -2826,8 +2830,8 @@ export function App() {
             const t = focusTask;
             const it = turns.find((x) => x.taskId === t.id);
             return (
+              <Fragment key={t.id}>
               <TaskThread
-                key={t.id}
                 task={t}
                 projectName={projectById.get(t.projectId)?.name ?? ''}
                 stageLabel={STAGE_LABEL[deriveWorkflow(t, snap.workflow).stage]}
@@ -2847,6 +2851,20 @@ export function App() {
               >
                 {renderTaskCard(t)}
               </TaskThread>
+              {mapTask === t.id && (() => {
+                const v = deriveWorkflow(t, snap.workflow);
+                const subs = subTaskRows(v);
+                return (
+                  <SubtaskMap
+                    title={t.title}
+                    stageLabel={STAGE_LABEL[v.stage]}
+                    subs={subs}
+                    inbox={inboxRows(subs, snap.workflow.results.filter((r) => r.taskId === t.id), v.plan?.planRevision ?? null)}
+                    onClose={() => setMapTask(null)}
+                  />
+                );
+              })()}
+              </Fragment>
             );
           })()}
           {tab === 'tasks' && !focusTask && (

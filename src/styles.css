@@ -9097,3 +9097,44 @@ html.popup-open .project-sections > details[open] * {
 @media (min-width: 1040px) {
   .lnav-fab { display: none; }
 }
+
+/* 하위 작업 지도 + 결과 인박스(v0.8.50, 시안 B 조각 4) */
+.spane-sub.is-head { margin-top: 0; align-items: baseline; }
+.smap-back { position: fixed; inset: 0; z-index: 500; background: rgba(20, 18, 15, 0.35); display: grid; place-items: center; padding: 24px; box-sizing: border-box; }
+.smap {
+  width: min(1180px, 100%); max-height: 100%; overflow: auto; box-sizing: border-box; background: var(--surface); color: var(--ink);
+  border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25); font-size: 14px;
+}
+.smap-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-end; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.smap-head h2 { margin: 6px 0 4px; font-size: 20px; font-family: var(--font-body); }
+.smap-head p { margin: 0; color: var(--muted); font-size: 13px; }
+.smap-close { border: 0; background: none; padding: 0; font: inherit; font-size: 13px; color: var(--accent); cursor: pointer; }
+.smap-legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.smap-legend .is-x { color: var(--sa-bad); }
+.smap-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.smap-flow { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.smap-parent { display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--surface-2); max-width: 420px; }
+.smap-wall { margin: 0; align-self: flex-start; font-size: 12px; color: var(--sa-bad); border: 1px dashed color-mix(in srgb, var(--sa-bad) 50%, transparent); border-radius: 999px; padding: 4px 12px; }
+.smap-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.smap-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.smap-card.is-running { border-color: var(--sa-run); }
+.smap-card.is-done { border-color: color-mix(in srgb, var(--sa-ok) 60%, var(--line)); }
+.smap-card.is-waiting, .smap-card.is-todo { border-style: dashed; }
+.smap-card.is-stuck { border-color: var(--sa-bad); }
+.smap-card-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; min-width: 0; }
+.smap-card-top > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.smap-card-top > :last-child { flex: none; font-size: 12px; }
+.smap-card.is-done .smap-card-top > :last-child, .smap-inrow .is-ok { color: var(--sa-ok); }
+.smap-card.is-running .smap-card-top > :last-child { color: var(--sa-run); }
+.smap-card.is-stuck .smap-card-top > :last-child { color: var(--sa-bad); font-weight: 700; }
+.smap-card.is-waiting .smap-card-top > :last-child, .smap-card.is-todo .smap-card-top > :last-child { color: var(--muted); }
+.smap-faint { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.smap-inbox { display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--surface-2); min-width: 0; }
+.smap-inrow { display: flex; flex-direction: column; gap: 3px; border-top: 1px solid var(--line); padding-top: 9px; }
+.smap-end { margin: 4px 0 0; font-size: 13px; }
+@media (max-width: 1039px) {
+  .smap-back { padding: 0; place-items: stretch; }
+  .smap { border-radius: 0; padding: 16px; max-height: none; height: 100%; }
+  .smap-body { grid-template-columns: minmax(0, 1fr); }
+  .smap-cards { grid-template-columns: minmax(0, 1fr); }
+}
