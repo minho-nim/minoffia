@@ -94,4 +94,18 @@ describe('보내지 않는 프로젝트로 가는 링크 줄 빼기(v0.8.46)', (
     expect(ts.dropSkippedLinks(note)).toBe(want);
     expect(js.dropSkippedLinks(note)).toBe(want);
   });
+  it('보통 문장은 지우지 않고 링크만 글자로 바꾸며, 그림 넣기(!)도 같이 뺀다(v0.8.47 코드 리뷰)', () => {
+    const note = [
+      '오늘 [[테스트Repo/업무/x|시험 업무]]로 시험한 뒤 배포 준비를 마쳤다',
+      '참고: [[TestRepo/업무 목록\\|업무]]와 [[MINIGLASS/지식]]',
+      '- 그림: ![[테스트Repo/업무/a.png]] · [[미노피아/업무/b|b]]',
+    ].join('\n');
+    const want = [
+      '오늘 시험 업무로 시험한 뒤 배포 준비를 마쳤다',
+      '참고: 업무와 지식',
+      '- 그림: [[미노피아/업무/b|b]]',
+    ].join('\n');
+    expect(ts.dropSkippedLinks(note)).toBe(want);
+    expect(js.dropSkippedLinks(note)).toBe(want);
+  });
 });
