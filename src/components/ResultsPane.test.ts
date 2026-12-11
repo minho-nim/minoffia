@@ -15,7 +15,7 @@ it('승인할 수 있는 결과만 내 차례로 센다', () => {
     workItemId: '', scope: {}, actor: 'owner', createdAt: task.createdAt,
   });
   const render = () => renderToStaticMarkup(createElement(ResultsPane, {snap, onTask: () => undefined}));
-  snap.workflow.results.push({ id: 'r', taskId, revision: 1, planRevision: 1, workItemId: 'W1', source: 'manual', summary: '완료', diff: '', testLog: '', remainingIssues: '', sha256: '', createdAt: task.createdAt });
+  snap.workflow.results.push({ id: 'r', taskId, revision: 1, planRevision: 1, workItemId: 'W1', source: 'manual', summary: '완료', diff: 'diff --git a/x b/x', testLog: '', remainingIssues: '', sha256: '', createdAt: task.createdAt });
   approve('A');
   expect(render()).toContain('올리기 승인 차례');
   expect(render()).toContain('내 차례 1');

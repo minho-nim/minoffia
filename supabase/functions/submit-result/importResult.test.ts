@@ -11,8 +11,8 @@ describe('서버에서 결과 바로 받기(v0.5.90)', () => {
     expect(importDecision(base)).toBe('import');
     expect(importDecision({ ...base, assignment: { ...base.assignment!, assignee: 'claude', execution_mode: 'manual_handoff' } })).toBe('import');
   });
-  it('바뀐 것이 없으면 작업을 중단으로', () => {
-    expect(importDecision({ ...base, diff: '  ' })).toBe('failed');
+  it('바뀐 것이 없어도 결과로 옮긴다(v0.8.48: 소유자가 바꿀 것 없음으로 끝내거나 수정 요청)', () => {
+    expect(importDecision({ ...base, diff: '  ' })).toBe('import');
   });
   it('애매하면 앱에 맡긴다', () => {
     expect(importDecision({ ...base, assignment: null })).toBe('skip');

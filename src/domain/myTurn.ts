@@ -4,7 +4,7 @@
  * 사무실 말풍선의 ?와 같은 기준이다. 바로 끝낼 수 있는 승인(A·B)은 quick으로 표시한다.
  */
 import type { Task } from './types';
-import { canApprove, deriveWorkflow, latestDeployment, latestPrCheck, prCheckPasses } from './workflow';
+import { canApprove, deriveWorkflow, resultNoChange, latestDeployment, latestPrCheck, prCheckPasses } from './workflow';
 import type { WorkflowData } from './workflow-types';
 import { stalls } from './stall';
 
@@ -69,7 +69,8 @@ export function myTurns(tasks: Task[], all: WorkflowData, now: number = Date.now
         break;
       case 'result_review':
       case 'github_approval_pending':
-        add('결과', '결과를 보고 결과 승인하거나 수정 요청', canApprove(v, 'B').ok ? 'B' : undefined, 'B');
+        if (resultNoChange(v.result)) add('결과', "바뀐 것 없는 결과예요. 보고 '바꿀 것 없음으로 끝내기'나 수정 요청", undefined, 'B');
+        else add('결과', '결과를 보고 결과 승인하거나 수정 요청', canApprove(v, 'B').ok ? 'B' : undefined, 'B');
         break;
       case 'deployment_approval_pending':
         if (prCheckPasses(latestPrCheck(t, all))) add('배포', 'CI 통과. 배포 승인', undefined, 'C');

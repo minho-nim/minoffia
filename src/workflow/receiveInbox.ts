@@ -79,14 +79,9 @@ export async function receiveWorkflowInbox({ store, snap, reported, importPlanTe
       if (await store.markResultInbox(item.id, 'invalid', why)) say('error', `${who}가 보낸 결과를 쓰지 못했습니다(${task.title}): ${why}`);
       continue;
     }
-    // v0.5.88: 개발이 끝까지 못 가서 바뀐 것이 하나도 없는 결과는 결과 패키지로 만들지 않고 작업을 '중단'으로 표시한다.
-    // (그러지 않으면 작업이 계속 '진행 중'으로 남아 다시 하기·넘기기를 못 했다) 업무 카드에서 다시 시작하거나 다른 AI로 넘긴다.
-    if (!item.diff.trim()) {
-      const note = (item.remainingIssues || item.summary || '바뀐 것이 없음').slice(0, 200);
-      await store.updateAssignment({ ...a, dispatchStatus: 'failed', actualProviderStatus: note, lastVerifiedAt: new Date().toISOString() }).catch(() => undefined);
-      if (await store.markResultInbox(item.id, 'invalid', '바뀐 것이 없는 결과(개발 실패)')) say('error', `${who} 개발이 끝까지 못 갔어요(${task.title}). 업무 카드에서 다시 시작하거나 다른 AI로 넘기세요.`);
-      continue;
-    }
+    // v0.8.48: 바뀐 것이 없는 결과도 결과 패키지로 받는다(전에는 v0.5.88부터 '개발 실패'로 버렸다). 점검만 하고 고칠 게 없던 것인지,
+    // 막혀서 못 바꾼 것인지는 소유자가 보고서를 읽고 '바꿀 것 없음으로 끝내기'나 수정 요청으로 고른다(src/domain/workflow.ts canCloseNoChange).
+    const noChange = !item.diff.trim();
     const summary = [
       maskSecrets(item.summary),
       item.changedFiles ? `\n바뀐 파일:\n${item.changedFiles}` : '\n바뀐 파일: 없음',
@@ -115,7 +110,9 @@ export async function receiveWorkflowInbox({ store, snap, reported, importPlanTe
         if (item.screenshots.length) await store.linkResultShots(task.id, revision, item.screenshots).catch(() => undefined);
         await store.updateAssignment({ ...a, dispatchStatus: 'completed', actualProviderStatus: 'session_reported_result', lastVerifiedAt: new Date().toISOString() });
       },
-      `${who}가 보낸 결과(${a.workItemId})를 결과 패키지로 저장했습니다. 보고 결과 승인(B)하거나 수정 요청하세요.`,
+      noChange
+        ? `${who}가 바뀐 것 없이 결과(${a.workItemId})를 보냈어요. 보고서를 보고 고칠 게 없었다면 '바꿀 것 없음으로 끝내기', 아니면 수정 요청하세요.`
+        : `${who}가 보낸 결과(${a.workItemId})를 결과 패키지로 저장했습니다. 보고 결과 승인(B)하거나 수정 요청하세요.`,
     );
     // v0.4.20: 저장에 성공했을 때만 "받음"으로 표시한다(실패하면 다음 확인 때 다시 시도).
     if (ok) await store.markResultInbox(item.id, 'imported', '');

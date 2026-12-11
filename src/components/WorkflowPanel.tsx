@@ -21,7 +21,7 @@ import type { Project, Task } from '../domain/types';
 import { siteUrl } from '../domain/types';
 import { CRITERIA_TAGS, joinCriteria, nextTag, splitCriteria, type CriterionLine } from '../domain/criteriaTag';
 import { startBlocker, waitingOn } from '../domain/concurrency';
-import { canApprove, canRequestRevision, prCheckPasses, resultWithoutBranch, type WorkflowView } from '../domain/workflow';
+import { canApprove, canCloseNoChange, canRequestRevision, prCheckPasses, resultNoChange, resultWithoutBranch, type WorkflowView } from '../domain/workflow';
 import { WaitMap } from './WaitMap';
 import { FileTreeView } from './FileTreeView';
 import { diffStats } from '../domain/fileTree';
@@ -75,6 +75,8 @@ export interface WorkflowActions {
   /** Gemini 무료 HTML 견본(견본 먼저 계획) */
   makePrototype: (task: Task) => Promise<boolean>;
   decide: (task: Task, gate: Gate, revision: number, decision: 'approved' | 'rejected', workItemId?: string, scope?: Record<string, unknown>) => Promise<boolean>;
+  /** 바뀐 것이 없는 결과를 결과 승인·배포 승인('바꿀 것 없음')으로 함께 기록해 PR·배포 없이 끝내기(v0.8.48) */
+  closeNoChange?: (task: Task) => Promise<boolean>;
   dispatchPm: (task: Task, acknowledgeRetry: boolean) => Promise<void>;
   /** 작은 일로 바로 배정한 것을 PM에게 다시 나눠 맡기기(v0.5.20). Claude가 안 되면 Gemini가 대신 */
   replanByPm?: (task: Task) => Promise<void>;
@@ -422,6 +424,7 @@ export function WorkflowPanel({ jump, task, project, view, attachments, analyses
 
   const aCheck = canApprove(view, 'A');
   const bCheck = canApprove(view, 'B');
+  const noChangeCheck = canCloseNoChange(view);
   const cCheck = canApprove(view, 'C');
   // 결과를 만든 Codex 작업(결과 승인 뒤 같은 창에 PR 요청을 붙여넣는다)
   const codexItem = view.assignments.find((a) => a.assignee === 'codex');
@@ -1492,7 +1495,18 @@ export function WorkflowPanel({ jump, task, project, view, attachments, analyses
               <button type="button" className="btn btn-small btn-ghost" onClick={() => setShowResultForm((v) => !v)}>
                 {view.result ? '수정 결과 새 버전 등록' : '결과 패키지 등록'}
               </button>
-              {view.result && (
+              {view.result && resultNoChange(view.result) && actions.closeNoChange && (
+                <button
+                  type="button"
+                  className="btn btn-small btn-primary"
+                  disabled={busy || !noChangeCheck.ok}
+                  title={noChangeCheck.ok ? '결과 승인과 배포 승인을 함께 기록하고 PR·배포 없이 끝냅니다' : noChangeCheck.reason}
+                  onClick={() => void run(() => actions.closeNoChange!(task))}
+                >
+                  바꿀 것 없음으로 끝내기 (v{view.result.revision})
+                </button>
+              )}
+              {view.result && !resultNoChange(view.result) && (
                 <button
                   type="button"
                   className="btn btn-small btn-primary"

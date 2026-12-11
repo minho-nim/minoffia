@@ -12,8 +12,8 @@ export type ImportFacts = {
   diff: string;
 };
 
-/** import = 결과 패키지로 옮김, failed = 바뀐 것이 없어 작업을 중단으로, skip = 앱에 맡김 */
-export function importDecision(f: ImportFacts): 'import' | 'failed' | 'skip' {
+/** import = 결과 패키지로 옮김(v0.8.48: 바뀐 것이 없는 결과도 옮긴다. 소유자가 '바꿀 것 없음으로 끝내기'나 수정 요청을 고른다), skip = 앱에 맡김 */
+export function importDecision(f: ImportFacts): 'import' | 'skip' {
   const a = f.assignment;
   if (!a) return 'skip';
   // v0.6.19: Codex(Linear)도 결과 제출표로 직접 보낸다(receiveInbox.ts와 같게)
@@ -24,7 +24,7 @@ export function importDecision(f: ImportFacts): 'import' | 'failed' | 'skip' {
   const r = f.latestResult;
   const superseded = !!r && r.plan_revision != null && r.plan_revision < f.latestPlanRevision;
   if (r && !superseded && f.latestResultBApproved) return 'skip';
-  return f.diff.trim() ? 'import' : 'failed';
+  return 'import';
 }
 
 /** 결과 요약(receiveInbox.ts와 같은 모양) */
@@ -72,12 +72,6 @@ export async function importOnServer(admin: Admin, item: InboxRow): Promise<{ re
   const decision = importDecision({ assignment: a ?? null, latestPlanRevision: plan?.plan_revision ?? null, latestResult: latest, latestResultBApproved: bApproved, diff: item.diff });
   if (decision === 'skip') return null;
   const now = new Date().toISOString();
-  if (decision === 'failed') {
-    const note = (item.remaining_issues || item.summary || '바뀐 것이 없음').slice(0, 200);
-    await admin.from('agent_assignments').update({ dispatch_status: 'failed', actual_provider_status: note, last_verified_at: now }).eq('id', a.id);
-    await mark('invalid', '바뀐 것이 없는 결과(개발 실패)');
-    return null;
-  }
   const fromGemini = a.assignee === 'gemini';
   const revision = (latest?.revision ?? 0) + 1;
   const { error } = await admin.from('result_packages').insert({

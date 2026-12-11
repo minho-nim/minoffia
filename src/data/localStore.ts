@@ -6,7 +6,7 @@ import { startBlocker } from '../domain/concurrency';
 import { attachmentBlocker, attachmentsOf, MAX_TOTAL_BYTES, totalBytes } from '../domain/attachments';
 import { linkBlocker, MAX_CLARIFICATIONS } from '../domain/requestContext';
 import type { Snapshot } from '../domain/types';
-import { canApprove, canRequestRevision, deriveWorkflow } from '../domain/workflow';
+import { canApprove, canCloseNoChange, canRequestRevision, deriveWorkflow } from '../domain/workflow';
 import { EMPTY_WORKFLOW } from '../domain/workflow-types';
 import { sampleSnapshot } from './sample';
 import type { ChatEntry } from '../domain/devlog';
@@ -223,7 +223,9 @@ export function createLocalStore(): OfficeStore {
       const task = state.tasks.find((t) => t.id === approval.taskId);
       if (!task) throw new Error('task not found');
       if (approval.decision === 'approved') {
-        const check = canApprove(deriveWorkflow(task, state.workflow), approval.gate, approval.workItemId);
+        const view = deriveWorkflow(task, state.workflow);
+        // v0.8.48: '바꿀 것 없음' 결과 승인(B, scope.no_change)은 끝내기 규칙으로 검사한다(DB approvals_guard 0074와 같게)
+        const check = approval.gate === 'B' && approval.scope?.no_change === true ? canCloseNoChange(view) : canApprove(view, approval.gate, approval.workItemId);
         if (!check.ok) throw new Error(check.reason);
       }
       commit({ ...state, workflow: { ...state.workflow, approvals: [...state.workflow.approvals, approval] } });
