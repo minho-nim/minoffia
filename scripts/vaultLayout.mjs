@@ -20,9 +20,15 @@ export const SHARED_DIRS = { 스킬: `${KNOWLEDGE}/스킬`, AI: `${KNOWLEDGE}/AI
 export const WIKI_SKIP = ['테스트Repo', 'TestRepo', '2048 Puzzle Billiards', 'MINIGLASS'];
 /** 이 논리 경로(첫 칸 = 프로젝트 이름)를 보관함에 쓰지 않는가. 채팅은 '프로젝트/채팅/…'으로 온다 */
 export const skipPath = (logical) => WIKI_SKIP.includes(String(logical).split('/')[0]);
-/** 보내지 않는 프로젝트의 노트로 가는 링크가 있는 줄을 뺀다(v0.8.46 노트 점검: 데일리·한눈에·스킬 노트에 끊긴 링크가 남았다) */
+const SKIP_LINK = new RegExp(`\\[\\[(?:${WIKI_SKIP.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})/[^\\]]*\\]\\]`);
+const SKIP_ITEM = new RegExp(` · ${SKIP_LINK.source}|${SKIP_LINK.source} · |${SKIP_LINK.source}`, 'g');
+/** 보관함에 쓰지 않는 프로젝트(WIKI_SKIP) 노트로 가는 링크를 뺀다. 한 줄에 다른 링크가 남으면 그 링크만, 안 남으면 줄을 통째로 뺀다(v0.8.46 노트 점검: 데일리·한눈에·스킬 노트에 끊긴 링크가 남았다). */
 export const dropSkippedLinks = (text) =>
-  String(text).split('\n').filter((line) => !WIKI_SKIP.some((p) => line.includes(`[[${p}/`))).join('\n');
+  String(text).split('\n').flatMap((line) => {
+    if (!SKIP_LINK.test(line)) return [line];
+    const kept = line.replace(SKIP_ITEM, '');
+    return kept.includes('[[') ? [kept] : [];
+  }).join('\n');
 
 /** 같은 프로젝트의 옛 이름 → 지금 이름(2026-12-07 소유자: 12-01 지난 기록 채우기가 '미니허브'로 돌아 폴더가 둘로 갈렸다) */
 export const PROJECT_ALIASES = { '미니허브': '미니허브 (MiniHub)' };
