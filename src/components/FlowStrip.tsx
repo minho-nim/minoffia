@@ -33,7 +33,7 @@ export function FlowTail({ workflow }: { workflow: WorkflowData }) {
   const flow = useMemo(() => flowNow(workflow, research ? { step: research.step, studio: research.studio } : null), [workflow, research]);
   if (!flow) return null;
   const id = flow.steps[flow.active] ?? flow.steps[0];
-  const text = flowShort(flow.steps, !!research, (x) => AGENT_BY_ID[x]?.name ?? x);
+  const text = flowShort(flow.steps, !!research, (x) => (AGENT_BY_ID[x]?.name ?? x).replace(/\s*\(.*\)$/, ''));
   return (
     <span className="flow-tail" role="status" title={flow.label} key={text}>
       <img src={characterUrl(id, 'stand') ?? ''} alt="" />

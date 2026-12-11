@@ -25,3 +25,10 @@ describe('지금 주고받는 장면(v0.7.62)', () => {
     expect(flowShort([], false, name)).toBe('');
   });
 });
+
+import { sampleSnapshot } from '../data/sample';
+describe('데모 예시 데이터(v0.8.56)', () => {
+  it('데모를 열면 Codex → Claude 넘기는 장면이 있다', () => {
+    expect(flowNow(sampleSnapshot().workflow, null)).toMatchObject({ steps: ['codex', 'claude'], active: 0 });
+  });
+});
