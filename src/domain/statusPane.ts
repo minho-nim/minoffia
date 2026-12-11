@@ -48,23 +48,28 @@ export function skillCountsByProject(results: { taskId: string; summary: string;
 }
 
 export type SubState = 'done' | 'running' | 'waiting' | 'todo' | 'stuck';
-export interface SubRow { id: string; title: string; state: SubState; waitFor: string[] }
+export interface SubRow { id: string; title: string; state: SubState; waitFor: string[]; agent: string; missing: string[] }
 
-/** 최신 계획의 하위 작업과 그 상태. 시작 확인(started)·완료(completed)만 그 상태로 보여 준다 */
+const AGENT_WORD = { claude: 'Claude', codex: 'Codex', gemini: 'Gemini' } as const;
+
+/** 최신 계획의 하위 작업과 그 상태. 시작 확인(started)·완료(completed)만 그 상태로 보여 준다.
+ *  계획에 없는 작업을 기다리면(missing) 영영 시작할 수 없으니 멈춤으로 본다 */
 export function subTaskRows(view: Pick<WorkflowView, 'plan' | 'assignments'>): SubRow[] {
   const items = view.plan?.plan.work_items ?? [];
+  const known = new Set(items.map((w) => w.id));
   const byItem = new Map(view.assignments.map((a) => [a.workItemId, a]));
   const finished = (id: string) => byItem.get(id)?.dispatchStatus === 'completed';
   return items.map((w) => {
     const a = byItem.get(w.id);
-    const waitFor = (w.dependencies ?? []).filter((d) => !finished(d));
+    const missing = (w.dependencies ?? []).filter((d) => !known.has(d));
+    const waitFor = (w.dependencies ?? []).filter((d) => known.has(d) && !finished(d));
     const s = a?.dispatchStatus;
     const state: SubState =
       s === 'completed' ? 'done'
-        : s === 'failed' || s === 'blocked_integration' || s === 'blocked_quota' ? 'stuck'
+        : s === 'failed' || s === 'blocked_integration' || s === 'blocked_quota' || missing.length ? 'stuck'
           : s === 'started' ? 'running'
             : waitFor.length ? 'waiting' : 'todo';
-    return { id: w.id, title: w.title, state, waitFor };
+    return { id: w.id, title: w.title, state, waitFor, missing, agent: a ? AGENT_WORD[a.assignee] : '' };
   });
 }
 
@@ -72,4 +77,17 @@ export function subTaskRows(view: Pick<WorkflowView, 'plan' | 'assignments'>): S
 export function changeTotals(diff: string): { files: number; add: number; del: number } {
   const st = diffStats(diff);
   return { files: st.length, add: st.reduce((n, f) => n + f.add, 0), del: st.reduce((n, f) => n + f.del, 0) };
+}
+
+export interface InboxRow { id: string; title: string; at: string | null; line: string; files: number }
+
+/** 결과 인박스: 하위 작업마다 가장 최근 결과 하나(요약 첫 줄·시각·바뀐 파일 수). 결과가 없으면 at=null */
+export function inboxRows(items: { id: string; title: string }[], results: { workItemId: string; createdAt: string; summary: string; diff: string; planRevision: number | null }[], planRevision: number | null): InboxRow[] {
+  return items.map((w) => {
+    const last = results
+      .filter((r) => r.workItemId === w.id && (planRevision === null || r.planRevision === null || r.planRevision === planRevision))
+      .reduce<(typeof results)[number] | null>((m, r) => (!m || r.createdAt > m.createdAt ? r : m), null);
+    const line = last ? (last.summary.split('\n').map((x) => x.replace(/^[#>*\-\s]+/, '').trim()).find(Boolean) ?? '') : '';
+    return { id: w.id, title: w.title, at: last?.createdAt ?? null, line: line.slice(0, 120), files: last ? diffStats(last.diff).length : 0 };
+  });
 }

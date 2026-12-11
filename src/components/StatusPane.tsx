@@ -4,7 +4,7 @@ import type { GateRow, SubRow } from '../domain/statusPane';
 
 const SUB_WORD = { done: '끝남', running: '진행 중', todo: '시작 전', stuck: '멈춤' } as const;
 
-export function StatusPane({ gates, repo, branch, aiLabel, sessionUrl, runsToday, subs, skills, mcps, topSkills, onSkills, shots, resultLabel, changes, prUrl, bApproved }: {
+export function StatusPane({ onMap, gates, repo, branch, aiLabel, sessionUrl, runsToday, subs, skills, mcps, topSkills, onSkills, shots, resultLabel, changes, prUrl, bApproved }: {
   gates: GateRow[];
   repo: string | null;
   branch: string | null;
@@ -21,6 +21,8 @@ export function StatusPane({ gates, repo, branch, aiLabel, sessionUrl, runsToday
   changes: { files: number; add: number; del: number } | null;
   prUrl: string | null;
   bApproved: boolean;
+  /** 하위 작업 지도 열기 */
+  onMap?: () => void;
 }) {
   const max = Math.max(1, ...topSkills.map((s) => s.count));
   return (
@@ -48,7 +50,7 @@ export function StatusPane({ gates, repo, branch, aiLabel, sessionUrl, runsToday
       </section>
       {subs.length > 0 && (
         <section>
-          <h3>하위 작업</h3>
+          <div className="spane-sub is-head"><h3>하위 작업</h3>{onMap && <button type="button" className="spane-link" aria-haspopup="dialog" onClick={onMap}>지도로 보기</button>}</div>
           {subs.map((s) => (
             <div key={s.id} className={`spane-row sub-${s.state}`}>
               <span className="spane-ellipsis">{s.id} {s.title}</span>

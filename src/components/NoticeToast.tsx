@@ -8,8 +8,15 @@ export function NoticeToast({ kind, text, onClose }: { kind: 'ok' | 'error'; tex
   useLayoutEffect(() => {
     // 탭 줄의 실제 아래쪽(고정 여부·두 줄 탭·휴대폰 상단 영역과 상관없이)에 붙인다. 탭이 화면 밖이면 화면 맨 위
     const place = () => {
-      const r = document.querySelector('nav.tabs')?.getBoundingClientRect();
-      if (r) setPos({ top: Math.max(r.bottom, 0) + 6, left: r.left + r.width / 2, width: r.width });
+      // 시안 A 틀(v0.8.50)에서는 탭 줄이 숨겨진다: 휴대폰은 위 줄(.mbar) 아래, 넓은 화면은 가운데 칸 위쪽에 붙인다
+      const shown = (sel: string) => {
+        const b = document.querySelector(sel)?.getBoundingClientRect();
+        return b && b.width > 0 ? b : null;
+      };
+      const r = shown('nav.tabs') ?? shown('.mbar');
+      if (r) return setPos({ top: Math.max(r.bottom, 0) + 6, left: r.left + r.width / 2, width: r.width });
+      const p = shown('.layout > .panel');
+      if (p) setPos({ top: Math.max(p.top, 0) + 8, left: p.left + p.width / 2, width: p.width });
     };
     place();
     window.addEventListener('scroll', place, { passive: true });

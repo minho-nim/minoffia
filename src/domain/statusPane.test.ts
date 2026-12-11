@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changeTotals, gateRows, skillCountsByProject, subTaskRows, usedMcp } from './statusPane';
+import { changeTotals, gateRows, inboxRows, skillCountsByProject, subTaskRows, usedMcp } from './statusPane';
 
 describe('usedMcp', () => {
   it('"쓴 MCP" 줄의 이름만 읽는다', () => {
@@ -62,5 +62,39 @@ describe('changeTotals', () => {
   it('파일 수와 줄 수를 더한다', () => {
     const diff = 'diff --git a/x b/x\n--- a/x\n+++ b/x\n+a\n+b\n-c\ndiff --git a/y b/y\n--- a/y\n+++ b/y\n+d\n';
     expect(changeTotals(diff)).toEqual({ files: 2, add: 3, del: 1 });
+  });
+});
+
+describe('subTaskRows 지도용', () => {
+  it('A가 끝나면 B는 기다림이 아니고, 계획에 없는 작업을 기다리면 멈춤', () => {
+    const plan = { plan: { work_items: [
+      { id: 'A', title: 'a', dependencies: [] },
+      { id: 'B', title: 'b', dependencies: ['A'] },
+      { id: 'C', title: 'c', dependencies: ['Z'] },
+    ] } } as unknown as Parameters<typeof subTaskRows>[0]['plan'];
+    const assignments = [
+      { workItemId: 'A', dispatchStatus: 'completed', assignee: 'codex' },
+      { workItemId: 'B', dispatchStatus: 'ready', assignee: 'claude' },
+    ] as unknown as Parameters<typeof subTaskRows>[0]['assignments'];
+    const rows = subTaskRows({ plan, assignments });
+    expect(rows.map((r) => [r.state, r.agent, r.missing])).toEqual([
+      ['done', 'Codex', []],
+      ['todo', 'Claude', []],
+      ['stuck', '', ['Z']],
+    ]);
+  });
+});
+
+describe('inboxRows', () => {
+  it('작업마다 가장 최근 결과의 첫 줄과 파일 수만', () => {
+    const results = [
+      { workItemId: 'A', createdAt: '2026-12-11T01:00:00Z', summary: '옛 결과', diff: '', planRevision: 1 },
+      { workItemId: 'A', createdAt: '2026-12-11T02:00:00Z', summary: '## 부위 고르기 끝\n자세히', diff: 'diff --git a/x b/x\n+a\n', planRevision: 1 },
+      { workItemId: 'A', createdAt: '2026-12-11T03:00:00Z', summary: '이전 계획 결과', diff: '', planRevision: 0 },
+    ];
+    expect(inboxRows([{ id: 'A', title: 'a' }, { id: 'B', title: 'b' }], results, 1)).toEqual([
+      { id: 'A', title: 'a', at: '2026-12-11T02:00:00Z', line: '부위 고르기 끝', files: 1 },
+      { id: 'B', title: 'b', at: null, line: '', files: 0 },
+    ]);
   });
 });
