@@ -23,4 +23,7 @@ describe('스킬 모음 지도(v0.6.70)', () => {
     expect(map.by).toBe('skill');
     expect(map.parts[0]).toMatchObject({ name: '가', kind: '보안', files: ['.claude/skills/a/SKILL.md'] });
   });
+  it('게임 스킬은 게임 분류(v0.8.45: 앱 분류 목록과 같게)', () => {
+    expect(readSkill(md('name: game-qa\ndescription: 게임 확인.\nmetadata:\n  minoffia-category: 게임'), 'game-qa').category).toBe('게임');
+  });
 });

@@ -7,10 +7,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // src/domain/skills.ts SKILL_CATEGORIES와 같은 순서(지도 분류)
-export const SKILL_KINDS = ['시작·구조', '배포', '화면·디자인', '시험·점검', '문서', '데이터·DB', '보안', '도구', '기타'];
+export const SKILL_KINDS = ['시작·구조', '배포', '화면·디자인', '시험·점검', '문서', '데이터·DB', '보안', '게임', '도구', '기타'];
 const TOOLS = new Set(['find-skills', 'skill-creator']);
 // 분류 → floorplan 칩 종류(그림 색만 다름)
-const NODE_KIND = { '시작·구조': 'library', 배포: 'infra', '화면·디자인': 'ui', '시험·점검': 'test', 문서: 'library', '데이터·DB': 'data', 보안: 'config', 도구: 'script', 기타: 'feature' };
+const NODE_KIND = { '시작·구조': 'library', 배포: 'infra', '화면·디자인': 'ui', '시험·점검': 'test', 문서: 'library', '데이터·DB': 'data', 보안: 'config', 게임: 'feature', 도구: 'script', 기타: 'feature' };
 
 /** SKILL.md 앞머리에서 이름·설명·분류, 본문 첫 한글 제목 */
 export function readSkill(md, folder) {

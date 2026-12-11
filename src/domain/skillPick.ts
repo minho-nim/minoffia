@@ -11,6 +11,8 @@ export const SKILL_HINTS: [RegExp, string[]][] = [
   [/플레이\s?테스트|(게임|플레이).*(해\s?보니|해\s?봤|소감|후기)/i, ['game-playtest']],
   [/게임|레벨|스테이지|난이도|밸런스|플레이어|보스|아이템|조작감|손맛|hud|점수판|three\.?js/i, ['game-design', 'game-gameplay', 'game-ui', 'game-qa']],
   [/버그|오류|에러|안\s?돼|안\s?됨|깨[져지졌]|실패|고쳐|문제/i, ['debugging-and-error-recovery']],
+  // v0.8.45 소유자 "새 앱·UI 개선 때 맥락부터": 새 화면·화면 개선이면 맥락 카드(PRODUCT.md)를 먼저 확인·작성하는 screen-context를 화면 스킬보다 앞에
+  [/새\s?(앱|화면|페이지)|랜딩|처음부터.*(화면|디자인)|(화면|ui|디자인)\s?(개선|리디자인|다시\s?만들|새로)/i, ['screen-context']],
   // v0.7.48 소유자 "AI 느낌 나는 UI는 싫어": 새 화면은 hallmark, 움직임은 emil-design-eng, 규칙 점검은 web-design-guidelines
   [/새\s?(화면|페이지)|랜딩|처음부터.*(화면|디자인)|홈\s?화면.*(만들|새로)/i, ['hallmark']],
   [/애니메이션|움직임|전환|모션|눌림|손맛/i, ['emil-design-eng']],
