@@ -40,3 +40,10 @@ export function flowNow(workflow: WorkflowData, research: { step: 'search' | 'wr
   }
   return null;
 }
+
+/** 얼굴 버튼 옆 짧은 말(v0.8.55 소유자 '지금 주고받는 장면'을 얼굴 버튼 옆으로): 웹 조사 중 / Claude → Codex 넘김 */
+export function flowShort(steps: AgentId[], research: boolean, name: (id: AgentId) => string): string {
+  if (research) return '웹 조사 중';
+  if (!steps.length) return '';
+  return steps.length > 1 ? `${name(steps[0])} → ${name(steps[steps.length - 1])} 넘김` : `${name(steps[0])} 일하는 중`;
+}

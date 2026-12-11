@@ -32,3 +32,20 @@ export function threadSteps(events: TimelineEvent[]): ThreadStep[] {
   }
   return out;
 }
+
+// 메신저처럼 보이기(v0.8.55 소유자 "채팅에 나는 오른쪽"): 승인·반려·자동 기록은 말이 아니라 상태 변화라 가운데 작은 알림으로 둔다.
+const SYSTEM_WHO = new Set(['자동', '자동 평가', '규칙']);
+export function isSystemStep(s: Pick<ThreadStep, 'kind' | 'who' | 'title'>): boolean {
+  if (SYSTEM_WHO.has(s.who)) return true;
+  return s.kind === 'me' && (s.title.startsWith('✓') || / 반려/.test(s.title));
+}
+
+/** 한국 시간 날짜가 바뀌는 곳에 넣을 구분 글(같은 날이면 null) */
+export function dayDivider(at: string, prevAt: string | null): string | null {
+  const k = (x: string) => new Date(new Date(x).getTime() + 9 * 3600_000);
+  const d = k(at);
+  if (Number.isNaN(d.getTime())) return null;
+  if (prevAt && k(prevAt).toISOString().slice(0, 10) === d.toISOString().slice(0, 10)) return null;
+  const wd = '일월화수목금토'[d.getUTCDay()];
+  return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${wd}요일`;
+}
