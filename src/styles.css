@@ -8969,21 +8969,22 @@ html.popup-open .project-sections > details[open] * {
 .thread-turn-actions .btn { border-radius: 8px; padding: 8px 14px; }
 .thread-compose {
   position: sticky; bottom: 16px; margin: auto auto 0; width: 100%; max-width: 760px; box-sizing: border-box;
-  display: flex; flex-direction: column; gap: 10px; text-align: left; cursor: pointer; font: inherit; color: var(--muted);
+  display: flex; flex-direction: column; gap: 8px; text-align: left; font: inherit; color: inherit;
   border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; background: var(--surface); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
+.thread-compose textarea { border: 0; resize: none; font: inherit; outline: none; background: transparent; color: inherit; width: 100%; min-width: 0; }
+.thread-compose:focus-within { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.thread-compose-send:disabled { opacity: 0.35; cursor: default; }
 .thread-compose-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .thread-compose-chip { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 12px; color: color-mix(in srgb, var(--ink) 80%, var(--surface)); }
-.thread-compose-send { width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--surface); display: grid; place-items: center; }
+.thread-compose-send { width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--surface); display: grid; place-items: center; border: 0; font: inherit; cursor: pointer; }
 .thread-card { width: 100%; max-width: 760px; margin: 0 auto 18px; }
 .thread-card > summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 6px 0; }
 @media (max-width: 1039px) {
   .thread-steps { padding-top: 16px; gap: 14px; }
   .thread-office { display: none; }
 }
-@media (min-width: 1040px) {
-  .thread-back { display: none; }
-}
+
 
 /* 오른쪽 상태 칸(v0.8.50, 시안 A 조각 3): 넓은 화면은 오른쪽 기둥, 휴대폰은 '상태' 버튼으로 여는 아래 시트 */
 .task-split { display: block; min-width: 0; }
@@ -9138,3 +9139,26 @@ html.popup-open .project-sections > details[open] * {
   .smap-body { grid-template-columns: minmax(0, 1fr); }
   .smap-cards { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* 시안 톤 맞추기(v0.8.51): 새 틀 안의 옛 카드·버튼을 얇은 선·둥근 모서리로 */
+.layout.has-nav .btn { border-radius: 8px; font-weight: 500; }
+.layout.has-nav .project-card { border: 1px solid var(--line); border-left-width: 1px; border-radius: 12px; box-shadow: none; }
+.layout.has-nav .task-card { border-radius: 12px; border-left-width: 3px; box-shadow: none; }
+.layout.has-nav .inbox-card, .layout.has-nav .review-card { border-radius: 12px; border-left-width: 1px; box-shadow: none; }
+
+/* 업무 찾기(v0.8.51) */
+.lnav-search { padding: 8px 8px 0; }
+.lnav-search input { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: inherit; font: inherit; font-size: 13px; padding: 7px 10px; }
+.lnav-search input:focus { outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 0; }
+@media (min-width: 1040px) { .lnav-search { display: block; } }
+@media (max-width: 1039px) {
+  .lnav.is-m-menu > .lnav-search { display: none; }
+  .lnav.is-m-home > .lnav-search { padding: 10px 6px 0; }
+  .lnav-search input { font-size: 16px; padding: 10px 12px; border-radius: 12px; }
+  .mbar-right { display: flex; gap: 8px; align-items: center; }
+  .mbar-find { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--surface-2); color: inherit; display: grid; place-items: center; cursor: pointer; }
+}
+.lnav-count { font-size: 12px; color: var(--muted); }
+.lnav-go { flex: none; font-size: 12px; font-weight: 700; color: var(--sa-warn); }
+@media (min-width: 1040px) { .lnav-go { display: none; } }
+.smap-count { font-size: 13px; font-weight: 400; color: var(--muted); }

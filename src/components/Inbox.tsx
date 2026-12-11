@@ -149,7 +149,7 @@ interface Props {
   /** 다른 탭에서 넘어온 입력 초안. taskId가 있으면 그 업무에 대한 질문(보낼 때 업무 상태를 참고로 붙임, v0.5.1) */
   /** send = 채우고 바로 보낸다(스킬 입력 창, v0.6.57) */
   onResearchReceived?: () => void;
-  draft?: { text: string; n: number; taskId?: string; send?: boolean; research?: ResearchContext } | null;
+  draft?: { text: string; n: number; taskId?: string; send?: boolean; research?: ResearchContext; prefix?: string } | null;
   /** 체험 모드: 웹 조사 말이면 정해진 체험 답(v0.7.60) */
   demoResearch?: boolean;
   onAskGemini: (
@@ -1008,7 +1008,8 @@ export function Inbox({ snap, canAskGemini, demoResearch, geminiAway, gptAway, o
       return;
     }
     if (draft.send) {
-      // 다른 탭의 입력 창에서 다 쓴 글: 입력칸을 거치지 않고 바로 보낸다
+      // 다른 탭의 입력 창에서 다 쓴 글: 입력칸을 거치지 않고 바로 보낸다. 업무 화면에서 쓴 글이면 그 업무 상태를 참고로 붙인다(v0.8.51)
+      focusTask.current = draft.taskId && draft.prefix ? { taskId: draft.taskId, prefix: draft.prefix } : null;
       window.setTimeout(() => submit(draft.text), 60);
       return;
     }

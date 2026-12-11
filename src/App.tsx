@@ -98,6 +98,7 @@ import { repeatedWork, skillRequest } from './domain/repeatWork';
 import { brainNotes, noteHash } from './domain/brainNotes';
 import { checkAllSummary, checkTargets } from './domain/healthText';
 import { NowWorking, RoleMatrix, WorkSplit } from './components/AgentRoles';
+import { nowWorking } from './domain/agentRoles';
 import { ciFixDone, ciFixWhy, nextAgent, PREF_LABEL, prefOf, quotaHit, reassignPlanText } from './domain/reassign';
 import { trustCredits, type Credits } from './domain/searchCredits';
 
@@ -762,7 +763,7 @@ export function App() {
   /** 업무 카드에서 확인 질문에 답한 것을 대화창에도 올린다(v0.4.90) */
   const [chatEcho, setChatEcho] = useState<{ n: number; taskId: string; projectId: string; text: string } | null>(null);
   /** 다른 탭에서 대화 입력칸으로 넘기는 초안 */
-  const [draft, setDraft] = useState<{ text: string; n: number; taskId?: string; send?: boolean; research?: ResearchContext } | null>(null);
+  const [draft, setDraft] = useState<{ text: string; n: number; taskId?: string; send?: boolean; research?: ResearchContext; prefix?: string } | null>(null);
   useEffect(() => {
     const update = () => setBarOn(window.scrollY > 2);
     update();
@@ -2513,15 +2514,31 @@ export function App() {
           menuOpen={mMenu}
           onMenu={() => setMMenu((v) => !v)}
           onHome={() => { setMMenu(false); setNavTask(null); setTab('tasks'); }}
+          onSearch={() => { setMMenu(false); setNavTask(null); setTab('tasks'); window.setTimeout(() => document.getElementById('lnav-q')?.focus(), 50); }}
         />
         <LeftNav
           tab={tab}
           mobile={mMenu ? 'menu' : tab === 'tasks' && !navTask ? 'home' : 'off'}
           onCloseMenu={() => setMMenu(false)}
+          agentsLine={`${nowWorking(snap.tasks, AGENTS.map((a) => a.id)).working.length}/${AGENTS.length} 일함`}
+          subOf={(task) => {
+            // 휴대폰 목록 둘째 줄(v0.8.51 시안): 담당 · 상태 · 하위 작업 진행. 기록에 있는 것만
+            const v = deriveWorkflow(task, snap.workflow);
+            const subs = subTaskRows(v);
+            const done = subs.filter((x) => x.state === 'done').length;
+            const who = AGENT_BY_ID[task.assignee]?.name ?? '';
+            if (task.status === 'blocked') return '막힘';
+            if (task.status === 'done') return v.bApproved && !v.cApproved ? '끝남 · 배포 기다림' : '끝남';
+            if (task.status === 'in_progress') return `${who} 작업 중${subs.length ? ` · ${done}/${subs.length} 하위 작업` : ''}`;
+            return task.status === 'review' ? `${who} · 검토` : '대기';
+          }}
           onTab={(t) => {
             if (t === 'agent') setSelected((s) => s ?? 'mina');
-            if (t === 'tasks') setNavTask(null);
             setMMenu(false);
+            // 넓은 화면은 시안처럼 업무 대화부터(v0.8.51): 내 차례 업무가 있으면 바로 연다. 보드는 '‹ 모든 업무'로
+            const first = t === 'tasks' && window.matchMedia?.('(min-width: 1040px)').matches ? turns[0]?.taskId : undefined;
+            if (first) return showTask(first);
+            if (t === 'tasks') setNavTask(null);
             setTab(t);
           }}
           onNew={() => { setMMenu(false); setTab('chat'); }}
@@ -2843,10 +2860,12 @@ export function App() {
                 onOffice={() => setOfficeOpen(true)}
                 jumpKey={jump?.taskId === t.id ? jump.n : 0}
                 side={renderStatusPane(t, it?.quick)}
-                onAsk={() => {
+                onSend={(msg) => {
+                  // 업무 화면 입력칸(v0.8.51): 대화와 같은 길로 보내고, 그 업무 상태를 참고로 붙인다
+                  const prefix = `'${t.title}' 업무:`;
                   openWork(t.projectId);
                   setTab('chat');
-                  setDraft((d) => ({ text: `'${t.title}' 업무: `, n: (d?.n ?? 0) + 1, taskId: t.id }));
+                  setDraft((d) => ({ text: `${prefix} ${msg}`, n: (d?.n ?? 0) + 1, taskId: t.id, send: true, prefix }));
                 }}
               >
                 {renderTaskCard(t)}

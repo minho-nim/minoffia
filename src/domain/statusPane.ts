@@ -48,7 +48,7 @@ export function skillCountsByProject(results: { taskId: string; summary: string;
 }
 
 export type SubState = 'done' | 'running' | 'waiting' | 'todo' | 'stuck';
-export interface SubRow { id: string; title: string; state: SubState; waitFor: string[]; agent: string; missing: string[] }
+export interface SubRow { id: string; title: string; state: SubState; waitFor: string[]; agent: string; missing: string[]; /** 진행 중이면 시작 시각(기록된 것만) */ since: string | null }
 
 const AGENT_WORD = { claude: 'Claude', codex: 'Codex', gemini: 'Gemini' } as const;
 
@@ -69,7 +69,7 @@ export function subTaskRows(view: Pick<WorkflowView, 'plan' | 'assignments'>): S
         : s === 'failed' || s === 'blocked_integration' || s === 'blocked_quota' || missing.length ? 'stuck'
           : s === 'started' ? 'running'
             : waitFor.length ? 'waiting' : 'todo';
-    return { id: w.id, title: w.title, state, waitFor, missing, agent: a ? AGENT_WORD[a.assignee] : '' };
+    return { id: w.id, title: w.title, state, waitFor, missing, agent: a ? AGENT_WORD[a.assignee] : '', since: state === 'running' ? a?.startedAt ?? null : null };
   });
 }
 
@@ -90,4 +90,16 @@ export function inboxRows(items: { id: string; title: string }[], results: { wor
     const line = last ? (last.summary.split('\n').map((x) => x.replace(/^[#>*\-\s]+/, '').trim()).find(Boolean) ?? '') : '';
     return { id: w.id, title: w.title, at: last?.createdAt ?? null, line: line.slice(0, 120), files: last ? diffStats(last.diff).length : 0 };
   });
+}
+
+/** 진행 시간 한 마디(v0.8.51): "방금"·"12분째"·"3시간째"·"2일째". 시각이 없거나 미래면 빈 글 */
+export function elapsedWord(from: string | null, now: number = Date.now()): string {
+  if (!from) return '';
+  const ms = now - new Date(from).getTime();
+  if (!Number.isFinite(ms) || ms < 0) return '';
+  const min = Math.floor(ms / 60000);
+  if (min < 1) return '방금';
+  if (min < 60) return `${min}분째`;
+  const h = Math.floor(min / 60);
+  return h < 24 ? `${h}시간째` : `${Math.floor(h / 24)}일째`;
 }
