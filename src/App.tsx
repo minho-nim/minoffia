@@ -6,7 +6,7 @@ import { TurnMenu } from './components/TurnMenu';
 import { ThemeToggle } from './components/ThemeToggle';
 import { FlowStrip } from './components/FlowStrip';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AgentRoster, ReviewLog } from './components/AgentPanel';
 import { DevlogPanel } from './components/DevlogPanel';
 import { ProjectHistory } from './components/ProjectHistory';
@@ -17,6 +17,11 @@ import { Login } from './components/Login';
 import { ProjectPanel } from './components/ProjectPanel';
 import { setupIssues } from './domain/projectSetup';
 import { orderProjects } from './domain/projectOrder';
+import { LeftNav, MobileBar } from './components/LeftNav';
+import { TaskThread } from './components/TaskThread';
+import { StatusPane } from './components/StatusPane';
+import { SubtaskMap } from './components/SubtaskMap';
+import { changeTotals, gateRows, inboxRows, skillCountsByProject, subTaskRows, usedMcp } from './domain/statusPane';
 import { taskTimeline } from './domain/timeline';
 import { TaskBoard } from './components/TaskBoard';
 import { SkillsPanel } from './components/SkillsPanel';
@@ -34,7 +39,7 @@ import { NoticeToast } from './components/NoticeToast';
 import { OfficeMap } from './components/OfficeMap';
 import { FormPopup } from './components/FormPopup';
 import { ProjectSkills } from './components/ProjectSkills';
-import { SKILLS_REPO, skillUsage, toSkillView } from './domain/skills';
+import { SKILLS_REPO, skillUsage, toSkillView, usedSkills } from './domain/skills';
 import { ProjectOrder } from './components/ProjectOrder';
 import { ProjectViews } from './components/ProjectViews';
 import { KeyStatusList } from './components/KeyStatusList';
@@ -193,7 +198,11 @@ export function App() {
   const openTaskRef = useRef<(id: string) => void>(() => undefined);
   const pendingTask = useRef<string | null>(typeof location !== 'undefined' ? new URLSearchParams(location.search).get('task') : null);
   // v0.4.16(소유자): 대화(입력창)와 업무 목록을 탭으로 나눈다. 처음은 대화.
-  const [tab, setTab] = useState<Tab>('chat');
+  // 휴대폰 첫 화면은 업무 목록(v0.8.50 소유자 결정), 넓은 화면은 대화
+  const [tab, setTab] = useState<Tab>(() => (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 1039px)').matches ? 'tasks' : 'chat'));
+  const [mMenu, setMMenu] = useState(false);
+  // 하위 작업 지도(조각 4)를 연 업무
+  const [mapTask, setMapTask] = useState<string | null>(null);
   // v0.7.76 소유자 "대화를 제외한 탭은 탭 이동한 뒤에는 맨 위가 보여야": 탭을 옮기면 맨 위부터(대화는 그대로 아래 대화가 보이게).
   // 특정 업무·프로젝트로 가는 이동은 그 뒤에 따로 내려 준다(setTimeout으로 나중에 실행되어 이것보다 우선)
   const firstTab = useRef(true);
@@ -236,6 +245,8 @@ export function App() {
   /** 결과물 팝업(v0.8.21, 휴대폰에서도 결과물 보기) */
   const [resultsOpen, setResultsOpen] = useState(false);
   const [officeOpen, setOfficeOpen] = useState(false);
+  // 지금 보고 있는 업무(v0.8.48 왼쪽 목록, v0.8.49 업무 대화 화면). null이면 모든 업무 목록
+  const [navTask, setNavTask] = useState<string | null>(null);
   /** 지운 대화 되돌리기(v0.8.21): 5초 안에 누르면 지우지 않는다 */
   const undoRemove = useRef<{ commit: () => void; undo: () => void } | null>(null);
   const [undoTitle, setUndoTitle] = useState<string | null>(null);
@@ -1336,6 +1347,7 @@ export function App() {
   /** 업무 카드로 이동(입력창 알림·사무실 말풍선). 지금 필터에 없으면 '전체'로 바꾼다. */
   const showTask = (id: string, step?: TurnStep) => {
     setTab('tasks');
+    setNavTask(id);
     setOpenCards((cur) => new Set(cur).add(id));
     // 그 일을 하는 칸까지 바로 내려간다(v0.4.86): 업무 카드가 펼쳐진 뒤 진행 단계 패널이 그 칸을 펼치고 보여 준다.
     if (step) setJump((j) => ({ taskId: id, step, n: (j?.n ?? 0) + 1 }));
@@ -1547,7 +1559,7 @@ export function App() {
           // v0.6.29(소유자 "PC 전에 더 해둘 것"): Gemini·Claude·Codex 자동 결과 모두 GitHub Actions가 PR을 연다(한 길).
           // Claude·Codex는 승인된 diff를 그대로 기본 브랜치에 적용해 작업 브랜치로 올린다(세션의 push 권한과 상관없이).
           const auto = r && ['gemini_actions_auto', 'claude_session_auto', 'claude_manual', 'codex_linear_auto'].includes(r.source);
-          // v0.8.48: 바뀐 것이 없는 결과는 올릴 것이 없다(PR을 열지 않음)
+          // v0.8.51: 바뀐 것이 없는 결과는 올릴 것이 없다(PR을 열지 않음)
           if (r && auto && repo && !resultNoChange(r)) {
             const tool = r.source === 'gemini_actions_auto' ? 'gemini' : r.source === 'codex_linear_auto' ? 'codex' : 'claude';
             const branch = codexBranch(task, r.workItemId, tool);
@@ -1572,7 +1584,7 @@ export function App() {
       }
       return ok;
     },
-    // v0.8.48 바꿀 것 없음으로 끝내기(소유자 "점검만 하고 고칠 게 없던 업무도 완료야"): 결과 승인(B)과 배포 승인(C)을
+    // v0.8.51 바꿀 것 없음으로 끝내기(소유자 "점검만 하고 고칠 게 없던 업무도 완료야"): 결과 승인(B)과 배포 승인(C)을
     // 'no_change'로 함께 기록한다(감사 기록 유지). PR·배포는 하지 않는다. DB 트리거(0074)도 같은 규칙으로 막는다.
     closeNoChange: async (task) => {
       const view = deriveWorkflow(task, snap.workflow);
@@ -2254,6 +2266,110 @@ export function App() {
       relation={store.skills && store.skillMap ? () => <RelationLoader load={() => loadSkillsData()} ver={skillsVer} projects={relProjects} focus={p.repo && p.repo.toLowerCase() !== SKILLS_REPO ? p.id : undefined} /> : undefined}
     />
   );
+  // 업무 대화 화면에 띄울 업무(지워졌으면 목록으로)
+  const meInitial = store.mode === 'local' ? '체' : (session?.user.email ?? '?').slice(0, 1).toUpperCase();
+  const focusTask = navTask ? (snap.tasks.find((x) => x.id === navTask) ?? null) : null;
+  // 업무 카드 하나(목록과 업무 대화 화면이 같이 쓴다, v0.8.49)
+  // 오른쪽 상태 칸(v0.8.50): DB 기록에서 확인한 것만
+  const renderStatusPane = (t: Task, turnGate?: 'A' | 'B' | 'C') => {
+    const wf = snap.workflow;
+    const view = deriveWorkflow(t, wf);
+    const project = projectById.get(t.projectId);
+    const first = view.assignments[0];
+    const agentId = first?.assignee === 'claude' || first?.assignee === 'codex' ? first.assignee : null;
+    const result = view.result;
+    const projectTasks = new Set(snap.tasks.filter((x) => x.projectId === t.projectId).map((x) => x.id));
+    const pr = wf.prChecks.filter((c) => c.taskId === t.id).sort((a, b) => b.checkedAt.localeCompare(a.checkedAt))[0];
+    return (
+      <StatusPane
+        gates={gateRows(t.id, view, wf.approvals, turnGate)}
+        repo={project?.repo ?? null}
+        branch={first ? codexBranch(t, first.workItemId, first.assignee) : null}
+        aiLabel={first ? `${first.assignee === 'claude' ? 'Claude 세션' : first.assignee === 'codex' ? 'Codex' : 'Gemini'}` : null}
+        sessionUrl={first?.providerTaskUrl && /^https:\/\//.test(first.providerTaskUrl) ? first.providerTaskUrl : null}
+        runsToday={agentId ? runsToday(snap.usage, agentId) : null}
+        subs={subTaskRows(view)}
+        skills={result ? usedSkills(result.summary, result.testLog) : []}
+        mcps={result ? usedMcp(result.summary) : []}
+        topSkills={skillCountsByProject(wf.results, projectTasks)}
+        onSkills={() => { setNavTask(null); setTab('skills'); }}
+        shots={result ? attachmentsOf(wf.attachments, t.id, 'result', result.revision).length : 0}
+        resultLabel={result ? `결과 v${result.revision}${result.testLog ? ' · 시험 결과' : ''}${view.spec ? ` · 기획서 v${view.spec.revision}` : ''}` : null}
+        changes={result?.diff ? changeTotals(result.diff) : null}
+        prUrl={pr?.prUrl && /^https:\/\/github\.com\//.test(pr.prUrl) ? pr.prUrl : null}
+        bApproved={view.bApproved}
+        onMap={() => setMapTask(t.id)}
+      />
+    );
+  };
+  const renderTaskCard = (t: Task) => (
+                  <TaskCard
+                    key={t.id}
+                    task={t}
+                    expanded={openCards.has(t.id)}
+                    onToggle={(task) =>
+                      setOpenCards((cur) => {
+                        const next = new Set(cur);
+                        if (!next.delete(task.id)) next.add(task.id);
+                        return next;
+                      })
+                    }
+                    simple={states.get(t.id)}
+                    turn={(() => {
+                      const it = turns.find((x) => x.taskId === t.id);
+                      return it ? { word: it.word, alert: it.alert, onJump: it.step ? () => showTask(t.id, it.step) : undefined } : undefined;
+                    })()}
+                    onAsk={(task) => {
+                      // 그 업무의 프로젝트 대화창으로 가고, 보낼 때 업무 상태를 참고로 붙인다(v0.5.1)
+                      openWork(task.projectId);
+                      setTab('chat');
+                      setDraft((d) => ({ text: `'${task.title}' 업무: `, n: (d?.n ?? 0) + 1, taskId: task.id }));
+                    }}
+                    onShowAgent={(task) => {
+                      setSelected(task.assignee);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    project={projectById.get(t.projectId)}
+                    stageLabel={STAGE_LABEL[deriveWorkflow(t, snap.workflow).stage]}
+                    views={projectById.get(t.projectId) ? <ProjectViews project={projectById.get(t.projectId)!} maps={renderMaps} check={renderCheck} /> : undefined}
+                    workflow={
+                      <WorkflowPanel
+                        jump={jump?.taskId === t.id ? jump : undefined}
+                        task={t}
+                        project={projectById.get(t.projectId)}
+                        view={deriveWorkflow(t, snap.workflow)}
+                        attachments={snap.workflow.attachments.filter((a) => a.taskId === t.id)}
+                        analyses={snap.workflow.imageAnalyses.filter((a) => a.taskId === t.id)}
+                        allAssignments={snap.workflow.assignments}
+                        prCheck={latestPrCheck(t, snap.workflow)}
+                        deployment={latestDeployment(t, snap.workflow)}
+                        agentLimits={snap.agentLimits}
+                        links={snap.workflow.links}
+                        clarifications={snap.workflow.clarifications}
+                        copyRuleAt={(snap.projectRules ?? []).find((r) => r.projectId === t.projectId && r.rule.startsWith(COPY_RULE_MARK))?.createdAt ?? null}
+                        projectRules={[...withBaseRules((snap.projectRules ?? []).filter((r) => r.projectId === t.projectId).map((r) => r.rule)), ...skillPickRule(t.skills)]}
+                        reviews={(snap.workflow.reviews ?? []).filter((r) => r.taskId === t.id)}
+                        followups={(snap.workflow.followups ?? []).filter((f) => f.taskId === t.id)}
+                        designDrafts={(snap.workflow.designDrafts ?? []).filter((d) => d.taskId === t.id)}
+                        designPicks={(snap.workflow.designPicks ?? []).filter((d) => d.taskId === t.id)}
+                        timeline={taskTimeline(t.id, snap.workflow)}
+                        results={snap.workflow.results.filter((r) => r.taskId === t.id)}
+                        canReadLinks={store.mode === 'supabase'}
+                        dispatchBlocker={dispatchBlocker(t)}
+                        actions={workflowActions}
+                      />
+                    }
+                    onStatus={setStatus}
+                    onAssign={assignTask}
+                    onDelete={(task) => void mutate(() => store.deleteTask(task.id), '업무를 삭제했습니다.').then((ok) => {
+                      // 옵시디언 노트도 지운다(v0.5.62, 실패해도 업무 삭제는 그대로)
+                      const project = projectById.get(task.projectId);
+                      if (ok && project) void store.notes?.remove(project.name, task.title).catch(() => undefined);
+                    })}
+                    onCancel={cancelTask}
+                    onCopy={copyHandoff}
+                  />
+  );
   return (
     <div className="app">
       <header className="topbar">
@@ -2369,7 +2485,7 @@ export function App() {
           </div>
         </FormPopup>
       )}
-      <main className={`layout chat-first${barOn ? ' is-mini' : ''} tab-${tab === 'skills' ? 'settings tab-skills' : tab}`}>
+      <main className={`layout chat-first has-nav${barOn ? ' is-mini' : ''} tab-${tab === 'skills' ? 'settings tab-skills' : tab}`}>
         {/* 휴대폰 대화 탭: 왼쪽 아래 ☰(v0.8.1). 위 머리 줄이 스크롤로 안 보여도 대화 목록을 연다 */}
         {tab === 'chat' && !headSeen && (
           <button type="button" className="office-dock-btn chat-menu-float" aria-label="대화 목록 열기" onClick={() => setDrawerOpen(true)}>
@@ -2405,6 +2521,43 @@ export function App() {
           </button>
           </span>
         )}
+        <MobileBar
+          initial={meInitial}
+          turnCount={turns.length}
+          menuOpen={mMenu}
+          onMenu={() => setMMenu((v) => !v)}
+          onHome={() => { setMMenu(false); setNavTask(null); setTab('tasks'); }}
+        />
+        <LeftNav
+          tab={tab}
+          mobile={mMenu ? 'menu' : tab === 'tasks' && !navTask ? 'home' : 'off'}
+          onCloseMenu={() => setMMenu(false)}
+          onTab={(t) => {
+            if (t === 'agent') setSelected((s) => s ?? 'mina');
+            if (t === 'tasks') setNavTask(null);
+            setMMenu(false);
+            setTab(t);
+          }}
+          onNew={() => { setMMenu(false); setTab('chat'); }}
+          tasks={snap.tasks}
+          turns={turns}
+          projects={snap.projects}
+          activeTaskId={tab === 'tasks' ? navTask : null}
+          onTask={(id) => { setMMenu(false); showTask(id); }}
+          version={version}
+          footer={
+            <>
+              <span className="lnav-avatar" aria-hidden>{meInitial}</span>
+              <span className="lnav-who">{store.mode === 'local' ? (trying ? '데모판 · 예시 데이터' : '로컬 데모') : '소유자 · 승인만'}</span>
+              <span className="lnav-foot-btns">
+                <button type="button" onClick={() => setDashOpen(true)}>대시보드</button>
+                <button type="button" onClick={() => setResultsOpen(true)}>결과물</button>
+                <ThemeToggle />
+                {store.mode === 'supabase' && <button type="button" onClick={() => void client?.auth.signOut()}>로그아웃</button>}
+              </span>
+            </>
+          }
+        />
         <aside className="panel">
           <nav className="tabs" role="tablist" ref={watchTabsHeight}>
             <button type="button" role="tab" aria-selected={tab === 'chat'} onClick={() => setTab('chat')}>
@@ -2505,7 +2658,7 @@ export function App() {
           )}
 
           {/* 업무 탭 프로젝트 칩(v0.4.18~). 고르면 내 차례·업무가 그 프로젝트 기준 */}
-          {tab === 'tasks' && snap.projects.length > 1 && (
+          {tab === 'tasks' && !focusTask && snap.projects.length > 1 && (
             <div className="filters filters-scroll project-chips" role="group" aria-label="프로젝트" ref={watchChipsHeight}>
               {[{ id: 'all', name: '모든 프로젝트' }, ...ordered].map((p) => {
                 const n = p.id === 'all' ? turns.length : (turnsByProject.get(p.id) ?? 0);
@@ -2687,7 +2840,48 @@ export function App() {
             </div>
           </div>
 
-          {tab === 'tasks' && (
+          {tab === 'tasks' && focusTask && (() => {
+            const t = focusTask;
+            const it = turns.find((x) => x.taskId === t.id);
+            return (
+              <Fragment key={t.id}>
+              <TaskThread
+                task={t}
+                projectName={projectById.get(t.projectId)?.name ?? ''}
+                stageLabel={STAGE_LABEL[deriveWorkflow(t, snap.workflow).stage]}
+                events={taskTimeline(t.id, snap.workflow)}
+                turn={it}
+                onQuick={(gate) => quickApprove(t, gate)}
+                onJump={it?.step ? () => showTask(t.id, it.step) : undefined}
+                onBack={() => setNavTask(null)}
+                onOffice={() => setOfficeOpen(true)}
+                jumpKey={jump?.taskId === t.id ? jump.n : 0}
+                side={renderStatusPane(t, it?.quick)}
+                onAsk={() => {
+                  openWork(t.projectId);
+                  setTab('chat');
+                  setDraft((d) => ({ text: `'${t.title}' 업무: `, n: (d?.n ?? 0) + 1, taskId: t.id }));
+                }}
+              >
+                {renderTaskCard(t)}
+              </TaskThread>
+              {mapTask === t.id && (() => {
+                const v = deriveWorkflow(t, snap.workflow);
+                const subs = subTaskRows(v);
+                return (
+                  <SubtaskMap
+                    title={t.title}
+                    stageLabel={STAGE_LABEL[v.stage]}
+                    subs={subs}
+                    inbox={inboxRows(subs, snap.workflow.results.filter((r) => r.taskId === t.id), v.plan?.planRevision ?? null)}
+                    onClose={() => setMapTask(null)}
+                  />
+                );
+              })()}
+              </Fragment>
+            );
+          })()}
+          {tab === 'tasks' && !focusTask && (
             <div className="stack">
               <MyTurnList
                 items={pf === 'all' ? turns : turns.filter((it) => snap.tasks.find((t) => t.id === it.taskId)?.projectId === pf)}
@@ -2764,74 +2958,7 @@ export function App() {
               ) : visibleTasks.length === 0 ? (
                 <p className="empty">이 조건의 업무가 없습니다.</p>
               ) : (
-                visibleTasks.map((t) => (
-                  <TaskCard
-                    key={t.id}
-                    task={t}
-                    expanded={openCards.has(t.id)}
-                    onToggle={(task) =>
-                      setOpenCards((cur) => {
-                        const next = new Set(cur);
-                        if (!next.delete(task.id)) next.add(task.id);
-                        return next;
-                      })
-                    }
-                    simple={states.get(t.id)}
-                    turn={(() => {
-                      const it = turns.find((x) => x.taskId === t.id);
-                      return it ? { word: it.word, alert: it.alert, onJump: it.step ? () => showTask(t.id, it.step) : undefined } : undefined;
-                    })()}
-                    onAsk={(task) => {
-                      // 그 업무의 프로젝트 대화창으로 가고, 보낼 때 업무 상태를 참고로 붙인다(v0.5.1)
-                      openWork(task.projectId);
-                      setTab('chat');
-                      setDraft((d) => ({ text: `'${task.title}' 업무: `, n: (d?.n ?? 0) + 1, taskId: task.id }));
-                    }}
-                    onShowAgent={(task) => {
-                      setSelected(task.assignee);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    project={projectById.get(t.projectId)}
-                    stageLabel={STAGE_LABEL[deriveWorkflow(t, snap.workflow).stage]}
-                    views={projectById.get(t.projectId) ? <ProjectViews project={projectById.get(t.projectId)!} maps={renderMaps} check={renderCheck} /> : undefined}
-                    workflow={
-                      <WorkflowPanel
-                        jump={jump?.taskId === t.id ? jump : undefined}
-                        task={t}
-                        project={projectById.get(t.projectId)}
-                        view={deriveWorkflow(t, snap.workflow)}
-                        attachments={snap.workflow.attachments.filter((a) => a.taskId === t.id)}
-                        analyses={snap.workflow.imageAnalyses.filter((a) => a.taskId === t.id)}
-                        allAssignments={snap.workflow.assignments}
-                        prCheck={latestPrCheck(t, snap.workflow)}
-                        deployment={latestDeployment(t, snap.workflow)}
-                        agentLimits={snap.agentLimits}
-                        links={snap.workflow.links}
-                        clarifications={snap.workflow.clarifications}
-                        copyRuleAt={(snap.projectRules ?? []).find((r) => r.projectId === t.projectId && r.rule.startsWith(COPY_RULE_MARK))?.createdAt ?? null}
-                        projectRules={[...withBaseRules((snap.projectRules ?? []).filter((r) => r.projectId === t.projectId).map((r) => r.rule)), ...skillPickRule(t.skills)]}
-                        reviews={(snap.workflow.reviews ?? []).filter((r) => r.taskId === t.id)}
-                        followups={(snap.workflow.followups ?? []).filter((f) => f.taskId === t.id)}
-                        designDrafts={(snap.workflow.designDrafts ?? []).filter((d) => d.taskId === t.id)}
-                        designPicks={(snap.workflow.designPicks ?? []).filter((d) => d.taskId === t.id)}
-                        timeline={taskTimeline(t.id, snap.workflow)}
-                        results={snap.workflow.results.filter((r) => r.taskId === t.id)}
-                        canReadLinks={store.mode === 'supabase'}
-                        dispatchBlocker={dispatchBlocker(t)}
-                        actions={workflowActions}
-                      />
-                    }
-                    onStatus={setStatus}
-                    onAssign={assignTask}
-                    onDelete={(task) => void mutate(() => store.deleteTask(task.id), '업무를 삭제했습니다.').then((ok) => {
-                      // 옵시디언 노트도 지운다(v0.5.62, 실패해도 업무 삭제는 그대로)
-                      const project = projectById.get(task.projectId);
-                      if (ok && project) void store.notes?.remove(project.name, task.title).catch(() => undefined);
-                    })}
-                    onCancel={cancelTask}
-                    onCopy={copyHandoff}
-                  />
-                ))
+                visibleTasks.map((t) => renderTaskCard(t))
               )}
               {taskView === 'list' && filter === 'open' && counts('done') > 0 && (
                 <button type="button" className="btn btn-small btn-ghost done-link" onClick={() => setFilter('done')}>

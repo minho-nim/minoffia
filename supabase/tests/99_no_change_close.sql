@@ -1,4 +1,4 @@
--- v0.8.48 바꿀 것 없음으로 끝내기: 바뀐 것이 없는 결과는 B(no_change) → C를 PR 없이 승인할 수 있다.
+-- v0.8.51 바꿀 것 없음으로 끝내기: 바뀐 것이 없는 결과는 B(no_change) → C를 PR 없이 승인할 수 있다.
 \set ON_ERROR_STOP on
 \o /dev/null
 

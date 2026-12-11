@@ -193,7 +193,7 @@ describe('배포 승인 조건(v0.4.5): 병합은 배포 승인 뒤 서버가 �
   });
 });
 
-describe('바꿀 것 없음으로 끝내기(v0.8.48)', () => {
+describe('바꿀 것 없음으로 끝내기(v0.8.51)', () => {
   const base = { specs: [spec(1)], plans: [plan(1, 1)] };
   const result = (diff: string) => ({ id: 'r1', taskId: 't1', revision: 1, planRevision: 1, workItemId: 'W1', source: 'claude_session_auto' as const, summary: '점검만', diff, testLog: '', remainingIssues: '', sha256: '', createdAt: '' });
 

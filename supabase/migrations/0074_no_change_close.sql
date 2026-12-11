@@ -1,4 +1,4 @@
--- v0.8.48 바꿀 것 없음으로 끝내기(소유자 "점검만 하고 고칠 게 없던 업무도 완료야"):
+-- v0.8.51 바꿀 것 없음으로 끝내기(소유자 "점검만 하고 고칠 게 없던 업무도 완료야"):
 -- 바뀐 것이 없는 결과(diff가 빔)를 소유자가 '바꿀 것 없음'으로 결과 승인(B, scope.no_change)했으면 PR이 생기지 않으므로,
 -- 배포 승인(C)의 'CI 통과한 PR' 조건을 그 결과에만 빼 준다. B no_change는 diff가 빈 결과에만 허용한다.
 -- 결과 승인(B)과 배포 승인(C)은 그대로 기록해야 한다(감사 기록). 화면 규칙은 src/domain/workflow.ts canCloseNoChange와 같다.
@@ -89,7 +89,7 @@ begin
     ) then
       raise exception 'B not allowed: other work items of this plan are still running';
     end if;
-    -- v0.8.48: '바꿀 것 없음'으로 승인하는 것은 바뀐 것이 정말 없는 결과에만.
+    -- v0.8.51: '바꿀 것 없음'으로 승인하는 것은 바뀐 것이 정말 없는 결과에만.
     if new.scope ->> 'no_change' = 'true' and exists (
       select 1 from result_packages r where r.task_id = new.task_id and r.revision = v_result and btrim(r.diff) <> ''
     ) then
@@ -103,7 +103,7 @@ begin
     ) then
       raise exception 'C requires B approval of the same result package';
     end if;
-    -- v0.8.48: 바뀐 것이 없는 결과를 '바꿀 것 없음'으로 B 승인했으면 PR·CI 없이 끝낸다. 올릴 것도 배포할 것도 없다.
+    -- v0.8.51: 바뀐 것이 없는 결과를 '바꿀 것 없음'으로 B 승인했으면 PR·CI 없이 끝낸다. 올릴 것도 배포할 것도 없다.
     -- 서버가 GitHub에서 확인한 최신 기록이 'CI 성공'이어야 한다. 병합은 C 승인 뒤 서버(deploy-release)가 한다(v0.4.5).
     -- 열린 PR(병합 전) 또는 이미 병합된 PR만. 병합 없이 닫힌 PR은 안 된다.
     if not (

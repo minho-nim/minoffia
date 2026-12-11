@@ -75,7 +75,7 @@ export interface WorkflowActions {
   /** Gemini 무료 HTML 견본(견본 먼저 계획) */
   makePrototype: (task: Task) => Promise<boolean>;
   decide: (task: Task, gate: Gate, revision: number, decision: 'approved' | 'rejected', workItemId?: string, scope?: Record<string, unknown>) => Promise<boolean>;
-  /** 바뀐 것이 없는 결과를 결과 승인·배포 승인('바꿀 것 없음')으로 함께 기록해 PR·배포 없이 끝내기(v0.8.48) */
+  /** 바뀐 것이 없는 결과를 결과 승인·배포 승인('바꿀 것 없음')으로 함께 기록해 PR·배포 없이 끝내기(v0.8.51) */
   closeNoChange?: (task: Task) => Promise<boolean>;
   dispatchPm: (task: Task, acknowledgeRetry: boolean) => Promise<void>;
   /** 작은 일로 바로 배정한 것을 PM에게 다시 나눠 맡기기(v0.5.20). Claude가 안 되면 Gemini가 대신 */

@@ -150,7 +150,7 @@ export function canApprove(view: WorkflowView, gate: Gate, workItemId = ''): Gat
       if (resultWithoutBranch(view.result)) return { ok: false, reason: '개발이 끝까지 못 가서 작업 브랜치가 올라가지 않은 결과예요. 작업의 "다시 하기"로 새로 해 주세요.' };
       if (view.pendingRevision || view.resultRevised) return { ok: false, reason: 'PM에 수정을 요청한 결과입니다. 새 결과를 받은 뒤 승인하세요.' };
       if (view.bApproved) return { ok: false, reason: '이 결과는 이미 업로드 승인했습니다.' };
-      // v0.8.48: 바뀐 것이 없는 결과는 올릴 PR이 없다. '바꿀 것 없음으로 끝내기'(canCloseNoChange)나 수정 요청으로.
+      // v0.8.51: 바뀐 것이 없는 결과는 올릴 PR이 없다. '바꿀 것 없음으로 끝내기'(canCloseNoChange)나 수정 요청으로.
       if (resultNoChange(view.result)) return { ok: false, reason: "바뀐 것이 없는 결과예요. 고칠 게 없었다면 '바꿀 것 없음으로 끝내기', 아니면 수정 요청하세요." };
       if (view.waitingWork.length)
         return { ok: false, reason: `${view.waitingWork.map((a) => `${a.workItemId}(${a.assignee})`).join(', ')} 결과를 기다리는 중입니다. 끝나거나 "중단 기록"을 하면 올릴 수 있어요.` };
@@ -162,13 +162,13 @@ export function canApprove(view: WorkflowView, gate: Gate, workItemId = ''): Gat
   }
 }
 
-/** 바뀐 것이 없는 결과(diff가 빔, v0.8.48): 점검만 하고 고칠 것이 없었거나, 개발이 막혀 아무것도 못 바꾼 것. 소유자가 보고 고른다. */
+/** 바뀐 것이 없는 결과(diff가 빔, v0.8.51): 점검만 하고 고칠 것이 없었거나, 개발이 막혀 아무것도 못 바꾼 것. 소유자가 보고 고른다. */
 export function resultNoChange(result: Pick<ResultPackage, 'diff'> | null | undefined): boolean {
   return !!result && !result.diff.trim();
 }
 
 /**
- * '바꿀 것 없음으로 끝내기'(v0.8.48, 소유자 "점검만 하고 고칠 게 없던 업무도 완료야"): 결과 승인(B, scope.no_change)과
+ * '바꿀 것 없음으로 끝내기'(v0.8.51, 소유자 "점검만 하고 고칠 게 없던 업무도 완료야"): 결과 승인(B, scope.no_change)과
  * 배포 승인(C)을 함께 기록해 PR·배포 없이 업무를 끝낸다. DB 트리거(approvals_guard, 0074)와 같은 규칙.
  */
 export function canCloseNoChange(view: WorkflowView): GateCheck {

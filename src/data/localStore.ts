@@ -224,7 +224,7 @@ export function createLocalStore(): OfficeStore {
       if (!task) throw new Error('task not found');
       if (approval.decision === 'approved') {
         const view = deriveWorkflow(task, state.workflow);
-        // v0.8.48: '바꿀 것 없음' 결과 승인(B, scope.no_change)은 끝내기 규칙으로 검사한다(DB approvals_guard 0074와 같게)
+        // v0.8.51: '바꿀 것 없음' 결과 승인(B, scope.no_change)은 끝내기 규칙으로 검사한다(DB approvals_guard 0074와 같게)
         const check = approval.gate === 'B' && approval.scope?.no_change === true ? canCloseNoChange(view) : canApprove(view, approval.gate, approval.workItemId);
         if (!check.ok) throw new Error(check.reason);
       }

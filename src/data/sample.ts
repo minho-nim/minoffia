@@ -1,5 +1,5 @@
 import type { Snapshot, Task } from '../domain/types';
-import type { TaskSpec } from '../domain/workflow-types';
+import type { AgentAssignment, Approval, PmPlan, ResultPackage, ResultReview, TaskSpec, WorkItem } from '../domain/workflow-types';
 import { kstDay } from '../domain/usage';
 
 /** 로컬 데모 첫 화면용 예시. 실제 저장소와 연결되어 있지 않다. */
@@ -63,10 +63,44 @@ export function sampleSnapshot(now: Date = new Date()): Snapshot {
       createdAt: at(120),
     },
   ];
+  // 예시(v0.8.50 하위 작업 지도): 기획 승인 → PM이 셋으로 나눔 → A 끝, B 진행, C는 B를 기다림(아직 배정 전)
+  specs.push({
+    id: 's-spec-2', taskId: 's-1', revision: 1, intent: 'change_request', planner: 'chatgpt_manual',
+    userOriginalText: '근육 부위를 누르면 오늘 기록이 열리게 한다.', finalPrompt: '부위 고르기 → 기록 목록 → 화면 확인 순서로 만든다.',
+    changeScope: 'src/body, src/log', preserveConstraints: '기록은 기기 안에만 저장', testCriteria: 'npm test 통과, 1400·400px 확인', answer: '', createdAt: at(200),
+  });
+  const approvals: Approval[] = [
+    { id: 's-ap-1', taskId: 's-1', gate: 'A', decision: 'approved', approvedRevision: 1, previousRevision: null, workItemId: '', scope: {}, actor: 'owner', createdAt: at(190) },
+  ];
+  const item = (id: string, title: string, dependencies: string[]): WorkItem => ({
+    id, title, goal: title, dependencies, assignee_preference: 'codex_primary', execution_mode: 'manual_handoff',
+    acceptance_tests: [], preserve_constraints: [], attachment_refs: [], requires_execution_approval: false,
+  });
+  const plans: PmPlan[] = [{
+    id: 's-plan-1', taskId: 's-1', planRevision: 1, approvedSpecRevision: 1, targetBaseRevision: 'main', source: 'manual', createdAt: at(180),
+    plan: { task_id: 's-1', repository: '', target_base_revision: 'main', plan_revision: 1, status: 'planned', questions: [],
+      work_items: [item('A', '부위 고르기', []), item('B', '기록 목록', ['A']), item('C', '화면 확인', ['B'])] },
+  }];
+  const asg = (workItemId: string, title: string, assignee: AgentAssignment['assignee'], dispatchStatus: AgentAssignment['dispatchStatus'], ago: number): AgentAssignment => ({
+    id: `s-as-${workItemId}`, taskId: 's-1', planRevision: 1, workItemId, title, assignee, executionMode: 'manual_handoff', dispatchStatus,
+    statusSource: dispatchStatus === 'ready' ? 'none' : 'user_reported', providerExecutionId: null, providerTaskUrl: null, actualProviderStatus: '',
+    startedAt: dispatchStatus === 'ready' ? null : at(ago), lastVerifiedAt: null, updatedAt: at(ago),
+  });
+  const assignments: AgentAssignment[] = [asg('A', '부위 고르기', 'codex', 'completed', 150), asg('B', '기록 목록', 'codex', 'started', 40)];
+  const results: ResultPackage[] = [{
+    id: 's-res-1', taskId: 's-1', revision: 1, planRevision: 1, workItemId: 'A', source: 'manual',
+    summary: '부위 고르기 화면(BodyPicker) 완성, 시험 2개 통과\n쓴 스킬: ui-check, frontend-ui-engineering\n쓴 MCP: Playwright',
+    diff: 'diff --git a/src/body/BodyPicker.tsx b/src/body/BodyPicker.tsx\n+export function BodyPicker() {}\n', testLog: 'npm test 통과', remainingIssues: '', sha256: '', createdAt: at(150),
+  }];
+  // A 결과는 이미 채점됨(데모를 열 때마다 '확인 필요' 알림이 뜨지 않게)
+  const reviews: ResultReview[] = [{
+    id: 's-rv-1', taskId: 's-1', resultRevision: 1, workItemId: 'A', assignee: 'codex', gates: [], score: null, total: null,
+    verdict: 'pass', reasons: ['시험 2개 통과'], feedback: '', autoRedo: 0, judge: '규칙(데모)', createdAt: at(145),
+  }];
   // 프로젝트에서 지켜야 할 것(v0.4.57): AI가 적어 둔 예시
   const projectRules = [
     { id: 'r-mm-1', projectId: 'p-musclemap', rule: '운동 기록은 기기 안에만 저장하고 서버로 보내지 않는다', source: 'spec' as const, taskId: null, createdAt: at(2500) },
     { id: 'r-mm-2', projectId: 'p-musclemap', rule: '모바일 400px에서 가로 넘침 없이 한 손으로 쓸 수 있게', source: 'plan' as const, taskId: null, createdAt: at(2400) },
   ];
-  return { projects, tasks, usage, leave: [], projectRules, workflow: { specs, approvals: [], plans: [], assignments: [], results: [], revisionRequests: [], attachments: [], imageAnalyses: [], links: [], prChecks: [], deployments: [], clarifications: [] } };
+  return { projects, tasks, usage, leave: [], projectRules, workflow: { specs, approvals, plans, assignments, results, revisionRequests: [], attachments: [], imageAnalyses: [], links: [], prChecks: [], deployments: [], clarifications: [], reviews } };
 }

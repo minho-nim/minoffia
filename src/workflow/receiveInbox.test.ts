@@ -55,7 +55,7 @@ describe('결과는 있는데 작업이 시작됨에 남은 경우', () => {
     expect(updateAssignment).toHaveBeenCalledWith(expect.objectContaining({ id: 'as1', dispatchStatus: 'completed' }));
   });
 
-  it('바뀐 것이 없는 결과도 결과 패키지로 받는다(v0.8.48, 전에는 v0.5.88부터 중단으로)', async () => {
+  it('바뀐 것이 없는 결과도 결과 패키지로 받는다(v0.8.51, 전에는 v0.5.88부터 중단으로)', async () => {
     const snap = snapshot();
     const a = {
       id: 'as1', taskId: 't1', planRevision: 1, workItemId: 'W1', title: '', assignee: 'gemini' as const, executionMode: 'gemini_actions' as const,

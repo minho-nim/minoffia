@@ -12,7 +12,7 @@ export type ImportFacts = {
   diff: string;
 };
 
-/** import = 결과 패키지로 옮김(v0.8.48: 바뀐 것이 없는 결과도 옮긴다. 소유자가 '바꿀 것 없음으로 끝내기'나 수정 요청을 고른다), skip = 앱에 맡김 */
+/** import = 결과 패키지로 옮김(v0.8.51: 바뀐 것이 없는 결과도 옮긴다. 소유자가 '바꿀 것 없음으로 끝내기'나 수정 요청을 고른다), skip = 앱에 맡김 */
 export function importDecision(f: ImportFacts): 'import' | 'skip' {
   const a = f.assignment;
   if (!a) return 'skip';

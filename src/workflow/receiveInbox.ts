@@ -79,7 +79,7 @@ export async function receiveWorkflowInbox({ store, snap, reported, importPlanTe
       if (await store.markResultInbox(item.id, 'invalid', why)) say('error', `${who}가 보낸 결과를 쓰지 못했습니다(${task.title}): ${why}`);
       continue;
     }
-    // v0.8.48: 바뀐 것이 없는 결과도 결과 패키지로 받는다(전에는 v0.5.88부터 '개발 실패'로 버렸다). 점검만 하고 고칠 게 없던 것인지,
+    // v0.8.51: 바뀐 것이 없는 결과도 결과 패키지로 받는다(전에는 v0.5.88부터 '개발 실패'로 버렸다). 점검만 하고 고칠 게 없던 것인지,
     // 막혀서 못 바꾼 것인지는 소유자가 보고서를 읽고 '바꿀 것 없음으로 끝내기'나 수정 요청으로 고른다(src/domain/workflow.ts canCloseNoChange).
     const noChange = !item.diff.trim();
     const summary = [
