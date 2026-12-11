@@ -22,6 +22,8 @@ interface Props {
   /** PM이 배정한 작업. 담당 AI 캐릭터 위치에 반영한다. */
   assignments?: AgentAssignment[];
   selected: AgentId | null;
+  /** 말하는 캐릭터를 누르면 바로 그 업무를 연다(기본). 사무실 창은 끄고 두 번 누르기로 에이전트 탭에 간다(2026-12-12) */
+  openOnTap?: boolean;
   onSelect: (id: AgentId) => void;
   /** 승인·답을 기다리는 말풍선(업무 단계로만 정함). 없으면 말풍선 없이 표시만 */
   workflow?: WorkflowData;
@@ -60,7 +62,7 @@ const RACK_Z = 10 + 167 + 1;
 const FURNITURE = furnitureList();
 const RACK_TAG: Record<string, string> = { github: 'GH', cloudflare: 'CF', supabase: 'SB' };
 
-export function OfficeView({ tasks, assignments = [], selected, onSelect, workflow, onOpenTask, leave = [], lamps = [] }: Props) {
+export function OfficeView({ tasks, assignments = [], selected, onSelect, workflow, onOpenTask, leave = [], lamps = [], openOnTap = true }: Props) {
   const [lampOpen, setLampOpen] = useState<Lamp['id'] | null>(null);
   // 팀 탭에서 스킨·미배정 표시를 바꾸면 다시 그린다(2026-12)
   const skinPrefs = useSkinPrefs();
@@ -373,7 +375,7 @@ export function OfficeView({ tasks, assignments = [], selected, onSelect, workfl
             }}
             onClick={() => {
               onSelect(a.id);
-              if (talking && say.taskId) onOpenTask?.(say.taskId);
+              if (openOnTap && talking && say.taskId) onOpenTask?.(say.taskId);
             }}
             aria-label={label}
             aria-pressed={isSel}
