@@ -1357,6 +1357,21 @@ a {
   color: #b5562a;
 }
 
+/* v0.8.60: 윗줄 방(리서치·기획·개발실) 캐릭터는 말풍선이 사무실 위로 잘려서 → 캐릭터 아래로 */
+.agent.is-top .bubble,
+.agent.is-top .agent-speech {
+  bottom: auto;
+  top: calc(100% + 4px);
+}
+
+.agent.is-top .bubble::after,
+.agent.is-top .agent-speech::after {
+  top: auto;
+  bottom: 100%;
+  border-top-color: transparent;
+  border-bottom-color: #3b2416;
+}
+
 /* ---------- 패널 ---------- */
 .panel {
   min-width: 0;

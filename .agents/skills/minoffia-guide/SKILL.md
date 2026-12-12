@@ -31,15 +31,20 @@ metadata:
 | 화면 만들기·고치기 | frontend-ui-engineering → ui-check | `코드 레시피` + 화면 이름 |
 | 화면 규칙 점검(코드만) | web-design-guidelines | |
 | 새 화면 첫 디자인·뻔한 AI 화면 고치기 | (디자인 꾸러미) hallmark·impeccable·unslop | |
+| 시각 방향만 빠르게(테마 고르기 없이) | (디자인 꾸러미) frontend-design | |
+| 디자인 기준(DESIGN.md)·분위기 참고 | (디자인 꾸러미) design-reference, 근거 자료는 ui-ux-pro-max | |
+| 움직임·눌림·전환 손맛 | (디자인 꾸러미) emil-design-eng | |
 | 로그인·권한·DB·RLS·마이그레이션 | db-security-check, security-and-hardening | `코드 레시피` + Supabase |
 | 사용자 입력·외부 연동·AI 호출 | security-and-hardening | |
+| 화면·기능을 바꾼 PR 올리기 전 버전·CHANGELOG·새 소식 | version-bump | |
 | 한국어 글(README·안내·PR) 다듬기 | humanize-korean | |
 | 반복 작업을 스킬로 만들기 | skill-creator | |
 | 이런 스킬 있나? | find-skills | |
 | 게임 | (게임 꾸러미) game-director부터 | |
-| 발표자료·포트폴리오·보안 감사·앱 지도·브라우저 자동화 | (부가 꾸러미) ppt·portfolio·security-audit·floorplan·agent-browser | 포트폴리오는 '업데이트'라고 할 때만 |
+| 발표자료·포트폴리오·앱 소개 페이지·보안 감사·앱 지도·브라우저 자동화 | (부가 꾸러미) ppt·portfolio·app-intro·security-audit·floorplan·agent-browser | 포트폴리오(채용용)·소개 페이지(쓸 사람용)는 '업데이트'라고 할 때만 |
 | 리뷰·검토 AI 의견을 받음 | receiving-code-review | |
 | 도표(구조도·순서도·간트 등) | (부가 꾸러미) diagram-design | |
+| 차트 뭘 쓸지(막대·선·캔들스틱·호라이즌·코드·카토그램 등, 이중축 금지): 차트 고르기 문서부터 | (부가 꾸러미) diagram-design | |
 | 요즘 반응·최근 이슈 모으기 | (부가 꾸러미) last30days | |
 | 완료·통과라고 말하기 전 | verification-before-completion | |
 | 일을 마침 | session-log | |

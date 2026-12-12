@@ -5,7 +5,7 @@ import { AGENT_BY_ID, AGENTS } from '../domain/agents';
 import type { AgentId, Task } from '../domain/types';
 import type { AgentAssignment, WorkflowData } from '../domain/workflow-types';
 import { drawOffice } from './draw';
-import { EXIT, H, MEMO_BOARD, pathBetween, ROOMS, SPARE_SPOTS, W, zoneAt, type Point, type Spot } from './layout';
+import { EXIT, H, HALL_Y, MEMO_BOARD, pathBetween, ROOMS, SPARE_SPOTS, W, zoneAt, type Point, type Spot } from './layout';
 import { dimAt, furnitureList } from './furniture';
 import { useSkinPrefs } from './skins';
 import { unassignedCharacters } from './unassigned';
@@ -361,7 +361,7 @@ export function OfficeView({ tasks, assignments = [], selected, onSelect, workfl
           <button
             key={a.id}
             type="button"
-            className={`agent${isSel ? ' is-selected' : ''}${sprite.art ? ' is-art' : ''}${onLeave ? ' is-leaving' : ''}`}
+            className={`agent${isSel ? ' is-selected' : ''}${sprite.art ? ' is-art' : ''}${onLeave ? ' is-leaving' : ''}${s.spot.y < HALL_Y - 20 ? ' is-top' : ''}`}
             data-activity={s.activity}
             ref={(el) => {
               if (!el) {

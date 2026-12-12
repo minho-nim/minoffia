@@ -81,3 +81,11 @@ describe('화면 맥락 먼저(v0.8.45)', () => {
     expect(suggestSkills('랜딩 새 페이지 만들어 줘', ['hallmark'])).toEqual(['hallmark']);
   });
 });
+
+describe('버전 스킬 추천(v0.8.60)', () => {
+  it('버전·변경 기록 업무면 version-bump, 아니면 추천하지 않는다', () => {
+    expect(suggestSkills('앱 버전 올려 주고 변경 기록 써 줘', ['version-bump'])).toEqual(['version-bump']);
+    expect(suggestSkills('README 새 소식 한 줄', ['version-bump', 'humanize-korean'])).toContain('version-bump');
+    expect(suggestSkills('로그인 버튼 색 바꿔', ['version-bump'])).toEqual([]);
+  });
+});

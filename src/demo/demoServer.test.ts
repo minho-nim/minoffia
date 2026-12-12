@@ -78,4 +78,16 @@ describe('데모 예시 업무도 끝까지(v0.8.58)', () => {
     expect(saved).toContain('addPlan');
     expect(await advanceDemo(store, snapOf([task], { specs: [spec], approvals: [appr] }), new Date(t0))).toBeNull();
   });
+  it('예시 업무 결과도 AI 셋이 채점해 점수가 붙는다(v0.8.60)', async () => {
+    const reviews: { total: number | null; verdict: string; panel?: unknown[] }[] = [];
+    const store = new Proxy({}, { get: (_t, k) => k === 'putDemoReview' ? async (r: (typeof reviews)[number]) => { reviews.push(r); } : async () => undefined }) as unknown as Parameters<typeof advanceDemo>[0];
+    const plan = { id: 'p', taskId: 's-2', planRevision: 1, approvedSpecRevision: 1, targetBaseRevision: 'demo000', plan: { status: 'planned', work_items: [] }, createdAt: t0 };
+    const asg = { id: '1', taskId: 's-2', planRevision: 1, workItemId: 'W1', assignee: 'claude', dispatchStatus: 'started', startedAt: t0, updatedAt: t0 };
+    const msg = await advanceDemo(store, snapOf([task], { specs: [spec], approvals: [appr], plans: [plan], assignments: [asg] }), new Date('2026-12-12T00:00:05Z'), { samples: true });
+    expect(msg).toContain('결과');
+    expect(reviews).toHaveLength(1);
+    expect(reviews[0].total).toBeGreaterThan(80);
+    expect([reviews[0].verdict, (reviews[0] as { reasons?: string[] }).reasons]).toEqual(['pass', []]);
+    expect(reviews[0].panel).toHaveLength(3);
+  });
 });
