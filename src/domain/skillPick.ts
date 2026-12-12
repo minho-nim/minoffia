@@ -33,6 +33,8 @@ export const SKILL_HINTS: [RegExp, string[]][] = [
   [/새\s?기능|기능\s?(추가|만들)|구현/i, ['test-driven-development']],
   [/여러\s?파일|구조|리팩|전체|정리|옮기/i, ['code-graph']],
   [/지도|floorplan|설계도/i, ['floorplan']],
+  // v0.8.60 소유자 'ㄱㄱ(버전 스킬 넣기)': 버전·변경 기록·새 소식 업무면 version-bump
+  [/버전\s?(올려|올리|정보|번호|표시)|변경\s?기록|changelog|릴리스\s?노트|새\s?소식/i, ['version-bump']],
   [/브라우저|스크린샷|자동\s?조작|크롤/i, ['agent-browser']],
   [/스킬.*(찾|있어)/, ['find-skills']],
   [/스킬.*(만들|고쳐|시험)/, ['skill-creator']],

@@ -143,13 +143,30 @@ async function advanceSample(store: OfficeStore, snap: Snapshot, task: Task, ste
     id: nid(), taskId: task.id, revision: 1, planRevision: a.planRevision, workItemId: a.workItemId, source: who === 'claude' ? 'claude_session_auto' : 'codex_linear_auto',
     summary: `데모 결과: '${task.title}'을 마쳤어요(정해진 예시 내용, 실제로 바꾼 코드는 없어요).`,
     diff: 'diff --git a/DEMO.md b/DEMO.md\n--- a/DEMO.md\n+++ b/DEMO.md\n@@ -1 +1 @@\n-예시\n+예시(데모 결과)',
-    testLog: 'npm test → 통과(데모)\nnpm run build → ✓ built(데모)', remainingIssues: '', sha256: DEMO_SHA, createdAt: iso,
+    testLog: 'npm test(데모 예시)\nTests 12 passed (12)\nnpm run build → ✓ built', remainingIssues: '', sha256: DEMO_SHA, createdAt: iso,
   };
   await store.addResult(result);
   await (store.putDemoAssignment ?? store.updateAssignment)({ ...a, dispatchStatus: 'completed', actualProviderStatus: '데모: 끝남 — 결과를 보냄', lastVerifiedAt: iso, updatedAt: iso });
+  // v0.8.60 소유자 '데모 채점 점수 없음': 체험 업무처럼 Gemini A·B·동료가 정해진 점수로 채점(판정은 진짜 규칙 panelOutcome)
+  const spec = deriveWorkflow(task, snap.workflow).spec;
+  const wanted = (spec?.testCriteria ?? '').split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 4);
+  const sc = (acceptance: number, specPts: number, quality: number, summary: string, fixes: string[] = []): Score => ({
+    parts: { acceptance, spec: specPts, constraints: 15, scope: 10, quality },
+    criteria: (wanted.length ? wanted : [`'${task.title}' 요청대로 됨`, 'npm test 통과']).map((text) => ({ text, status: 'met' as const, evidence: '데모 결과(정해진 예시)' })),
+    violations: [],
+    fixes,
+    summary,
+  });
+  const panel = [
+    panelEntry('A', 'Gemini · Studio A', sc(37, 23, 9, '요청한 범위만 바뀌었어요.')),
+    panelEntry('B', 'Gemini · Studio B', sc(35, 22, 8, '깨질 곳은 보이지 않아요.', ['시험을 하나 더 두면 좋아요'])),
+    panelEntry('peer', who === 'claude' ? 'Codex' : 'Claude', sc(36, 23, 9, '결과 화면을 열어 확인했어요.')),
+  ];
+  const gates = ruleCheck({ diff: result.diff, testLog: result.testLog, changeScope: 'DEMO.md' });
+  const out = panelOutcome(gates, panel, 0, { executed: true });
   await store.putDemoReview?.({
-    id: nid(), taskId: task.id, resultRevision: 1, workItemId: a.workItemId, assignee: a.assignee, gates: [], score: null, total: null, verdict: 'pass',
-    reasons: ['데모 예시 결과(채점 생략)'], feedback: '', autoRedo: 0, judge: '규칙(데모)', createdAt: iso,
+    id: nid(), taskId: task.id, resultRevision: 1, workItemId: a.workItemId, assignee: a.assignee, gates, score: out.score, total: out.total, verdict: out.verdict,
+    reasons: out.reasons, feedback: '', autoRedo: 0, judge: panelJudge(panel), panel, createdAt: iso,
   });
   return `데모: ${name}가 '${task.title}' 결과를 보냈어요. 업무 카드에서 [결과 승인](올리기 승인)을 눌러 보세요.`;
 }
