@@ -36,6 +36,11 @@ describe('threadSteps', () => {
     expect(s.map(isSystemStep)).toEqual([false, true, true, true, false]);
   });
 
+  it('채점 기록(평가)은 말풍선이 아니라 가운데 알림', () => {
+    const s = threadSteps([ev('1', '결과 v1 도착', 'Codex'), ev('2', '채점 v1: 92점 (Gemini A·B·Claude)', '평가', 'ok')]);
+    expect(s.map(isSystemStep)).toEqual([false, true]);
+  });
+
   it('한국 날짜가 바뀔 때만 날짜 구분을 넣는다', () => {
     expect(dayDivider('2026-12-11T13:00:00Z', null)).toBe('12월 11일 금요일');
     expect(dayDivider('2026-12-11T14:00:00Z', '2026-12-11T13:00:00Z')).toBeNull();
