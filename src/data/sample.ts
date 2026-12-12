@@ -83,10 +83,11 @@ export function sampleSnapshot(now: Date = new Date()): Snapshot {
   }];
   const asg = (workItemId: string, title: string, assignee: AgentAssignment['assignee'], dispatchStatus: AgentAssignment['dispatchStatus'], ago: number): AgentAssignment => ({
     id: `s-as-${workItemId}`, taskId: 's-1', planRevision: 1, workItemId, title, assignee, executionMode: 'manual_handoff', dispatchStatus,
-    statusSource: dispatchStatus === 'ready' ? 'none' : 'user_reported', providerExecutionId: null, providerTaskUrl: null, actualProviderStatus: '',
-    startedAt: dispatchStatus === 'ready' ? null : at(ago), lastVerifiedAt: null, updatedAt: at(ago),
+    statusSource: dispatchStatus === 'ready' || dispatchStatus === 'proposed' ? 'none' : 'user_reported', providerExecutionId: null, providerTaskUrl: null, actualProviderStatus: '',
+    startedAt: dispatchStatus === 'ready' || dispatchStatus === 'proposed' ? null : at(ago), lastVerifiedAt: null, updatedAt: at(ago),
   });
-  const assignments: AgentAssignment[] = [asg('A', '부위 고르기', 'codex', 'completed', 150), asg('B', '기록 목록', 'codex', 'started', 40)];
+  // C는 Claude가 B를 기다림(v0.8.56 소유자 "데모에 말 꼬리 보이게"): 얼굴 버튼·사무실 창에 'Codex → Claude 넘김'이 보인다
+  const assignments: AgentAssignment[] = [asg('A', '부위 고르기', 'codex', 'completed', 150), asg('B', '기록 목록', 'codex', 'started', 40), asg('C', '화면 확인', 'claude', 'proposed', 40)];
   const results: ResultPackage[] = [{
     id: 's-res-1', taskId: 's-1', revision: 1, planRevision: 1, workItemId: 'A', source: 'manual',
     summary: '부위 고르기 화면(BodyPicker) 완성, 시험 2개 통과\n쓴 스킬: ui-check, frontend-ui-engineering\n쓴 MCP: Playwright',
