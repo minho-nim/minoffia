@@ -520,9 +520,10 @@ export function App() {
     let busy = false;
     const t = window.setInterval(() => {
       const cur = demoSnap.current;
-      if (busy || !cur || !demoTask(cur)) return;
+      // v0.8.58: 데모판에서는 기획 승인한 예시 업무도 진행(PM 전달 대기에서 멈추지 않게)
+      if (busy || !cur || (!demoTask(cur) && !trying)) return;
       busy = true;
-      void advanceDemo(store, cur)
+      void advanceDemo(store, cur, new Date(), { samples: trying })
         .then(async (msg) => {
           if (!msg) return;
           setSnap(await store.load());
@@ -534,7 +535,7 @@ export function App() {
         });
     }, 1500);
     return () => window.clearInterval(t);
-  }, [store, say]);
+  }, [store, say, trying]);
 
   // 입력창 대화가 다른 기기에서 바뀌면 올려서 Inbox가 바로 다시 받게 한다.
   const [inboxTick, setInboxTick] = useState(0);
@@ -1104,8 +1105,8 @@ export function App() {
 
   const dispatchBlocker = (task: Task): string | null => {
     if (trying && task.title.startsWith(DEMO_TAG)) return '체험: Claude PM이 계획을 만드는 중이에요(몇 초).';
-    // v0.8.57: 데모에서 예시 업무를 기획 승인하면 'PM 전달 대기'에서 멈췄다 → 끝까지 보는 길(체험 업무)을 알려 준다
-    if (trying) return '데모에서는 PM에 보내지 않아요. 위의 \'체험 업무 시작\'을 누르면 기획 → 결과 → 배포까지 끝까지 볼 수 있어요.';
+    // v0.8.58: 데모에서는 체험 서버가 예시 업무의 PM 몫도 채운다(advanceDemo samples) → 버튼 대신 진행 중 안내
+    if (trying) return '데모: Claude PM이 계획을 만드는 중이에요(몇 초, 실제 서버·AI는 안 써요).';
     if (store.mode === 'local' || !client) return '로컬 데모에서는 실행할 수 없습니다. Supabase와 Edge Function을 연결해야 합니다.';
     const project = projectById.get(task.projectId);
     if (!project?.repo) return '프로젝트에 GitHub 저장소(owner/repo)를 먼저 입력하세요.';

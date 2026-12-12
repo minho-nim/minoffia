@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_WORKFLOW } from '../domain/workflow-types';
 import type { Snapshot } from '../domain/types';
-import { advanceDemo, demoNext, demoTask, newDemoTask, DEMO_TAG } from './demoServer';
+import { advanceDemo, demoNext, demoTask, newDemoTask, sampleNext, DEMO_TAG } from './demoServer';
 
 const snapOf = (tasks: Snapshot['tasks'], wf = {}): Snapshot => ({ projects: [], tasks, usage: [], workflow: { ...EMPTY_WORKFLOW, ...wf } } as unknown as Snapshot);
 
@@ -40,5 +40,42 @@ describe('체험 업무 담당(v0.7.66, 키 나눠 쓰기)', () => {
     expect(demoNext(task, snap, Date.now())).toBe('spec');
     const store = new Proxy({}, { get: () => async () => undefined }) as unknown as Parameters<typeof advanceDemo>[0];
     expect(await advanceDemo(store, snap)).toContain('Studio B');
+  });
+});
+
+describe('데모 예시 업무도 끝까지(v0.8.58)', () => {
+  const t0 = '2026-12-12T00:00:00Z';
+  const task = { id: 's-2', projectId: 'p', title: '선택지 분기 구조 설계', type: 'planning', assignee: 'claude', status: 'queued', stage: 'received', dispatch: { state: 'none' }, createdAt: t0, updatedAt: t0 } as unknown as Snapshot['tasks'][number];
+  const spec = { id: 'sp', taskId: 's-2', revision: 1, intent: 'change_request', createdAt: t0 };
+  const appr = { id: 'a', taskId: 's-2', gate: 'A', decision: 'approved', approvedRevision: 1, workItemId: '', createdAt: t0 };
+  it('기획 승인 뒤 PM 전달에서 멈추지 않고 계획을 만든다', () => {
+    expect(sampleNext(task, snapOf([task], { specs: [spec], approvals: [appr] }))).toBe('plan');
+  });
+  it('기획 승인 전이거나 체험 업무면 건드리지 않는다', () => {
+    expect(sampleNext(task, snapOf([task], { specs: [spec] }))).toBeNull();
+    const demo = newDemoTask('p', t0);
+    expect(sampleNext(demo, snapOf([demo]))).toBeNull();
+  });
+  it('데모가 만든 계획만 결과까지 진행한다(예시 그림의 B·C 장면은 그대로)', () => {
+    const plan = (base: string) => ({ id: 'p', taskId: 's-2', planRevision: 1, approvedSpecRevision: 1, targetBaseRevision: base, plan: { status: 'planned', work_items: [] }, createdAt: t0 });
+    const asg = { id: '1', taskId: 's-2', planRevision: 1, workItemId: 'W1', assignee: 'claude', dispatchStatus: 'started', startedAt: t0, updatedAt: t0 };
+    const later = Date.parse('2026-12-12T00:00:05Z');
+    expect(sampleNext(task, snapOf([task], { specs: [spec], approvals: [appr], plans: [plan('demo000')], assignments: [asg] }), later)).toBe('result');
+    expect(sampleNext(task, snapOf([task], { specs: [spec], approvals: [appr], plans: [plan('main')], assignments: [asg] }), later)).toBeNull();
+  });
+  it('올리기 승인 뒤 PR 검사가 없으면 PR 검사를 한다(데모 계획만)', () => {
+    const plan = { id: 'p', taskId: 's-2', planRevision: 1, approvedSpecRevision: 1, targetBaseRevision: 'demo000', plan: { status: 'planned', work_items: [] }, createdAt: t0 };
+    const res = { id: 'r', taskId: 's-2', revision: 1, planRevision: 1, workItemId: 'W1', createdAt: t0 };
+    const b = { id: 'b', taskId: 's-2', gate: 'B', decision: 'approved', approvedRevision: 1, workItemId: '', createdAt: t0 };
+    expect(sampleNext(task, snapOf([task], { specs: [spec], approvals: [appr, b], plans: [plan], results: [res] }))).toBe('pr');
+    expect(sampleNext(task, snapOf([task], { specs: [spec], approvals: [appr], plans: [plan], results: [res] }))).toBeNull();
+  });
+  it('advanceDemo(samples)가 예시 업무의 계획을 만들어 저장한다', async () => {
+    const saved: string[] = [];
+    const store = new Proxy({}, { get: (_t, k) => async () => { saved.push(String(k)); } }) as unknown as Parameters<typeof advanceDemo>[0];
+    const msg = await advanceDemo(store, snapOf([task], { specs: [spec], approvals: [appr] }), new Date(t0), { samples: true });
+    expect(msg).toContain('선택지 분기 구조 설계');
+    expect(saved).toContain('addPlan');
+    expect(await advanceDemo(store, snapOf([task], { specs: [spec], approvals: [appr] }), new Date(t0))).toBeNull();
   });
 });
