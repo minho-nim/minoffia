@@ -6,7 +6,7 @@
 import type { OfficeStore } from '../data/store';
 import type { Snapshot, Task } from '../domain/types';
 import { deriveWorkflow } from '../domain/workflow';
-import type { AgentAssignment, PmPlan, ResultPackage, TaskSpec } from '../domain/workflow-types';
+import type { AgentAssignment, AgentKind, PmPlan, ResultPackage, TaskSpec } from '../domain/workflow-types';
 import { parsePmPlan } from '../domain/pmPlan';
 import { panelEntry, panelJudge, panelOutcome, ruleCheck, type Score } from '../domain/review';
 
@@ -92,10 +92,81 @@ export function demoNext(task: Task, snap: Snapshot, now = Date.now()): 'spec' |
   return null;
 }
 
-/** 한 걸음 진행하고, 대화창에 띄울 안내를 돌려준다 */
-export async function advanceDemo(store: OfficeStore, snap: Snapshot, now = new Date()): Promise<string | null> {
+/** 데모가 만든 계획 표시(예시 데이터의 계획은 'main'이라 건드리지 않는다) */
+const DEMO_BASE = 'demo000';
+
+/**
+ * 예시 업무 다음 걸음(v0.8.58, 소유자 "데모에서 PM 전달 대기 멈추는 것 고쳐"):
+ * 데모판에서 예시 업무를 기획 승인하면 PM에 보낼 길이 없어 멈췄다 → 체험 서버가 PM 몫(계획)과 AI 몫(결과)을 정해진 내용으로 채운다.
+ * 체험 업무는 demoNext가 맡고, 예시 그림(데모가 만들지 않은 계획)은 그대로 둔다. 올리기·배포는 원래 버튼(checkPr·deploy)이 데모에서도 돈다.
+ */
+export function sampleNext(task: Task, snap: Snapshot, now = Date.now()): 'plan' | 'result' | 'pr' | null {
+  if (task.title.startsWith(DEMO_TAG) || task.status === 'done' || task.stage === 'cancelled') return null;
+  const v = deriveWorkflow(task, snap.workflow);
+  if (!v.spec || !v.aApproved) return null;
+  if (!v.plan) return 'plan';
+  if (v.plan.targetBaseRevision !== DEMO_BASE) return null;
+  if (v.bApproved && !snap.workflow.prChecks.some((p) => p.taskId === task.id)) return 'pr';
+  if (v.result) return null;
+  const a = snap.workflow.assignments.find((x) => x.taskId === task.id && x.dispatchStatus === 'started');
+  return a && now - Date.parse(a.startedAt ?? a.updatedAt) >= WORK_MS ? 'result' : null;
+}
+
+async function advanceSample(store: OfficeStore, snap: Snapshot, task: Task, step: 'plan' | 'result' | 'pr', iso: string): Promise<string> {
+  if (step === 'pr') {
+    await store.checkPr(task.id);
+    return `데모: 미노가 '${task.title}' PR 검사(시험·빌드)를 통과시켰어요. 마지막으로 [배포 승인]을 눌러 보세요.`;
+  }
+  const who: AgentKind = task.assignee === 'claude' ? 'claude' : 'codex';
+  const name = who === 'claude' ? 'Claude' : 'Codex';
+  if (step === 'plan') {
+    const v = deriveWorkflow(task, snap.workflow);
+    const parsed = parsePmPlan(JSON.stringify({
+      task_id: task.id, repository: 'demo/example', target_base_revision: DEMO_BASE, plan_revision: 1, status: 'planned', questions: [],
+      development_mode: 'direct', mode_reason: '작은 일이라 한 AI가(데모)',
+      work_items: [{ id: 'W1', title: task.title, goal: task.title, dependencies: [], assignee_preference: who === 'claude' ? 'claude_support' : 'codex_primary', execution_mode: 'manual_handoff', acceptance_tests: ['npm test'], preserve_constraints: [], attachment_refs: [], requires_execution_approval: true }],
+    }), task.id);
+    if (!parsed.ok) throw new Error(parsed.errors.join(' / '));
+    const plan: PmPlan = { id: nid(), taskId: task.id, planRevision: 1, approvedSpecRevision: v.spec!.revision, targetBaseRevision: DEMO_BASE, source: 'routine_session_auto', plan: parsed.plan, createdAt: iso };
+    const a: AgentAssignment = {
+      id: nid(), taskId: task.id, planRevision: 1, workItemId: 'W1', title: task.title, assignee: who, executionMode: 'manual_handoff',
+      dispatchStatus: 'awaiting_user_execution_approval', statusSource: 'none', providerExecutionId: null, providerTaskUrl: null, actualProviderStatus: '',
+      startedAt: null, lastVerifiedAt: null, updatedAt: iso,
+    };
+    await store.addPlan(plan, [a]);
+    await store.addApproval({ id: nid(), taskId: task.id, gate: 'E', decision: 'approved', approvedRevision: 1, previousRevision: null, workItemId: 'W1', scope: { auto: true, note: '기획 승인에 포함(데모)' }, actor: '체험', createdAt: iso });
+    await (store.putDemoAssignment ?? store.updateAssignment)({ ...a, dispatchStatus: 'started', statusSource: 'server_verified', actualProviderStatus: '데모: 일하는 중(실제로 맡기지 않음)', startedAt: iso, updatedAt: iso });
+    return `데모: Claude(PM)가 '${task.title}'을 작업 1개로 나눠 ${name}에게 맡겼어요. 몇 초 뒤 결과가 와요(실제 서버·AI는 쓰지 않아요).`;
+  }
+  const a = snap.workflow.assignments.find((x) => x.taskId === task.id && x.dispatchStatus === 'started')!;
+  const result: ResultPackage = {
+    id: nid(), taskId: task.id, revision: 1, planRevision: a.planRevision, workItemId: a.workItemId, source: who === 'claude' ? 'claude_session_auto' : 'codex_linear_auto',
+    summary: `데모 결과: '${task.title}'을 마쳤어요(정해진 예시 내용, 실제로 바꾼 코드는 없어요).`,
+    diff: 'diff --git a/DEMO.md b/DEMO.md\n--- a/DEMO.md\n+++ b/DEMO.md\n@@ -1 +1 @@\n-예시\n+예시(데모 결과)',
+    testLog: 'npm test → 통과(데모)\nnpm run build → ✓ built(데모)', remainingIssues: '', sha256: DEMO_SHA, createdAt: iso,
+  };
+  await store.addResult(result);
+  await (store.putDemoAssignment ?? store.updateAssignment)({ ...a, dispatchStatus: 'completed', actualProviderStatus: '데모: 끝남 — 결과를 보냄', lastVerifiedAt: iso, updatedAt: iso });
+  await store.putDemoReview?.({
+    id: nid(), taskId: task.id, resultRevision: 1, workItemId: a.workItemId, assignee: a.assignee, gates: [], score: null, total: null, verdict: 'pass',
+    reasons: ['데모 예시 결과(채점 생략)'], feedback: '', autoRedo: 0, judge: '규칙(데모)', createdAt: iso,
+  });
+  return `데모: ${name}가 '${task.title}' 결과를 보냈어요. 업무 카드에서 [결과 승인](올리기 승인)을 눌러 보세요.`;
+}
+
+/** 한 걸음 진행하고, 대화창에 띄울 안내를 돌려준다. samples면 예시 업무도(데모판에서만) */
+export async function advanceDemo(store: OfficeStore, snap: Snapshot, now = new Date(), opts: { samples?: boolean } = {}): Promise<string | null> {
   const task = demoTask(snap);
-  if (!task) return null;
+  const msg = task ? await advanceTrial(store, snap, task, now) : null;
+  if (msg || !opts.samples) return msg;
+  for (const t of snap.tasks) {
+    const step = sampleNext(t, snap, now.getTime());
+    if (step) return advanceSample(store, snap, t, step, now.toISOString());
+  }
+  return null;
+}
+
+async function advanceTrial(store: OfficeStore, snap: Snapshot, task: Task, now: Date): Promise<string | null> {
   const step = demoNext(task, snap, now.getTime());
   const iso = now.toISOString();
   if (step === 'spec') {
