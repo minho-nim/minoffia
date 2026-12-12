@@ -34,7 +34,8 @@ export function threadSteps(events: TimelineEvent[]): ThreadStep[] {
 }
 
 // 메신저처럼 보이기(v0.8.55 소유자 "채팅에 나는 오른쪽"): 승인·반려·자동 기록은 말이 아니라 상태 변화라 가운데 작은 알림으로 둔다.
-const SYSTEM_WHO = new Set(['자동', '자동 평가', '규칙']);
+// v0.8.59 소유자 "평가는 왜 채팅으로 뜸?": 채점 기록(timeline who '평가')은 누가 말한 게 아니라 상태 기록이라 가운데 알림으로
+const SYSTEM_WHO = new Set(['자동', '자동 평가', '규칙', '평가']);
 export function isSystemStep(s: Pick<ThreadStep, 'kind' | 'who' | 'title'>): boolean {
   if (SYSTEM_WHO.has(s.who)) return true;
   return s.kind === 'me' && (s.title.startsWith('✓') || / 반려/.test(s.title));
