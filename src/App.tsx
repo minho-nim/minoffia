@@ -1104,6 +1104,8 @@ export function App() {
 
   const dispatchBlocker = (task: Task): string | null => {
     if (trying && task.title.startsWith(DEMO_TAG)) return '체험: Claude PM이 계획을 만드는 중이에요(몇 초).';
+    // v0.8.57: 데모에서 예시 업무를 기획 승인하면 'PM 전달 대기'에서 멈췄다 → 끝까지 보는 길(체험 업무)을 알려 준다
+    if (trying) return '데모에서는 PM에 보내지 않아요. 위의 \'체험 업무 시작\'을 누르면 기획 → 결과 → 배포까지 끝까지 볼 수 있어요.';
     if (store.mode === 'local' || !client) return '로컬 데모에서는 실행할 수 없습니다. Supabase와 Edge Function을 연결해야 합니다.';
     const project = projectById.get(task.projectId);
     if (!project?.repo) return '프로젝트에 GitHub 저장소(owner/repo)를 먼저 입력하세요.';
@@ -2291,8 +2293,10 @@ export function App() {
                       setDraft((d) => ({ text: `'${task.title}' 업무: `, n: (d?.n ?? 0) + 1, taskId: task.id }));
                     }}
                     onShowAgent={(task) => {
+                      // v0.8.57: 사무실이 위 그림에서 창(시트)으로 바뀌어 위로 올리기만으로는 안 보였다 → 사무실 창을 열고 그 AI 말풍선을 띄운다
                       setSelected(task.assignee);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                      setOfficePick(task.assignee);
+                      setOfficeOpen(true);
                     }}
                     project={projectById.get(t.projectId)}
                     stageLabel={STAGE_LABEL[deriveWorkflow(t, snap.workflow).stage]}
