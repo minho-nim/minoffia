@@ -37,7 +37,9 @@ export function flowNow(workflow: WorkflowData, research: { step: 'search' | 'wr
         (plan?.plan.work_items.find((i) => i.id === w.workItemId)?.dependencies ?? []).includes(a.workItemId),
     );
     if (waiter && agentOf(a.assignee) !== agentOf(waiter.assignee)) {
-      return { steps: [agentOf(a.assignee), agentOf(waiter.assignee)], active: 0, label: `${a.workItemId} 하는 중 → 끝나면 ${waiter.workItemId}로 넘김` };
+      // 작업 번호(B·C) 대신 작업 제목(v0.8.62 소유자 UI 점검 4번)
+      const title = (id: string) => plan?.plan.work_items.find((i) => i.id === id)?.title?.trim() || id;
+      return { steps: [agentOf(a.assignee), agentOf(waiter.assignee)], active: 0, label: `'${title(a.workItemId)}' 하는 중 → 다음은 '${title(waiter.workItemId)}'` };
     }
   }
   return null;

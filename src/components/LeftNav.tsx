@@ -177,9 +177,11 @@ export function MobileBar({ initial, version, turnCount, menuOpen, onMenu, onHom
       <button type="button" className="mbar-find" aria-label="업무 찾기" onClick={onSearch}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
       </button>
-      <button type="button" className="mbar-me" aria-expanded={menuOpen} aria-label={`내 메뉴: 대화·에이전트·프로젝트·스킬·설정${turnCount ? ` (내 차례 ${turnCount}개)` : ''}`} onClick={onMenu}>
-        {initial}
-        {turnCount > 0 && <span className="mbar-dot" aria-hidden="true" />}
+      {/* v0.8.62 소유자 UI 점검 6번: 이니셜 동그라미만으로는 메뉴인지 몰라서 '메뉴' 글자, 점 대신 내 차례 개수 */}
+      <button type="button" className="mbar-me" aria-expanded={menuOpen} aria-label={`메뉴: 대화·에이전트·프로젝트·스킬·설정${turnCount ? ` (내 차례 ${turnCount}개)` : ''}`} onClick={onMenu}>
+        <span className="mbar-me-initial" aria-hidden="true">{initial}</span>
+        <span className="mbar-me-text" aria-hidden="true">메뉴</span>
+        {turnCount > 0 && <span className="mbar-dot" aria-hidden="true">{turnCount > 9 ? '9+' : turnCount}</span>}
       </button>
       </span>
     </header>

@@ -36,3 +36,12 @@ export function markFor(agent: AgentId, scene: AgentScene[], speech: Map<AgentId
   // 계획 작업은 '업무id:작업id' 모양이라 업무 id만 남긴다
   return { text: badge, kind: KIND_OF_MARK[m] ?? 'busy', label: s.task ? s.task.title : badge, taskId: s.task?.id.split(':')[0] };
 }
+
+/**
+ * 화면에 보일 말(v0.8.62 소유자 UI 점검 4번 "기호가 많아 뜻을 알기 어려워요"): 단계[…] → '단계 중', [!] → '단계 · 멈춤', [?] → '단계 · 내 차례'.
+ * 안쪽 값(speech·stall·시험)은 그대로 두고 보일 때만 바꾼다.
+ */
+const MARK_WORD: Record<string, string> = { '…': ' 중', '!': ' · 멈춤', '?': ' · 내 차례' };
+export function markText(text: string): string {
+  return text.replace(/\[(…|!|\?)\]$/, (_, m: string) => MARK_WORD[m]);
+}

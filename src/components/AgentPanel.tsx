@@ -2,7 +2,7 @@ import { VERDICT_LABEL } from '../domain/review';
 import type { ResultReview } from '../domain/workflow-types';
 import { coverFor } from '../domain/router';
 import { speechFor } from '../office/speech';
-import { markFor, type AgentMark } from '../office/marks';
+import { markFor, markText, type AgentMark } from '../office/marks';
 import { buildScene } from '../office/scene';
 import { useRef, useState } from 'react';
 import type { LinearProbe } from '../data/store';
@@ -118,12 +118,12 @@ function SpeechMark({ speech, leave, onOpen }: { speech?: AgentMark; leave?: boo
   if (onOpen && speech.taskId)
     return (
       <button type="button" className={`pill pill-mark pill-mark-${speech.kind} pill-link`} title={`${speech.label} — 업무 카드 열기`} onClick={() => onOpen(speech.taskId!)}>
-        {speech.text}
+        {markText(speech.text)}
       </button>
     );
   return (
     <span className={`pill pill-mark pill-mark-${speech.kind}`} title={speech.label}>
-      {speech.text}
+      {markText(speech.text)}
     </span>
   );
 }

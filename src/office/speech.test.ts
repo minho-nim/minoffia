@@ -49,3 +49,13 @@ describe('사무실 말풍선(v0.4.4)', () => {
     expect(speechFor([task], data({})).size).toBe(0);
   });
 });
+
+import { markText } from './marks';
+describe('보일 말(v0.8.62)', () => {
+  it('기호를 말로 바꾼다', () => {
+    expect(markText('조사[…]')).toBe('조사 중');
+    expect(markText('기획[?]')).toBe('기획 · 내 차례');
+    expect(markText('접수[!]')).toBe('접수 · 멈춤');
+    expect(markText('휴가')).toBe('휴가');
+  });
+});
