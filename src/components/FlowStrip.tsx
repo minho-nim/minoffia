@@ -28,12 +28,12 @@ export function FlowStrip({ workflow, withLabel = false }: { workflow: WorkflowD
 }
 
 /** 미노 얼굴 버튼 옆 말 꼬리: 주고받는 일이 있을 때만 뜬다 */
-export function FlowTail({ workflow }: { workflow: WorkflowData }) {
+export function FlowTail({ workflow, taskId }: { workflow: WorkflowData; /** 업무 화면이면 그 업무 것만 */ taskId?: string }) {
   const research = useResearchPhase();
-  const flow = useMemo(() => flowNow(workflow, research ? { step: research.step, studio: research.studio } : null), [workflow, research]);
+  const flow = useMemo(() => flowNow(workflow, research ? { step: research.step, studio: research.studio } : null, taskId), [workflow, research, taskId]);
   if (!flow) return null;
   const id = flow.steps[flow.active] ?? flow.steps[0];
-  const text = flowShort(flow.steps, !!research, (x) => (AGENT_BY_ID[x]?.name ?? x).replace(/\s*\(.*\)$/, ''));
+  const text = flowShort(flow.steps, !!research && !taskId, (x) => (AGENT_BY_ID[x]?.name ?? x).replace(/\s*\(.*\)$/, ''));
   return (
     <span className="flow-tail" role="status" title={flow.label} key={text}>
       <img src={characterUrl(id, 'stand') ?? ''} alt="" />

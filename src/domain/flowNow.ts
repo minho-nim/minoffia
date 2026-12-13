@@ -14,8 +14,9 @@ export interface FlowNow {
 // Gemini 업무는 Studio B가 먼저 맡는다(v0.7.64)
 const agentOf = (assignee: string): AgentId => (assignee === 'gemini' ? 'studioB' : (assignee as AgentId));
 
-export function flowNow(workflow: WorkflowData, research: { step: 'search' | 'write'; studio: 'studioA' | 'studioB' } | null): FlowNow | null {
-  if (research) {
+/** taskId를 주면(업무 화면, v0.8.61 소유자 UI 점검 3번) 그 업무의 주고받기만 본다. 웹 조사는 업무와 상관없어 빼고 본다 */
+export function flowNow(workflow: WorkflowData, research: { step: 'search' | 'write'; studio: 'studioA' | 'studioB' } | null, taskId?: string): FlowNow | null {
+  if (research && !taskId) {
     return {
       steps: ['search', 'firecrawl', research.studio],
       active: research.step === 'search' ? 0 : 2,
@@ -23,6 +24,7 @@ export function flowNow(workflow: WorkflowData, research: { step: 'search' | 'wr
     };
   }
   for (const a of workflow.assignments) {
+    if (taskId && a.taskId !== taskId) continue;
     if (a.dispatchStatus !== 'started' && a.dispatchStatus !== 'starting') continue;
     const plan = workflow.plans.find((p) => p.taskId === a.taskId && p.planRevision === a.planRevision);
     const waiter = workflow.assignments.find(

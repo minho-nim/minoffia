@@ -6,6 +6,7 @@ import { codexBranch } from '../domain/handoffV2';
 import type { MyTurn } from '../domain/myTurn';
 import { usedSkills } from '../domain/skills';
 import { changeTotals, gateRows, inboxRows, skillCountsByProject, subTaskRows, usedMcp } from '../domain/statusPane';
+import { planBrief } from '../domain/threadSteps';
 import { taskTimeline } from '../domain/timeline';
 import type { Project, Snapshot, Task } from '../domain/types';
 import { runsToday } from '../domain/usage';
@@ -71,11 +72,12 @@ export function TaskScreen({ task: t, snap, project, turn, jumpKey, card, onQuic
         stageLabel={STAGE_LABEL[view.stage]}
         events={taskTimeline(t.id, wf)}
         turn={turn}
+        plan={planBrief(view.spec)}
         onQuick={onQuick}
         onJump={onJump}
         onBack={onBack}
         onOffice={onOffice}
-        officeTail={<FlowTail workflow={snap.workflow} />}
+        officeTail={<FlowTail workflow={snap.workflow} taskId={t.id} />}
         jumpKey={jumpKey}
         side={side}
         onSend={onSend}

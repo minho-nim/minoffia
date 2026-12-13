@@ -1,7 +1,7 @@
 // 업무 = 대화 한 줄기(v0.8.49, 소유자 "코덱스 느낌 시안 A" 조각 2): 업무를 고르면 처음 요청 → 한 일(접힘) → 내 차례 카드가
 // 대화처럼 이어진다. 모든 버튼이 있는 업무 카드(진행 단계)는 그대로 아래에 둔다(규칙·승인 게이트는 지금과 같음).
 import { Fragment, useState, type ReactNode } from 'react';
-import { dayDivider, isSystemStep, threadSteps } from '../domain/threadSteps';
+import { dayDivider, isSystemStep, threadSteps, type PlanBrief } from '../domain/threadSteps';
 import { timelineTime, type TimelineEvent } from '../domain/timeline';
 import type { MyTurn } from '../domain/myTurn';
 import type { Task } from '../domain/types';
@@ -18,12 +18,14 @@ function Face({ who }: { who: string }) {
 
 const QUICK_LABEL: Record<'A' | 'B' | 'C', string> = { A: '기획 승인', B: '올리기 승인', C: '배포 승인' };
 
-export function TaskThread({ task, projectName, stageLabel, events, turn, onQuick, onJump, onBack, onOffice, onSend, jumpKey = 0, side, officeTail, children }: {
+export function TaskThread({ task, projectName, stageLabel, events, turn, plan, onQuick, onJump, onBack, onOffice, onSend, jumpKey = 0, side, officeTail, children }: {
   task: Task;
   projectName: string;
   stageLabel: string;
   events: TimelineEvent[];
   turn?: MyTurn;
+  /** 기획 승인 차례에 카드 안에 바로 보이는 기획서 요약(v0.8.61) */
+  plan?: PlanBrief | null;
   /** 목록에서 바로 누르는 승인(지금 내 차례 목록과 같은 함수) */
   onQuick: (gate: 'A' | 'B' | 'C') => Promise<boolean>;
   /** 내 차례 칸으로 내려가기(업무 카드의 그 단계) */
@@ -32,7 +34,7 @@ export function TaskThread({ task, projectName, stageLabel, events, turn, onQuic
   onOffice: () => void;
   /** 이 업무에 더 할 말: 대화와 같은 길로 보낸다(보내면 대화 탭으로 넘어가 답을 본다) */
   onSend: (text: string) => void;
-  /** '그 칸 보기'를 누를 때마다 바뀌는 수: 아래 업무 카드를 펼친다 */
+  /** '기획서 전체 보기'·'자세히 보기'를 누를 때마다 바뀌는 수: 아래 업무 카드를 펼친다 */
   jumpKey?: number;
   /** 오른쪽 상태 칸(넓은 화면은 기둥, 휴대폰은 '상태 보기' 시트) */
   side?: ReactNode;
@@ -116,6 +118,21 @@ export function TaskThread({ task, projectName, stageLabel, events, turn, onQuic
           <li className={`thread-turn${turn.alert ? ' is-alert' : ''}`}>
             <b>{turn.word} · 내 차례</b>
             <p>{turn.label}</p>
+            {/* v0.8.61 소유자 UI 점검 1번: 기획서를 보지 않고 승인하지 않게 승인 버튼 바로 위에 요약 */}
+            {turn.quick === 'A' && plan && (
+              <dl className="thread-plan" aria-label={`기획서 v${plan.revision} 요약`}>
+                <dt>할 일</dt>
+                <dd>{plan.goal || '(적힌 내용 없음)'}</dd>
+                {plan.scope && (<><dt>바꿀 곳</dt><dd>{plan.scope}</dd></>)}
+                {plan.keep && (<><dt>지킬 것</dt><dd>{plan.keep}</dd></>)}
+                {plan.done.length > 0 && (
+                  <>
+                    <dt>완료 기준</dt>
+                    <dd><ul>{plan.done.map((d, i) => <li key={i}>{d}</li>)}</ul></dd>
+                  </>
+                )}
+              </dl>
+            )}
             <div className="thread-turn-actions">
               {turn.quick && (
                 <button
@@ -130,7 +147,7 @@ export function TaskThread({ task, projectName, stageLabel, events, turn, onQuic
                   {QUICK_LABEL[turn.quick]}
                 </button>
               )}
-              {onJump && <button type="button" className="btn" onClick={onJump}>그 칸 보기</button>}
+              {onJump && <button type="button" className="btn" onClick={onJump}>{turn.quick === 'A' ? '기획서 전체 보기' : '자세히 보기'}</button>}
             </div>
           </li>
         )}

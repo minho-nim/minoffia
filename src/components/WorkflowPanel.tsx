@@ -623,42 +623,6 @@ export function WorkflowPanel({ jump, task, project, view, attachments, analyses
         <p className="muted small">
           Gemini(무료)가 기획서 초안을 씁니다. 초안을 보고 기획 승인하거나 수정 요청만 하세요. 링크·확인 질문·이미지 분석도 함께 들어갑니다.
         </p>
-        <div className="wf-sub">
-          <p className="small">
-            <b>요청 자료(이미지·문서)</b> <span className="muted">· 비공개 저장, {MAX_REQUEST_FILES}개까지</span>
-          </p>
-          <AttachmentGallery
-            items={requestImages}
-            roles={ROLES_FOR.request}
-            blocker={attachmentBlocker(view, 'request', 'add', requestImages.length)}
-            max={MAX_REQUEST_FILES}
-            urlFor={actions.attachmentUrl}
-            onAdd={(files) => actions.addAttachments(task, 'request', null, files)}
-            onUpdate={actions.updateAttachment}
-            onDelete={actions.deleteAttachment}
-            onMove={(id, d) => actions.moveAttachment(task, id, d)}
-            emptyText="첨부한 이미지·문서가 없습니다."
-            analyses={analysisById}
-            onAnalyze={actions.analyzeImage}
-            analyzeBlocker={view.aApproved ? '기획 승인 뒤에는 분석을 붙이지 않습니다.' : null}
-            allowDocs
-          />
-        </div>
-        <div id={view.spec?.intent === 'ambiguous' ? undefined : `wf-${task.id}-qa`} className="wf-anchor">
-          <RequestContext task={task} view={view} links={taskLinks} clarifications={taskQa} canReadLinks={canReadLinks} actions={actions} />
-        </div>
-        <div className="task-actions">
-          {canReadLinks && !view.aApproved && (
-            <button type="button" className="btn btn-small btn-primary" disabled={busy} onClick={() => void run(() => actions.draftSpec(task))}>
-              {view.spec ? 'Gemini로 초안 다시 쓰기' : 'Gemini 기획서 초안(무료)'}
-            </button>
-          )}
-          {!editing && view.spec && (
-            <button type="button" className="btn btn-small" onClick={startEdit}>
-              {`기획서 직접 고치기 (지금 v${view.spec.revision})`}
-            </button>
-          )}
-        </div>
         {view.spec && !editing && (
           // 확인 질문이 있으면 '질문' 바로 가기는 이 칸(질문 + 바로 답하기)으로 온다(v0.4.90)
           <div className="wf-spec wf-anchor" id={view.spec.intent === 'ambiguous' ? `wf-${task.id}-qa` : undefined}>
@@ -789,6 +753,43 @@ export function WorkflowPanel({ jump, task, project, view, attachments, analyses
             </div>
           </form>
         )}
+        {/* v0.8.61 소유자 UI 점검 2번: 기획서(볼 것)를 위에, 자료·링크·질문 덧붙이기(할 수도 있는 것)는 아래로 */}
+        <div className="wf-sub">
+          <p className="small">
+            <b>요청 자료(이미지·문서)</b> <span className="muted">· 비공개 저장, {MAX_REQUEST_FILES}개까지</span>
+          </p>
+          <AttachmentGallery
+            items={requestImages}
+            roles={ROLES_FOR.request}
+            blocker={attachmentBlocker(view, 'request', 'add', requestImages.length)}
+            max={MAX_REQUEST_FILES}
+            urlFor={actions.attachmentUrl}
+            onAdd={(files) => actions.addAttachments(task, 'request', null, files)}
+            onUpdate={actions.updateAttachment}
+            onDelete={actions.deleteAttachment}
+            onMove={(id, d) => actions.moveAttachment(task, id, d)}
+            emptyText="첨부한 이미지·문서가 없습니다."
+            analyses={analysisById}
+            onAnalyze={actions.analyzeImage}
+            analyzeBlocker={view.aApproved ? '기획 승인 뒤에는 분석을 붙이지 않습니다.' : null}
+            allowDocs
+          />
+        </div>
+        <div id={view.spec?.intent === 'ambiguous' ? undefined : `wf-${task.id}-qa`} className="wf-anchor">
+          <RequestContext task={task} view={view} links={taskLinks} clarifications={taskQa} canReadLinks={canReadLinks} actions={actions} />
+        </div>
+        <div className="task-actions">
+          {canReadLinks && !view.aApproved && (
+            <button type="button" className="btn btn-small btn-primary" disabled={busy} onClick={() => void run(() => actions.draftSpec(task))}>
+              {view.spec ? 'Gemini로 초안 다시 쓰기' : 'Gemini 기획서 초안(무료)'}
+            </button>
+          )}
+          {!editing && view.spec && (
+            <button type="button" className="btn btn-small" onClick={startEdit}>
+              {`기획서 직접 고치기 (지금 v${view.spec.revision})`}
+            </button>
+          )}
+        </div>
       </section>
 
       {/* 2. 기획 승인 */}

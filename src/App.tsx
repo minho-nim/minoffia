@@ -2500,7 +2500,8 @@ export function App() {
         {(
           <span className={`office-dock${dockTucked ? ' is-tucked' : ''}`}>
           {/* v0.8.54 소유자 "사무실이랑 아래 점 때문에 어색": 펼치는 '…' 메뉴 대신 미노 얼굴 하나. 누르면 사무실(안에 대시보드·결과물·역할·클라우드) */}
-          {!officeOpen && <FlowTail workflow={snap.workflow} />}
+          {/* v0.8.61: 업무 화면을 보고 있으면 그 업무의 주고받기만(다른 업무 것이 내 업무처럼 보이던 것) */}
+          {!officeOpen && <FlowTail workflow={snap.workflow} taskId={tab === 'tasks' && focusTask ? focusTask.id : undefined} />}
           <button type="button" className="office-dock-btn office-dock-face" aria-label={`사무실 열기${workingNow ? ` (${workingNow}명 일하는 중)` : ''}`} onClick={() => setOfficeOpen(true)}>
             {miniFace ? <img src={miniFace} alt="" /> : '사무실'}
             {/* v0.8.56 소유자 "얼굴만 보이게": 파란 점은 빼고, 누가 일하는지는 옆 말 꼬리·버튼 이름(n명 일하는 중)으로 */}
@@ -2554,6 +2555,19 @@ export function App() {
                 <span id="lnav-acct" className="lnav-acct" role="status">
                   <small>로그인한 계정</small>
                   <b>{store.mode === 'local' ? '로그인 없이 쓰는 중(이 기기에만 저장)' : (session?.user.email ?? '확인 못 함')}</b>
+                  {/* v0.8.61 소유자 UI 점검 8번: 대화 입력칸 밑에 겹쳐 보이던 '예시 데이터로 초기화'를 계정 칸 안으로 */}
+                  {store.mode === 'local' && (
+                    <button
+                      type="button"
+                      className="link-btn small"
+                      onClick={() => {
+                        resetLocalDemo();
+                        window.location.reload();
+                      }}
+                    >
+                      예시 데이터로 초기화
+                    </button>
+                  )}
                 </span>
               )}
               <span className="lnav-foot-btns">
@@ -3218,20 +3232,6 @@ export function App() {
             </section>
           )}
 
-          {store.mode === 'local' && (
-            <footer className="panel-foot">
-              <button
-                type="button"
-                className="link-btn small"
-                onClick={() => {
-                  resetLocalDemo();
-                  window.location.reload();
-                }}
-              >
-                예시 데이터로 초기화
-              </button>
-            </footer>
-          )}
         </aside>
       </main>
     </div>

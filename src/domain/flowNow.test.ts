@@ -16,6 +16,10 @@ describe('지금 주고받는 장면(v0.7.62)', () => {
     } as never;
     expect(flowNow(wf, null)).toMatchObject({ steps: ['codex', 'claude'], active: 0 });
     expect(flowNow(EMPTY_WORKFLOW, null)).toBeNull();
+    // v0.8.61 업무 화면: 그 업무 것만, 다른 업무를 보고 있으면 칩 없음. 웹 조사는 업무 화면에서 안 보임
+    expect(flowNow(wf, null, 't')).toMatchObject({ steps: ['codex', 'claude'] });
+    expect(flowNow(wf, null, 'other')).toBeNull();
+    expect(flowNow(EMPTY_WORKFLOW, { step: 'search', studio: 'studioA' }, 't')).toBeNull();
   });
 
   it('얼굴 버튼 옆 짧은 말(v0.8.55)', () => {

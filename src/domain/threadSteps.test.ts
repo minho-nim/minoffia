@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayDivider, isSystemStep, threadSteps } from './threadSteps';
+import { dayDivider, isSystemStep, planBrief, threadSteps } from './threadSteps';
 import type { TimelineEvent } from './timeline';
 
 const ev = (at: string, text: string, who?: string, tone: TimelineEvent['tone'] = 'info'): TimelineEvent => ({ at, text, tone, ...(who ? { who } : {}) });
@@ -46,5 +46,18 @@ describe('threadSteps', () => {
     expect(dayDivider('2026-12-11T14:00:00Z', '2026-12-11T13:00:00Z')).toBeNull();
     expect(dayDivider('2026-12-11T15:10:00Z', '2026-12-11T14:50:00Z')).toBe('12월 12일 토요일');
     expect(dayDivider('잘못된 시각', null)).toBeNull();
+  });
+});
+
+describe('planBrief(v0.8.61)', () => {
+  const spec = { revision: 2, intent: 'change_request' as const, finalPrompt: '  선택지 장면\n구조를 설계한다  ', changeScope: 'src/story', preserveConstraints: '기존 화면 유지', testCriteria: '- npm test 통과\n1. 예시 3개 로딩\n\n• 태그 → 선택\n- 넷째\n- 다섯째\n- 여섯째' };
+  it('기획 승인 카드에 볼 요약: 목표·범위·유지·완료 기준(4개까지, 나머지는 개수)', () => {
+    expect(planBrief(spec)).toEqual({ revision: 2, goal: '선택지 장면 구조를 설계한다', scope: 'src/story', keep: '기존 화면 유지', done: ['npm test 통과', '예시 3개 로딩', '태그 → 선택', '넷째', '외 2개'] });
+  });
+  it('긴 목표는 줄이고, 질문·확인 질문 기획서와 기획서 없음은 null', () => {
+    expect(planBrief({ ...spec, finalPrompt: '가'.repeat(300) })!.goal).toHaveLength(240);
+    expect(planBrief({ ...spec, intent: 'question' })).toBeNull();
+    expect(planBrief({ ...spec, intent: 'ambiguous' })).toBeNull();
+    expect(planBrief(null)).toBeNull();
   });
 });
