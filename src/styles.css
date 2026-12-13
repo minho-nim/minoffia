@@ -8981,6 +8981,12 @@ html.popup-open .project-sections > details[open] * {
 .thread-turn b { font-weight: 700; }
 .thread-turn p { font-size: 13px; color: color-mix(in srgb, var(--ink) 80%, var(--surface)); }
 .thread-turn-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+/* v0.8.61 소유자 UI 점검 1번: 기획 승인 카드 안 기획서 요약(승인 버튼 바로 위) */
+.thread-plan { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; }
+.thread-plan dt { color: var(--muted); font-weight: 600; white-space: nowrap; }
+.thread-plan dd { margin: 0; overflow-wrap: anywhere; }
+.thread-plan ul { margin: 0; padding-left: 1.1em; }
+@media (max-width: 480px) { .thread-plan { grid-template-columns: 1fr; gap: 2px; } .thread-plan dd + dt { margin-top: 6px; } }
 .thread-turn-actions .btn { border-radius: 8px; padding: 8px 14px; }
 .thread-compose {
   position: sticky; bottom: 16px; margin: auto auto 0; width: 100%; max-width: 760px; box-sizing: border-box;
@@ -9293,3 +9299,4 @@ button.lnav-who:hover { background: color-mix(in srgb, var(--ink) 6%, transparen
 .lnav-acct { flex-basis: 100%; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 12.5px; }
 .lnav-acct small { color: var(--muted); font-size: 11.5px; }
 .lnav-acct b { font-weight: 600; overflow-wrap: anywhere; }
+.lnav-acct .link-btn { align-self: flex-start; margin-top: 4px; }

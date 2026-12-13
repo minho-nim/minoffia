@@ -1,6 +1,7 @@
 // 업무 = 대화 한 줄기(v0.8.49, 시안 A 조각 2): 업무 기록(taskTimeline)을 대화처럼 보이게 묶는다.
 // 같은 AI가 연달아 남긴 줄은 한 단계로 접고(펼치면 원래 줄), 사람(나)이 한 일은 하나씩 둔다. AI 호출 없음.
 import type { TimelineEvent, TimelineTone } from './timeline';
+import type { TaskSpec } from './workflow-types';
 
 export interface ThreadStep {
   kind: 'me' | 'ai';
@@ -49,4 +50,34 @@ export function dayDivider(at: string, prevAt: string | null): string | null {
   if (prevAt && k(prevAt).toISOString().slice(0, 10) === d.toISOString().slice(0, 10)) return null;
   const wd = '일월화수목금토'[d.getUTCDay()];
   return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${wd}요일`;
+}
+
+/** 기획 승인 카드에 바로 보이는 기획서 요약(v0.8.61 소유자 UI 점검 1번 "기획서를 안 보고도 승인돼요").
+ *  질문·확인 질문 기획서는 승인할 내용이 아니라 null. 글은 화면에서 텍스트로만 보인다. */
+export interface PlanBrief {
+  revision: number;
+  goal: string;
+  scope: string;
+  keep: string;
+  done: string[];
+}
+
+const clip = (text: string, max: number) => {
+  const t = text.replace(/\s+/g, ' ').trim();
+  return t.length > max ? `${t.slice(0, max - 1)}…` : t;
+};
+
+export function planBrief(spec: Pick<TaskSpec, 'revision' | 'intent' | 'finalPrompt' | 'changeScope' | 'preserveConstraints' | 'testCriteria'> | null | undefined): PlanBrief | null {
+  if (!spec || spec.intent === 'question' || spec.intent === 'ambiguous') return null;
+  const done = spec.testCriteria
+    .split('\n')
+    .map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim())
+    .filter(Boolean);
+  return {
+    revision: spec.revision,
+    goal: clip(spec.finalPrompt, 240),
+    scope: clip(spec.changeScope, 120),
+    keep: clip(spec.preserveConstraints, 120),
+    done: [...done.slice(0, 4).map((l) => clip(l, 100)), ...(done.length > 4 ? [`외 ${done.length - 4}개`] : [])],
+  };
 }
