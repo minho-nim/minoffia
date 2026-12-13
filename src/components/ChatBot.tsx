@@ -405,6 +405,19 @@ export function ChatBot({
             <p className="muted small">
               검색한 답은 개발 업무로 이어갈 수 있어요.
             </p>
+            {/* 예시 질문(v0.8.62 소유자 UI 점검 12번): 누르면 입력칸에만 넣고 보내지는 않는다 */}
+            {canAsk && (
+              <div className="chatbot-examples" aria-label="예시 질문">
+                {(project
+                  ? [`${project.name}에 다음으로 할 만한 일 추천해 줘`, '/검색 무료 정적 호스팅 한도 비교', '이 기능을 어떻게 만들면 좋을지 같이 정리해 줘']
+                  : ['/검색 무료 정적 호스팅 한도 비교', '새 앱 아이디어를 같이 정리해 줘', '이 문장을 쉽게 다듬어 줘']
+                ).map((q) => (
+                  <button key={q} type="button" className="chatbot-example" onClick={() => { setInput(q); document.getElementById('chatbot-input')?.focus(); }}>
+                    {q}
+                  </button>
+                ))}
+              </div>
+            )}
           </li>
         )}
         {thread.messages.map((m, i) => {

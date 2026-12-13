@@ -2270,11 +2270,12 @@ export function App() {
   const meInitial = store.mode === 'local' ? '체' : (session?.user.email ?? '?').slice(0, 1).toUpperCase();
   const focusTask = navTask ? (snap.tasks.find((x) => x.id === navTask) ?? null) : null;
   // 업무 카드 하나(목록과 업무 대화 화면이 같이 쓴다, v0.8.49)
-  const renderTaskCard = (t: Task) => (
+  // inThread: 업무 대화 화면 안에서는 늘 펼친다(머리 줄은 대화 머리와 겹쳐 CSS로 숨김, v0.8.62 소유자 UI 점검 10번)
+  const renderTaskCard = (t: Task, inThread = false) => (
                   <TaskCard
                     key={t.id}
                     task={t}
-                    expanded={openCards.has(t.id)}
+                    expanded={inThread || openCards.has(t.id)}
                     onToggle={(task) =>
                       setOpenCards((cur) => {
                         const next = new Set(cur);
@@ -2373,14 +2374,17 @@ export function App() {
       {/* 체험 띠(v0.7.7): 휴대폰에서도 보이게 머리 아래에. 체험 업무 시작·끝내기 */}
       {store.mode === 'local' && (
         <div className="demo-band" role="region" aria-label="체험 모드">
-          <span>{trying ? '데모판 · 예시 데이터로 이 기기에서만 돌아가요(실제 서버·AI 안 씀)' : '로컬 데모 · 이 기기에만 저장'}</span>
+          {/* 휴대폰은 짧은 말로 한 줄(v0.8.62 소유자 UI 점검 7번: 두 줄 띠가 업무 화면을 100px쯤 가림) */}
+          <span className="demo-band-long">{trying ? '데모판 · 예시 데이터로 이 기기에서만 돌아가요(실제 서버·AI 안 씀)' : '로컬 데모 · 이 기기에만 저장'}</span>
+          <span className="demo-band-short" title={trying ? '예시 데이터로 이 기기에서만 돌아가요(실제 서버·AI 안 씀)' : '이 기기에만 저장'}>{trying ? '데모판 · 예시 데이터' : '로컬 데모'}</span>
           <span className="demo-band-actions">
             <button type="button" className="btn btn-small btn-primary" onClick={() => void startDemoTask()}>
               체험 업무 시작
             </button>
             {trying && (
               <a className="btn btn-small btn-ghost" href="/portfolio">
-                포트폴리오로
+                <span className="demo-band-long">포트폴리오로</span>
+                <span className="demo-band-short">포트폴리오</span>
               </a>
             )}
           </span>
@@ -2621,6 +2625,7 @@ export function App() {
             <div className="project-chips chat-chips chat-head" ref={chatHeadRef}>
               <button type="button" className="chat-menu" aria-label="대화 목록 열기" aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}>
                 <span aria-hidden>☰</span>
+                <span className="chat-menu-text" aria-hidden>대화 목록</span>
                 {turnsTotal > 0 && <span className="num num-turn">{turnsTotal}</span>}
               </button>
               <b className="chat-head-title">
@@ -2873,7 +2878,7 @@ export function App() {
                 project={projectById.get(t.projectId)}
                 turn={it}
                 jumpKey={jump?.taskId === t.id ? jump.n : 0}
-                card={renderTaskCard(t)}
+                card={renderTaskCard(t, true)}
                 onQuick={(gate) => quickApprove(t, gate)}
                 onJump={it?.step ? () => showTask(t.id, it.step) : undefined}
                 onBack={() => setNavTask(null)}

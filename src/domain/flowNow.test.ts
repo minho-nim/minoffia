@@ -11,10 +11,12 @@ describe('지금 주고받는 장면(v0.7.62)', () => {
     const base = { taskId: 't', planRevision: 1, executionMode: 'manual_handoff', statusSource: 'server_verified', providerExecutionId: null, providerTaskUrl: null, actualProviderStatus: '', startedAt: null, lastVerifiedAt: null, updatedAt: '' };
     const wf = {
       ...EMPTY_WORKFLOW,
-      plans: [{ id: 'p', taskId: 't', planRevision: 1, plan: { work_items: [{ id: 'W1', dependencies: [] }, { id: 'W2', dependencies: ['W1'] }] } }],
+      plans: [{ id: 'p', taskId: 't', planRevision: 1, plan: { work_items: [{ id: 'W1', title: '화면 만들기', dependencies: [] }, { id: 'W2', dependencies: ['W1'] }] } }],
       assignments: [{ ...base, id: '1', workItemId: 'W1', assignee: 'codex', dispatchStatus: 'started' }, { ...base, id: '2', workItemId: 'W2', assignee: 'claude', dispatchStatus: 'proposed' }],
     } as never;
     expect(flowNow(wf, null)).toMatchObject({ steps: ['codex', 'claude'], active: 0 });
+    // v0.8.62: 작업 번호 대신 제목(제목이 없으면 번호)
+    expect(flowNow(wf, null)?.label).toBe("'화면 만들기' 하는 중 → 다음은 'W2'");
     expect(flowNow(EMPTY_WORKFLOW, null)).toBeNull();
     // v0.8.61 업무 화면: 그 업무 것만, 다른 업무를 보고 있으면 칩 없음. 웹 조사는 업무 화면에서 안 보임
     expect(flowNow(wf, null, 't')).toMatchObject({ steps: ['codex', 'claude'] });

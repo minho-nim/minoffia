@@ -10,7 +10,7 @@ import { dimAt, furnitureList } from './furniture';
 import { useSkinPrefs } from './skins';
 import { unassignedCharacters } from './unassigned';
 import { ACTIVITY_LABEL, buildScene, withResearch } from './scene';
-import { badgeFor } from './marks';
+import { badgeFor, markText } from './marks';
 import { speechFor, type Speech } from './speech';
 import { spriteFor } from './sprites';
 import { BACKGROUND_URL } from './assets';
@@ -322,8 +322,8 @@ export function OfficeView({ tasks, assignments = [], selected, onSelect, workfl
         <ul className="memo-list">
           {(memoOpen ? memos : memos.slice(0, 3)).map((t) => (
             <li key={t.id} className={`memo memo-${t.status}`}>
-              <button type="button" className="memo-btn" onClick={() => onOpenTask?.(t.id)} title="업무 카드 보기">
-                <span className="memo-mark">{t.status === 'blocked' ? '!' : t.status === 'review' ? '?' : '□'}</span>
+              <button type="button" className="memo-btn" onClick={() => onOpenTask?.(t.id)} title={`${t.title} — 업무 카드 보기`}>
+                <span className="memo-mark">{t.status === 'blocked' ? '막힘' : t.status === 'review' ? '검토' : '대기'}</span>
                 <span className="memo-text">{t.title}</span>
               </button>
             </li>
@@ -383,10 +383,10 @@ export function OfficeView({ tasks, assignments = [], selected, onSelect, workfl
             aria-pressed={isSel}
           >
             <img src={sprite.src} alt="" draggable={false} />
-            {badge && !isSel && <span className="agent-badge">{badge}</span>}
+            {badge && !isSel && <span className="agent-badge">{markText(badge)}</span>}
             {talking && !isSel && (
               <span className="agent-speech" data-kind={say.kind}>
-                {say.text}
+                {markText(say.text)}
               </span>
             )}
             {isSel && (
@@ -395,7 +395,7 @@ export function OfficeView({ tasks, assignments = [], selected, onSelect, workfl
                 {/* 누른 캐릭터 말풍선: 표시가 없으면 이름 · 휴식처럼 짧게(v0.4.50) */}
                 {say || badge ? (
                   <>
-                    <b>{say ? say.text : badge}</b> {a.name}
+                    <b>{markText(say ? say.text : badge!)}</b> {a.name}
                   </>
                 ) : (
                   <>

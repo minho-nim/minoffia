@@ -55,7 +55,7 @@ async function run(browser, width) {
   await page.keyboard.press('Escape');
   // 메뉴 화면 모두
   for (const t of ['대화', '에이전트', '프로젝트', '스킬', '설정']) {
-    if (width < 1040) await page.getByRole('button', { name: /^내 메뉴/ }).click();
+    if (width < 1040) await page.getByRole('button', { name: /^메뉴/ }).click();
     await nav.getByRole('button', { name: new RegExp(`^${t}`) }).first().click();
     await page.waitForTimeout(500);
     await check(page, width, t);

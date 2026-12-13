@@ -64,7 +64,7 @@ export function TaskThread({ task, projectName, stageLabel, events, turn, plan, 
         </div>
         {officeTail}
         <button type="button" className="thread-office" aria-haspopup="dialog" onClick={onOffice}>사무실 보기</button>
-        {side && <button type="button" className="thread-side-btn" aria-expanded={sideOpen} onClick={() => setSideOpen((v) => !v)}>상태{turn?.quick ? ` ${({ A: '①', B: '②', C: '③' } as const)[turn.quick]}` : ''}</button>}
+        {side && <button type="button" className="thread-side-btn" aria-expanded={sideOpen} onClick={() => setSideOpen((v) => !v)}>{/* ①②③ 대신 말로(v0.8.62 소유자 UI 점검 5번) */}상태{turn?.quick ? ` · ${({ A: '기획', B: '올리기', C: '배포' } as const)[turn.quick]} 승인` : ''}</button>}
       </header>
       <ol className="thread-steps">
         {request && (
@@ -152,7 +152,7 @@ export function TaskThread({ task, projectName, stageLabel, events, turn, plan, 
           </li>
         )}
       </ol>
-      <details key={jumpKey} className="thread-card" open={jumpKey > 0 || (!!turn && !turn.quick)}>
+      <details key={jumpKey} className={`thread-card${turn?.quick ? ' has-quick' : ''}`} open={jumpKey > 0 || (!!turn && !turn.quick)}>
         <summary>진행 단계와 모든 버튼</summary>
         {children}
       </details>
@@ -170,7 +170,7 @@ export function TaskThread({ task, projectName, stageLabel, events, turn, plan, 
           }}
         />
         <span className="thread-compose-row">
-          <span className="thread-compose-chip">승인 3개만 내가</span>
+          <span className="thread-compose-chip" title="나머지는 AI가 해요. 내가 누를 것은 기획 승인·올리기 승인·배포 승인 3번뿐이에요.">내가 누를 것: 기획·올리기·배포 승인</span>
           <button type="submit" className="thread-compose-send" aria-label="보내기" disabled={!text.trim()}>↑</button>
         </span>
       </form>
