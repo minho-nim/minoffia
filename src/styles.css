@@ -9256,6 +9256,8 @@ html.popup-open .project-sections > details[open] * {
   .app:has(.layout.has-nav) { padding-top: 0; }
   .layout.has-nav { padding-top: 10px; }
   .layout:has(.thread) > .office-dock { bottom: calc(max(16px, env(safe-area-inset-bottom) + 8px) + 128px); }
+  /* v0.8.63 소유자 '고쳐': 대화 입력칸(약 72px)이 84px 띄움보다 높아 넘김 칩이 입력칸을 가리던 것 → 입력칸 위로 */
+  .layout.tab-chat > .office-dock { bottom: calc(max(16px, env(safe-area-inset-bottom) + 8px) + 128px); }
   .lnav-group { margin: 12px 14px 2px; }
   .lnav-task { padding: 8px 12px; border-radius: 10px; }
   .lnav-task.is-turn { border-radius: 6px; margin: 2px 0; }
