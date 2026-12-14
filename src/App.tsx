@@ -2542,6 +2542,7 @@ export function App() {
             setTab(t);
           }}
           onNew={() => { setMMenu(false); setTab('chat'); }}
+          onNewChat={() => { setMMenu(false); openBot(null, null); setTab('chat'); }}
           tasks={snap.tasks}
           turns={turns}
           projects={snap.projects}

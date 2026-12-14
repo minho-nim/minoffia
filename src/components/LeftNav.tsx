@@ -1,6 +1,6 @@
 // 왼쪽 목록(v0.8.48, 소유자 "코덱스 느낌 시안 A" 조각 1): 넓은 화면에서 위 탭 줄 대신 왼쪽에 메뉴 + 업무 목록.
 // 휴대폰(1039px 이하, v0.8.50 휴대폰 시안): 업무 목록이 첫 화면(mobile='home'), 나머지 메뉴는 오른쪽 위 '내 메뉴'(mobile='menu').
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { groupTasks } from '../domain/taskGroups';
 import type { MyTurn } from '../domain/myTurn';
 import type { Project, Task } from '../domain/types';
@@ -8,8 +8,9 @@ import type { Project, Task } from '../domain/types';
 export type NavTab = 'chat' | 'agent' | 'tasks' | 'projects' | 'skills' | 'settings';
 
 // 아이콘은 시안 A와 같은 선 아이콘(16px)
-const ICON: Record<NavTab | 'new', string> = {
+const ICON: Record<NavTab | 'new' | 'newChat', string> = {
   new: 'M12 5v14M5 12h14',
+  newChat: 'M4 5h16v11H9l-5 4zM12 8v5M9.5 10.5h5',
   chat: 'M4 7h16M4 12h16M4 17h10',
   agent: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',
   tasks: 'M5 6h14M5 12h14M5 18h9',
@@ -35,11 +36,13 @@ const MENU: { id: NavTab; label: string }[] = [
 const STATUS_DOT: Record<Task['status'], string> = { queued: 'is-wait', in_progress: 'is-run', review: 'is-turn', blocked: 'is-stop', done: 'is-done' };
 const STATUS_WORD: Record<Task['status'], string> = { queued: '대기', in_progress: '진행 중', review: '검토', blocked: '막힘', done: '끝남' };
 
-export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskId, onTask, version, footer, mobile = 'off', onCloseMenu, subOf, agentsLine, faceOf }: {
+export function LeftNav({ tab, onTab, onNew, onNewChat, tasks, turns, projects, activeTaskId, onTask, version, footer, mobile = 'off', onCloseMenu, subOf, agentsLine, faceOf }: {
   tab: NavTab | 'team';
   onTab: (t: NavTab) => void;
   /** 새 업무: 대화 탭에서 요청을 쓴다(지금 흐름 그대로) */
   onNew: () => void;
+  /** 새 채팅(v0.8.64 소유자 '일반채팅도 생성되게'): 프로젝트 없는 일반 대화를 새로 연다 */
+  onNewChat?: () => void;
   tasks: Task[];
   turns: MyTurn[];
   projects: Project[];
@@ -59,6 +62,24 @@ export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskI
   faceOf?: (t: Task) => { src: string; name: string } | null;
 }) {
   const [openDone, setOpenDone] = useState<Set<string>>(new Set());
+  // 묶음 접기(v0.8.64 "클로드 탭 같은 느낌"): 묶음 이름 옆 ⌄를 누르면 그 묶음 목록을 접는다. 찾는 중에는 다 펼친다
+  const [folded, setFolded] = useState<Set<string>>(() => { try { return new Set(JSON.parse(localStorage.getItem('minoffia.lnavFolded') ?? '[]') as string[]); } catch { return new Set(); } });
+  const fold = (id: string) => setFolded((cur) => {
+    const n = new Set(cur);
+    if (!n.delete(id)) n.add(id);
+    try { localStorage.setItem('minoffia.lnavFolded', JSON.stringify([...n])); } catch { /* 이 기기에 못 남겨도 지금은 접힘 */ }
+    return n;
+  });
+  const isFolded = (id: string) => !query.trim() && folded.has(id);
+  const groupHead = (id: string, label: ReactNode) => (
+    <h2 className="lnav-group">
+      <button type="button" className="lnav-group-btn" aria-expanded={!isFolded(id)} onClick={() => fold(id)}>
+        {label}
+        <span className={`lnav-chev${isFolded(id) ? ' is-folded' : ''}`} aria-hidden="true">⌄</span>
+      </button>
+    </h2>
+  );
+  const size = useNavSize();
   // 업무 찾기(v0.8.51): 제목·프로젝트 이름에 들어 있으면 남긴다. 찾는 중에는 끝난 업무도 다 보인다
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
@@ -110,8 +131,20 @@ export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskI
     );
   };
   return (
+    <>
+    {/* 넓은 화면: 닫으면 왼쪽에 얇은 줄과 '열기' 버튼만(v0.8.64 소유자 '좌측 목록은 열고 닫기') */}
+    {size.closed && (
+      <button type="button" className="lnav-rail" onClick={() => size.setClosed(false)} aria-label={`왼쪽 목록 열기${turns.length ? ` (내 차례 ${turns.length}개)` : ''}`} title="왼쪽 목록 열기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M9 4v16" /></svg>
+      {turns.length > 0 && <span className="lnav-rail-n" aria-hidden="true">{turns.length}</span>}
+      </button>
+    )}
     <nav className={`lnav is-m-${mobile}`} aria-label="메뉴와 업무 목록">
       <div className="lnav-brand">
+        {/* 클로드 옆 목록처럼(v0.8.64 소유자 "클로드 탭 같은 느낌"): 맨 위 왼쪽 목록 아이콘으로 닫기·열기 */}
+        <button type="button" className="lnav-close" onClick={() => size.setClosed(true)} aria-label="왼쪽 목록 닫기" title="왼쪽 목록 닫기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M9 4v16" /></svg>
+        </button>
         <span className="lnav-logo">minoffia<span>.</span></span>
         <span className="lnav-ver">v{version}</span>
         {mobile === 'menu' && onCloseMenu && <button type="button" className="lnav-mclose" onClick={onCloseMenu}>닫기</button>}
@@ -119,6 +152,11 @@ export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskI
       <button type="button" className="lnav-menu-btn" onClick={onNew}>
         <span className="lnav-ico"><Icon name="new" />새 업무</span>
       </button>
+      {onNewChat && (
+        <button type="button" className="lnav-menu-btn" onClick={onNewChat}>
+          <span className="lnav-ico"><Icon name="newChat" />새 채팅</span>
+        </button>
+      )}
       <ul className="lnav-menu">
         {MENU.map((m) => (
           <li key={m.id}>
@@ -137,8 +175,8 @@ export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskI
       <div className="lnav-list">
         {g.turn.length > 0 && (
           <section aria-label="내 차례">
-            <h2 className="lnav-group">내 차례 <span className="lnav-badge">{g.turn.length}</span></h2>
-            <ul>{g.turn.map((t) => item(t, true))}</ul>
+            {groupHead('__turn', <>내 차례 <span className="lnav-badge">{g.turn.length}</span></>)}
+            {!isFolded('__turn') && <ul>{g.turn.map((t) => item(t, true))}</ul>}
           </section>
         )}
         {g.byProject.map(({ project, tasks: list, hiddenDone }) => {
@@ -146,9 +184,9 @@ export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskI
           const shown = open ? [...list.filter((t) => t.status !== 'done'), ...allDone(project.id)] : list;
           return (
             <section key={project.id} aria-label={project.name}>
-              <h2 className="lnav-group">{project.name}</h2>
-              <ul>{shown.map((t) => item(t))}</ul>
-              {hiddenDone > 0 && !q && (
+              {groupHead(project.id, project.name)}
+              {!isFolded(project.id) && <ul>{shown.map((t) => item(t))}</ul>}
+              {hiddenDone > 0 && !q && !isFolded(project.id) && (
                 <button type="button" className="lnav-more" aria-expanded={open} onClick={() => setOpenDone((s) => { const n = new Set(s); if (open) n.delete(project.id); else n.add(project.id); return n; })}>
                   {open ? '끝난 업무 접기' : `끝난 업무 ${hiddenDone}개 더 보기`}
                 </button>
@@ -162,6 +200,26 @@ export function LeftNav({ tab, onTab, onNew, tasks, turns, projects, activeTaskI
       <div className="lnav-foot">{footer}</div>
       {mobile === 'home' && <button type="button" className="lnav-fab" onClick={onNew}>+ 새 업무</button>}
     </nav>
+    {/* 세로선 끌어서 넓이 조절(v0.8.64): 키보드는 ←→, 두 번 누르면 처음 넓이 */}
+    {!size.closed && (
+      <div
+        className="lnav-resize"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="왼쪽 목록 넓이"
+        aria-valuemin={NAV_MIN}
+        aria-valuemax={NAV_MAX}
+        aria-valuenow={size.width}
+        tabIndex={0}
+        onPointerDown={size.onDragStart}
+        onDoubleClick={() => size.setWidth(NAV_DEFAULT)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowLeft') { e.preventDefault(); size.setWidth(size.width - 16); }
+          if (e.key === 'ArrowRight') { e.preventDefault(); size.setWidth(size.width + 16); }
+        }}
+      />
+    )}
+    </>
   );
 }
 
@@ -186,4 +244,43 @@ export function MobileBar({ initial, version, turnCount, menuOpen, onMenu, onHom
       </span>
     </header>
   );
+}
+
+// 왼쪽 목록 넓이·열고 닫기(v0.8.64 소유자 "좌측 목록은 열고 닫기 되게, 세로선 끌어서 넓이 조절"): 이 기기에 기억한다.
+// 화면 폭은 CSS 변수 --lnav-w 하나로 맞춘다(목록·가운데 여백·체험 띠가 같이 움직임). 휴대폰(1039px 이하)은 CSS에서 쓰지 않는다.
+export const NAV_MIN = 200;
+export const NAV_MAX = 480;
+export const NAV_DEFAULT = 264;
+const W_KEY = 'minoffia.lnavWidth';
+const C_KEY = 'minoffia.lnavClosed';
+export const clampNav = (w: number) => Math.round(Math.min(NAV_MAX, Math.max(NAV_MIN, Number.isFinite(w) ? w : NAV_DEFAULT)));
+
+function useNavSize() {
+  const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const [width, setW] = useState(() => clampNav(Number(read(W_KEY) ?? NAV_DEFAULT)));
+  const [closed, setClosed] = useState(() => read(C_KEY) === '1');
+  const drag = useRef<{ x: number; w: number } | null>(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--lnav-w', `${width}px`);
+    root.classList.toggle('lnav-closed', closed);
+    try { localStorage.setItem(W_KEY, String(width)); localStorage.setItem(C_KEY, closed ? '1' : '0'); } catch { /* 저장 못 해도 지금 화면은 그대로 */ }
+  }, [width, closed]);
+  useEffect(() => () => { document.documentElement.classList.remove('lnav-closed'); }, []);
+  const setWidth = (w: number) => setW(clampNav(w));
+  const onDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    drag.current = { x: e.clientX, w: width };
+    document.documentElement.classList.add('lnav-dragging');
+    const move = (ev: PointerEvent) => { if (drag.current) setW(clampNav(drag.current.w + ev.clientX - drag.current.x)); };
+    const up = () => {
+      drag.current = null;
+      document.documentElement.classList.remove('lnav-dragging');
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+  return { width, closed, setClosed, setWidth, onDragStart };
 }

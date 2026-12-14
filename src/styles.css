@@ -8914,7 +8914,7 @@ html.popup-open .project-sections > details[open] * {
   body:has(.layout.has-nav) { background: var(--surface); }
   .app:has(.layout.has-nav) > .topbar, .app:has(.layout.has-nav) > .topbar-mini { display: none; }
   .layout.chat-first.has-nav {
-    grid-template-columns: minmax(0, 1fr); max-width: none; margin: 0; padding: 0 0 0 264px; gap: 0;
+    grid-template-columns: minmax(0, 1fr); max-width: none; margin: 0; padding: 0 0 0 var(--lnav-w, 264px); gap: 0;
     min-height: 100vh; min-height: 100svh; align-items: stretch;
   }
   .layout.has-nav > .panel > .tabs { display: none; }
@@ -8923,7 +8923,7 @@ html.popup-open .project-sections > details[open] * {
   }
   .lnav {
     display: flex; flex-direction: column; gap: 2px; min-width: 0;
-    position: fixed; top: 0; left: 0; bottom: 0; width: 264px; z-index: 30; overflow: auto; box-sizing: border-box;
+    position: fixed; top: 0; left: 0; bottom: 0; width: var(--lnav-w, 264px); z-index: 30; overflow: auto; box-sizing: border-box;
     background: var(--surface-2); border-right: 1px solid var(--line); padding: 14px 10px 0;
   }
   .lnav button { font: inherit; color: inherit; cursor: pointer; }
@@ -8972,7 +8972,7 @@ html.popup-open .project-sections > details[open] * {
   .lnav-foot-btns { display: flex; gap: 2px; align-items: center; width: 100%; }
   .lnav-foot-btns button { border: 0; background: none; padding: 4px 6px; border-radius: 6px; font-size: 12px; color: var(--muted); }
   /* 체험 띠는 넓은 화면에서 가운데 칸 위 얇은 줄로 */
-  .app:has(.layout.has-nav) > .demo-band { margin-left: 264px; border-radius: 0; }
+  .app:has(.layout.has-nav) > .demo-band { margin-left: var(--lnav-w, 264px); border-radius: 0; }
 }
 
 /* 업무 = 대화 한 줄기(v0.8.49, 시안 A 조각 2) */
@@ -9341,3 +9341,29 @@ button.lnav-who:hover { background: color-mix(in srgb, var(--ink) 6%, transparen
 .thread-card .wf-section, .thread-card .wf-now { border-radius: 14px; }
 .thread-card .btn { border-radius: 10px; }
 .thread-card .task-fold { display: none; }
+
+/* v0.8.64 소유자 "두 줄이라 불편 · 좌측 목록 열고 닫기 · 세로선 끌어서 넓이 · 클로드 탭 같은 느낌" */
+.lnav-close, .lnav-rail, .lnav-resize { display: none; }
+.lnav-group-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 2px 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.lnav-chev { display: inline-block; font-size: 11px; line-height: 1; transition: transform 0.15s ease; }
+.lnav-chev.is-folded { transform: rotate(-90deg); }
+@media (prefers-reduced-motion: reduce) { .lnav-chev { transition: none; } }
+@media (min-width: 1040px) {
+  .lnav-brand { justify-content: flex-start; gap: 8px; }
+  .lnav-brand .lnav-ver { margin-left: auto; }
+  .lnav-close, .lnav-rail { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+  .lnav-close:hover, .lnav-rail:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
+  /* 닫힘: 목록은 숨기고 왼쪽 위에 열기 버튼만 둔 얇은 줄(48px) */
+  html.lnav-closed { --lnav-w: 48px !important; }
+  html.lnav-closed .lnav:not(.is-m-menu) { display: none; }
+  .lnav-rail { position: fixed; top: 14px; left: 8px; z-index: 31; }
+  .lnav-rail-n { position: absolute; top: -4px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+  html.lnav-closed body:has(.layout.has-nav)::before { content: ''; position: fixed; top: 0; bottom: 0; left: 0; width: 48px; background: var(--surface-2); border-right: 1px solid var(--line); z-index: 29; }
+  /* 세로선: 목록 오른쪽 끝을 잡고 끈다 */
+  .lnav-resize { display: block; position: fixed; top: 0; bottom: 0; left: calc(var(--lnav-w, 264px) - 3px); width: 7px; z-index: 31; cursor: col-resize; touch-action: none; }
+  .lnav-resize:hover, .lnav-resize:focus-visible, html.lnav-dragging .lnav-resize { background: linear-gradient(to right, transparent 2px, var(--accent) 2px, var(--accent) 5px, transparent 5px); outline: none; }
+  html.lnav-dragging, html.lnav-dragging * { cursor: col-resize !important; user-select: none; }
+  /* 아래 버튼 한 줄(두 줄로 꺾이지 않게) */
+  .lnav-foot-btns { flex-wrap: wrap; gap: 2px; }
+  .lnav-foot-btns button { white-space: nowrap; padding: 6px 5px; font-size: 13px; }
+}
