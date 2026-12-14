@@ -7,6 +7,7 @@ import type { MyTurn } from '../domain/myTurn';
 import type { Task } from '../domain/types';
 import { agentOfWho } from '../domain/faces';
 import { characterUrl } from '../office/assets';
+import { AGENT_BY_ID } from '../domain/agents';
 
 /** 줄 앞 얼굴(v0.8.54): 이름이 확실한 캐릭터만 그림, 나는 '나', 모르는 쪽은 첫 글자 */
 function Face({ who }: { who: string }) {
@@ -60,7 +61,8 @@ export function TaskThread({ task, projectName, stageLabel, events, turn, plan, 
         <button type="button" className="thread-back" onClick={onBack}>‹ 모든 업무</button>
         <div className="thread-title">
           <h2>{task.title}</h2>
-          <span className="muted small">{projectName} · {stageLabel}</span>
+          {/* 담당 AI(v0.8.65 소유자 '네': v0.8.62에서 카드 머리 줄을 숨기며 같이 빠진 것) */}
+          <span className="muted small">{projectName} · {(AGENT_BY_ID[task.assignee]?.name ?? task.assignee).replace(/\s*\(.*\)$/, '')} · {stageLabel}</span>
         </div>
         {officeTail}
         <button type="button" className="thread-office" aria-haspopup="dialog" onClick={onOffice}>사무실 보기</button>
