@@ -28,6 +28,20 @@ describe('게임 스킬 추천(v0.7.46)', () => {
   });
 });
 
+describe('게임 손맛·그림·대화·저장 스킬 추천(v0.8.66)', () => {
+  const g = ['game-feel', 'create-game-assets', 'dialogue-systems', 'save-systems', 'game-design', 'game-gameplay', 'game-ui', 'game-qa'];
+  it('말에 맞는 게임 스킬을 먼저', () => {
+    expect(suggestSkills('공 맞을 때 타격감이 없어, 화면 흔들림 넣어', g)[0]).toBe('game-feel');
+    expect(suggestSkills('캐릭터 스프라이트 픽셀아트로 바꿔', g)[0]).toBe('create-game-assets');
+    expect(suggestSkills('NPC 대사에 선택지 넣어', g)[0]).toBe('dialogue-systems');
+    expect(suggestSkills('게임 이어하기 버튼과 자동 저장', g)[0]).toBe('save-systems');
+  });
+  it('저장소·채팅 같은 말에는 게임 저장·대화 스킬을 붙이지 않는다', () => {
+    expect(suggestSkills('새 저장소 만들고 채팅 대화 목록 고쳐', g)).not.toContain('save-systems');
+    expect(suggestSkills('새 저장소 만들고 채팅 대화 목록 고쳐', g)).not.toContain('dialogue-systems');
+  });
+});
+
 describe('화면·게임·보안 새 스킬 추천(v0.7.48)', () => {
   const all = ['hallmark', 'impeccable', 'unslop', 'emil-design-eng', 'web-design-guidelines', 'ui-check', 'frontend-ui-engineering', 'security-audit', 'game-balance', 'game-playtest', 'game-design', 'game-gameplay', 'game-ui', 'game-qa'];
   it('새 화면이면 hallmark, 움직임이면 emil, 접근성이면 규칙 점검', () => {
