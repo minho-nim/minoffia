@@ -321,6 +321,11 @@ export function ProjectPanel({ projects, tasks, turnsByProject, onOpen, onAsk, o
                     </a>
                   ) : null, // v0.6.43: 주소가 없으면 숨김(수정에서 적으면 생김)
                 )}
+                {p.repo?.trim().toLowerCase() === 'minho-nim/minihub' && (
+                  <a className="btn btn-small btn-ghost project-site" href="https://minho-nim.github.io/minihub/minoclaw/" target="_blank" rel="noopener noreferrer" aria-label="미니허브 하위 앱 미노클로 새 창으로 열기">
+                    미노클로 ↗
+                  </a>
+                )}
                 {onAsk && (
                   <button type="button" className="btn btn-small btn-primary" onClick={() => onAsk(p.id)}>
                     요청하기
