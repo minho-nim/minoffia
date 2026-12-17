@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
     return reply(400, { ok: false, error: '요청 본문이 JSON이 아닙니다.' });
   }
   // 스킬 목록(v0.6.55, 소유자 "minoffia에서 스킬을 간단히 보게"): 이 저장소 main의 .claude/skills/*/SKILL.md를 그대로 읽는다.
-  // AI 호출 없음(GitHub 읽기만). 스킬마다 파일 목록과 라이선스 첫 줄도 함께. 크기는 스킬당 60KB, 최대 40개.
+  // AI 호출 없음(GitHub 읽기만). 스킬마다 파일 목록과 라이선스 첫 줄도 함께. 크기는 스킬당 60KB, 최대 80개(v0.8.69: 40개로 자르면 스킬 모음 50개 중 뒤쪽 10개가 스킬 탭·노트에서 빠졌음).
   // 스킬 모음 저장소(v0.6.65): 기본은 minho-nim/minoffia-skills(스킬 원본), SKILLS_REPO로 바꿀 수 있다. 어느 폴더든 <이름>/SKILL.md를 스킬로 본다.
   const skillsRepo = env('SKILLS_REPO') || 'minho-nim/minoffia-skills';
   const gh = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'minlab-ai-office' };
@@ -232,20 +232,21 @@ Deno.serve(async (req) => {
         if (m && SKILL_NAME.test(m[2]) && !dirOf.has(m[2])) dirOf.set(m[2], (m[1] ? `${m[1]}/` : '') + m[2]);
       }
       for (const [name, dir] of dirOf) files.set(name, blobs.filter((b) => b.startsWith(`${dir}/`)).map((b) => b.slice(dir.length + 1)));
-      const names = [...files.keys()].filter((n) => files.get(n)!.includes('SKILL.md')).sort().slice(0, 40);
+      const names = [...files.keys()].filter((n) => files.get(n)!.includes('SKILL.md')).sort().slice(0, 80);
       const raw = (path: string) =>
         fetch(`https://api.github.com/repos/${repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}`, { headers: { ...headers, Accept: 'application/vnd.github.raw' }, signal: AbortSignal.timeout(10_000) })
           .then((r) => (r.ok ? r.text() : ''))
           .catch(() => '');
-      const skills = await Promise.all(
-        names.map(async (name) => {
-          const list = files.get(name)!;
-          const lic = list.find((f) => /^LICEN[SC]E/i.test(f));
-          const dir = dirOf.get(name)!;
-          const [md, licText] = await Promise.all([raw(`${dir}/SKILL.md`), lic ? raw(`${dir}/${lic}`) : Promise.resolve('')]);
-          return { name, dir, meta: META_SKILLS.includes(name), skillMd: md.slice(0, 60_000), files: list.slice(0, 80), license: licText.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 3).join(' ').slice(0, 200) };
-        }),
-      );
+      // GitHub에 한꺼번에 너무 많이 묻지 않게 20개씩 나눠 읽는다
+      const readSkill = async (name: string) => {
+        const list = files.get(name)!;
+        const lic = list.find((f) => /^LICEN[SC]E/i.test(f));
+        const dir = dirOf.get(name)!;
+        const [md, licText] = await Promise.all([raw(`${dir}/SKILL.md`), lic ? raw(`${dir}/${lic}`) : Promise.resolve('')]);
+        return { name, dir, meta: META_SKILLS.includes(name), skillMd: md.slice(0, 60_000), files: list.slice(0, 80), license: licText.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 3).join(' ').slice(0, 200) };
+      };
+      const skills: Awaited<ReturnType<typeof readSkill>>[] = [];
+      for (let i = 0; i < names.length; i += 20) skills.push(...(await Promise.all(names.slice(i, i + 20).map(readSkill))));
       await userClient.from('skill_cache').upsert({ owner_id: user.id, files: skills, updated_at: new Date().toISOString() }).then(() => null, () => null);
       return reply(200, { ok: true, repo, skills });
     } catch (e) {
