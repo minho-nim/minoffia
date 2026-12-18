@@ -102,4 +102,12 @@ describe('버전 스킬 추천(v0.8.60)', () => {
     expect(suggestSkills('README 새 소식 한 줄', ['version-bump', 'humanize-korean'])).toContain('version-bump');
     expect(suggestSkills('로그인 버튼 색 바꿔', ['version-bump'])).toEqual([]);
   });
+  it('새 앱 올리기·미니허브 하위 앱·미노팩에 넣기면 cloudflare-app-deploy를 먼저(v0.8.70)', () => {
+    const k = ['cloudflare-app-deploy', 'game-design', 'screen-context', 'ui-check', 'debugging-and-error-recovery'];
+    expect(suggestSkills('새 게임 앱 클라우드플레어로 올려줘', k)[0]).toBe('cloudflare-app-deploy');
+    expect(suggestSkills('미니허브 하위 앱 새로 만들자', k)[0]).toBe('cloudflare-app-deploy');
+    expect(suggestSkills('이 앱 미노팩에 넣어줘', k)[0]).toBe('cloudflare-app-deploy');
+    expect(suggestSkills('앱 배포 후 버튼이 안 눌려', k)).not.toContain('cloudflare-app-deploy');
+    expect(suggestSkills('클라우드플레어로 올려', ['ui-check'])).not.toContain('cloudflare-app-deploy');
+  });
 });
