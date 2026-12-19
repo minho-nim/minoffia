@@ -9367,3 +9367,35 @@ button.lnav-who:hover { background: color-mix(in srgb, var(--ink) 6%, transparen
   .lnav-foot-btns { flex-wrap: wrap; gap: 2px; }
   .lnav-foot-btns button { white-space: nowrap; padding: 6px 5px; font-size: 13px; }
 }
+
+.bundle-picker {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.bundle-picker summary { cursor: pointer; font-weight: 700; }
+.bundle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 212px), 1fr));
+  gap: 6px;
+}
+.bundle-grid label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.bundle-picker input[type="checkbox"] { width: 17px; height: 17px; flex: none; accent-color: var(--accent); }
+.bundle-grid label:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.bundle-grid strong { margin-left: auto; white-space: nowrap; font-size: 12px; }
+.bundle-members { margin: 14px 0; }
+.bundle-members ul { max-height: 220px; overflow: auto; padding-left: 20px; }
+.bundle-picker .skill-projects label { min-height: 40px; min-width: 0; }

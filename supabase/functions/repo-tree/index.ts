@@ -1,5 +1,6 @@
 // 구조도(v0.5.24, 소유자 "기본으로 내 구조도가 보이게"): 프로젝트 저장소의 파일 경로 목록만 돌려준다(내용은 읽지 않음, 모델 호출 없음).
 // 소유자만, RLS를 거쳐 내 프로젝트의 저장소만. 토큰은 secret GITHUB_REPO_TOKEN에만.
+import { bundleIndex, requestedSkills } from './bundles.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 
 const MAX_PATHS = 3000;
@@ -56,17 +57,22 @@ Deno.serve(async (req) => {
     if (!r || !r.ok) return '';
     return String(((await r.json()) as { sha?: string }).sha ?? '');
   };
-  const sourceSkillPath = async (name: string): Promise<string> => {
+  const sourcePaths = async () => {
     const res = await fetch(`https://api.github.com/repos/${skillsRepo}/git/trees/HEAD?recursive=1`, { headers: gh, signal: AbortSignal.timeout(15_000) });
-    if (!res.ok) return '';
+    const paths = new Map<string, string>();
+    if (!res.ok) return paths;
     const data = (await res.json()) as { tree?: { path: string; type: string }[] };
-    return (data.tree ?? []).find((t) => t.type === 'blob' && (t.path === `${name}/SKILL.md` || t.path.endsWith(`/${name}/SKILL.md`)))?.path ?? '';
+    for (const t of data.tree ?? []) {
+      const name = t.path.split('/').at(-2);
+      if (t.type === 'blob' && name && t.path.endsWith('/SKILL.md') && !paths.has(name)) paths.set(name, t.path);
+    }
+    return paths;
   };
   // 프로젝트마다 이 스킬이 들어 있는지(.agents/skills, 없으면 .claude/skills): same = 모음과 같음, old = 다름(옛 버전), none = 없음
   if (body.action === 'skillStatus') {
     const name = String(body.skill ?? '');
     if (!SKILL_NAME.test(name)) return reply(400, { ok: false, error: '스킬 이름이 이상합니다.' });
-    const src = await sourceSkillPath(name);
+    const src = (await sourcePaths()).get(name);
     if (!src) return reply(404, { ok: false, error: '스킬 모음에서 그 스킬을 찾지 못했어요.' });
     const srcSha = await skillBlob(skillsRepo, src);
     const { data: rows } = await userClient.from('projects').select('id, repo').not('repo', 'is', null);
@@ -148,14 +154,18 @@ Deno.serve(async (req) => {
   // 프로젝트에 넣기: 고른 프로젝트마다 Actions '스킬 넣기'(skill-sync.yml)를 한 번씩 시작한다. 버튼을 누른 것이 소유자 승인이다
   if (body.action === 'skillInstall') {
     // 여러 스킬을 쉼표로(v0.6.64): 프로젝트마다 Actions 한 번·PR 하나로 넣는다
-    const names = [...new Set(String(body.skill ?? '').split(',').map((x) => x.trim()).filter(Boolean))].slice(0, 10);
-    if (!names.length || !names.every((n) => SKILL_NAME.test(n))) return reply(400, { ok: false, error: '스킬 이름이 이상합니다.' });
+    const names = requestedSkills(body.skill, body.mode === 'remove');
+    if (!names.length) return reply(400, { ok: false, error: '스킬 이름이나 개수를 확인해 주세요.' });
     const name = names.join(',');
     const mode = body.mode === 'remove' ? 'remove' : 'add';
     if (names.some((n) => META_SKILLS.includes(n)) && mode === 'add') return reply(409, { ok: false, error: '스킬을 만들고 찾는 도구 스킬은 미노피아에만 둬요.' });
     const actionsToken = env('GITHUB_ACTIONS_TOKEN');
     if (!actionsToken) return reply(503, { ok: false, error: 'Actions를 시작할 토큰(GITHUB_ACTIONS_TOKEN)이 없습니다.' });
-    if (mode === 'add') for (const n of names) if (!(await sourceSkillPath(n))) return reply(404, { ok: false, error: `스킬 모음에서 ${n}을 찾지 못했어요.` });
+    if (mode === 'add') {
+      const paths = await sourcePaths();
+      const missing = names.find(n => !paths.has(n));
+      if (missing) return reply(404, { ok: false, error: `스킬 모음에서 ${missing}을 찾지 못했어요. 새로 읽고 다시 시도해 주세요.` });
+    }
     const ids = (Array.isArray(body.projectIds) ? body.projectIds : []).filter((x) => typeof x === 'string').slice(0, 12);
     const { data: rows } = await userClient.from('projects').select('id, repo').in('id', ids.length ? ids : ['00000000-0000-0000-0000-000000000000']);
     const officeRepo = env('OFFICE_REPO') || 'minho-nim/minoffia';
@@ -238,12 +248,14 @@ Deno.serve(async (req) => {
           .then((r) => (r.ok ? r.text() : ''))
           .catch(() => '');
       // GitHub에 한꺼번에 너무 많이 묻지 않게 20개씩 나눠 읽는다
+      const market = '.claude-plugin/marketplace.json';
+      const bundles = bundleIndex(blobs.includes(market) ? await raw(market) : '', new Map(names.map(n => [n, dirOf.get(n)!])));
       const readSkill = async (name: string) => {
         const list = files.get(name)!;
         const lic = list.find((f) => /^LICEN[SC]E/i.test(f));
         const dir = dirOf.get(name)!;
         const [md, licText] = await Promise.all([raw(`${dir}/SKILL.md`), lic ? raw(`${dir}/${lic}`) : Promise.resolve('')]);
-        return { name, dir, meta: META_SKILLS.includes(name), skillMd: md.slice(0, 60_000), files: list.slice(0, 80), license: licText.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 3).join(' ').slice(0, 200) };
+        return { name, dir, bundle: bundles.get(name), meta: META_SKILLS.includes(name), skillMd: md.slice(0, 60_000), files: list.slice(0, 80), license: licText.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 3).join(' ').slice(0, 200) };
       };
       const skills: Awaited<ReturnType<typeof readSkill>>[] = [];
       for (let i = 0; i < names.length; i += 20) skills.push(...(await Promise.all(names.slice(i, i + 20).map(readSkill))));

@@ -10,6 +10,7 @@ export interface SkillFile {
   license: string;
   /** 스킬 모음 안의 폴더(예: .claude/skills/x, common/x) */
   dir?: string;
+  bundle?: string;
   /** 스킬을 만들고 찾는 도구 스킬(프로젝트에 넣지 않음) */
   meta?: boolean;
 }
@@ -28,6 +29,7 @@ export const RISK_LABEL: Record<SkillRisk, string> = {
 };
 
 export interface SkillView {
+  bundle?: string;
   name: string;
   title: string;
   description: string;
@@ -126,6 +128,7 @@ export function toSkillView(f: SkillFile): SkillView {
     source,
     risks: skillRisks(f.skillMd),
     scripts: f.files.filter((x) => /\.(py|js|mjs|ts|sh)$/.test(x)).length,
+    bundle: f.bundle,
     meta: f.meta === true,
     isDefault: isDefault && f.meta !== true,
     category: skillCategory({ meta: f.meta === true, category, title: title || f.name, description }),
