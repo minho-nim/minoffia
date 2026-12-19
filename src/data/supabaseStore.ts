@@ -299,6 +299,7 @@ function parseSkillFiles(raw: unknown): import('../domain/skills').SkillFile[] {
     files: Array.isArray(x.files) ? (x.files as unknown[]).filter((f): f is string => typeof f === 'string') : [],
     license: String(x.license ?? ''),
     dir: typeof x.dir === 'string' ? x.dir : undefined,
+    bundle: typeof x.bundle === 'string' ? x.bundle : undefined,
     meta: x.meta === true,
   }));
 }

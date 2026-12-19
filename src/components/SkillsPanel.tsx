@@ -1,6 +1,7 @@
 // 스킬 탭(v0.6.55, 소유자 "설정 탭 왼쪽에 skills 탭, 내용과 설명을 보게"): 이 저장소 .claude/skills의 스킬을 목록으로,
 // 누르면 가운데 팝업으로 내용을 본다(프로젝트 칸과 같은 팝업, 바깥 누르면 닫힘). 읽기는 GitHub만, AI 호출 없음.
 // 만들기·찾기는 작은 입력 창(v0.6.57)에 쓰고 보내면 대화로 바로 보낸다. 결과는 늘 PR(올리기 승인)로 들어온다.
+import { SkillBundles } from './SkillBundles';
 import { useEffect, useMemo, useState } from 'react';
 import { INSTALL_LABEL, RISK_LABEL, SKILL_AREAS, SKILL_CATEGORIES, SKILL_PRESETS, skillRequest, toSkillView, type SkillCategory, type SkillFile, type SkillInstallState } from '../domain/skills';
 
@@ -204,6 +205,7 @@ export function SkillsPanel({ load, onSend, canRequest, projects = [], status, i
       <p className="muted small">
         스킬은 AI가 쓰는 작업 설명서예요. 새 스킬은 업무로 접수하고, 승인하면 PR을 열어요.
       </p>
+      {install && skills.length > 0 && <SkillBundles skills={skills} projects={projects} install={install} />}
       {/* 프로젝트에 넣기 창(v0.6.58) */}
       <div className="project-sections skill-form-pop">
         <details open={installFor !== null} onToggle={(e) => !(e.currentTarget as HTMLDetailsElement).open && setInstallFor(null)}>
