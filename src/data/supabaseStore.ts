@@ -15,6 +15,7 @@ import type { OfficeStore, ResultInboxItem } from './store';
 import { parseHealth } from '../domain/healthText';
 import { parseSiteCheck } from '../domain/siteCheck';
 import { parseDesignReport } from '../domain/designCheck';
+import { parseHubStats } from '../domain/hubStats';
 
 /** ai_calls의 토큰 세 칸 합(하나도 없으면 null, v0.5.50) */
 const callTokens = (r: Record<string, unknown>): number | null => {
@@ -797,6 +798,10 @@ export function createSupabaseStore(client: SupabaseClient): OfficeStore {
         runs: runs.map((r) => ({ repo: String(r.repo ?? ''), private: Boolean(r.private), workflow: String(r.workflow ?? ''), ok: Boolean(r.ok), createdAt: String(r.createdAt ?? ''), minutes: Math.max(0, Number(r.minutes) || 0) })),
         skipped: skipped.map((x) => ({ repo: String(x.repo ?? ''), why: String(x.why ?? '') })).filter((x) => x.repo),
       };
+    },
+    // 미니허브 운영 통계(v0.8.71): 서버가 미니허브 /api/stats를 읽는다(토큰은 서버에만)
+    async hubStats(sinceIso) {
+      return parseHubStats(await invoke('hub-stats', { since: sinceIso }));
     },
     async searchCredits() {
       const data = await invoke('ask-gemini', { usage: true });

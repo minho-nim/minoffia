@@ -29,6 +29,7 @@ import {
   type UsageRow,
 } from '../domain/usageStats';
 import { FormPopup } from './FormPopup';
+import { hubAppLabel, type HubStatsResult } from '../domain/hubStats';
 import { kstDay } from '../domain/usage';
 
 const PERIOD_KEY = 'usagePeriod';
@@ -596,6 +597,8 @@ function UsageStats({ store, snap, tick = 0 }: { store: OfficeStore; snap: Snaps
         </div>
       </section>
 
+      {store.hubStats && <HubStatsSection store={store} fromDay={range.from} fresh={actionsFresh} />}
+
       <section className="usage-chart">
         <h4>어느 프로젝트에 썼나</h4>
         <p className="muted small">Claude·Codex를 많이 쓴 순서, 같으면 Actions·내 프로젝트 목록 순서(만들거나 지우면 같이 바뀜). Studio·검색은 프로젝트를 남기지 않아 빠져요.</p>
@@ -654,5 +657,54 @@ function UsageStats({ store, snap, tick = 0 }: { store: OfficeStore; snap: Snaps
         {daysOf(range).length}일 · 기록 기준 한국 시각.{range.from < '2026-11-09' ? ' 11월 9일 전 Gemini 기록에는 토큰이 없어요.' : ''}
       </p>
     </div>
+  );
+}
+
+/** 미니허브 운영 통계(v0.8.71 소유자 점검 5번): 고른 기간 시작일부터 지금까지(미니허브 API는 시작일만 받는다). 숫자만 */
+function HubStatsSection({ store, fromDay, fresh }: { store: OfficeStore; fromDay: string; fresh: number }) {
+  const [data, setData] = useState<HubStatsResult | null>(null);
+  useEffect(() => {
+    if (!store.hubStats) return;
+    let live = true;
+    setData(null);
+    store
+      .hubStats(new Date(`${fromDay}T00:00:00+09:00`).toISOString())
+      .then((x) => live && setData(x))
+      .catch(() => live && setData({ ok: false, why: '미니허브 통계를 읽지 못했어요.', since: '', ai: [], minoclaw: [], mimoticon: [] }));
+    return () => {
+      live = false;
+    };
+  }, [store, fromDay, fresh]);
+  const sum = <T,>(xs: T[], f: (x: T) => number) => xs.reduce((a, x) => a + f(x), 0);
+  return (
+    <section className="usage-chart" aria-busy={!data}>
+      <h4>미니허브</h4>
+      <p className="muted small">{Number(fromDay.slice(5, 7))}/{Number(fromDay.slice(8, 10))}부터 지금까지 · 미니허브가 보낸 숫자만</p>
+      {!data ? (
+        <p className="muted small">불러오는 중…</p>
+      ) : !data.ok ? (
+        <div className="usage-skipped" role="note">
+          <p>{data.why}</p>
+        </div>
+      ) : (
+        <div className="usage-hbars">
+          {data.ai.length === 0 && <p className="muted small">이 기간 AI 호출이 없어요.</p>}
+          {data.ai.map((a) => (
+            <div key={a.app} className="usage-hb-wrap">
+              <div className="usage-hb">
+                <span>{hubAppLabel(a.app)}</span>
+                <span className="bar">{a.calls > 0 && <span style={{ width: `${(a.calls / Math.max(1, ...data.ai.map((x) => x.calls))) * 100}%`, background: COLOR.studioA }} />}</span>
+                <span className="v">
+                  AI {a.calls}회{a.errors ? ` · 실패 ${a.errors}` : ''} · {shortNum(a.tokens)} 토큰
+                </span>
+              </div>
+            </div>
+          ))}
+          <p className="usage-hb-note">
+            미노클로 플레이 {sum(data.minoclaw, (x) => x.play)} · 획득 {sum(data.minoclaw, (x) => x.win)} · 스캔 {sum(data.minoclaw, (x) => x.scan)} / 미모티콘 캐릭터 {sum(data.mimoticon, (x) => x.made)} · 내보내기 {sum(data.mimoticon, (x) => x.exports)}
+          </p>
+        </div>
+      )}
+    </section>
   );
 }
