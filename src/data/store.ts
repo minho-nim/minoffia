@@ -215,6 +215,8 @@ export interface OfficeStore {
   usageRange?(fromIso: string, toIso: string): Promise<{ calls: import('../domain/usageStats').UsageCall[]; runs: import('../domain/usageStats').UsageRunRow[] }>;
   /** GitHub Actions 실행 기록(v0.7.93): 저장소·워크플로·분. 서버 actions-usage */
   actionsUsage?(fromIso: string, toIso: string): Promise<{ runs: NonNullable<import('../domain/usageStats').UsageInput['actions']>; skipped: { repo: string; why: string }[] }>;
+  /** 미니허브 운영 통계(v0.8.71): since부터 지금까지 앱별 AI 호출과 미노클로·미모티콘 횟수. 서버 hub-stats. 연결 전이면 ok:false와 이유 */
+  hubStats?(sinceIso: string): Promise<import('../domain/hubStats').HubStatsResult>;
   /** 웹 검색 남은 크레딧(서비스 사용량 API, 막혀 있으면 null, v0.7.53) */
   searchCredits?(): Promise<{ tavily: import('../domain/searchCredits').Credits | null; firecrawl: import('../domain/searchCredits').Credits | null }>;
   askGemini(

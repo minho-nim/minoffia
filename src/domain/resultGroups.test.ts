@@ -15,6 +15,15 @@ describe('결과물 묶기', () => {
     expect(appsOf('일정·할 일을 관리하는 플래너.')).toEqual([]);
   });
 
+  it('2026-12-22 미니허브 설명: 하이픈 폴더(mini-log/)와 미노클로·미모티콘까지 읽는다', () => {
+    const now =
+      '미니어리(일정·할 일·메모, minially/), 미니로그(사진 중심 AI 블로그, mini-log/), 미노클로(인형 뽑기 게임, minoclaw/), 미모티콘(이모티콘 만들기, mimoticon/), 공통 대시보드 허브(hub/)를 한 저장소에서 관리.';
+    const apps = appsOf(now);
+    expect(apps.map((a) => a.folder)).toEqual(['minially', 'mini-log', 'minoclaw', 'mimoticon', 'hub']);
+    expect(appOf(apps, '썸네일 편집', diffOf('mini-log/src/a.tsx'))?.name).toBe('미니로그');
+    expect(appOf(apps, '미노클로 0.29.40 꼬리 보정', '')?.folder).toBe('minoclaw');
+  });
+
   it('바뀐 파일의 맨 위 폴더', () => {
     expect(topFolders(diffOf('minilog/src/a.ts', 'minilog/b.ts', 'shared/c.ts', 'README.md'))).toEqual(['minilog', 'shared']);
   });
