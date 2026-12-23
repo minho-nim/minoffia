@@ -37,17 +37,14 @@ metadata:
 | 새 앱·새 화면·화면 개선 시작(맥락 카드 PRODUCT.md 확인) | screen-context → 아래 화면 스킬 | |
 | 화면 만들기·고치기 | frontend-ui-engineering → ui-check | `코드 레시피` + 화면 이름 |
 | 화면 규칙 점검(코드만) | web-design-guidelines | |
-| 새 화면 첫 디자인·뻔한 AI 화면 고치기 | (디자인 꾸러미) hallmark·impeccable·unslop | |
-| 시각 방향만 빠르게(테마 고르기 없이) | (디자인 꾸러미) frontend-design | |
-| 디자인 기준(DESIGN.md)·분위기 참고 | (디자인 꾸러미) design-reference, 근거 자료는 ui-ux-pro-max | |
-| 움직임·눌림·전환 손맛 | (디자인 꾸러미) emil-design-eng | |
+| 새 화면 첫 디자인·뻔한 AI 화면 고치기·다듬기·움직임 | (디자인 꾸러미) 아래 '화면 디자인 스킬 나누기' 표에서 하나 | |
 | 아이폰·맥·애플풍 화면 검토·만들기(HIG 기준) | (디자인 꾸러미) apple-design | |
 | 스크롤에 맞춰 움직이는 랜딩·히어로 | (디자인 꾸러미) scrolltide-ai-studio | |
 | 이름·아이디어·그림체를 맡겼는데 뻔할 때 | (디자인 꾸러미) antialgorithm | |
 | 로그인·권한·DB·RLS·마이그레이션 | db-security-check, security-and-hardening | `코드 레시피` + Supabase |
 | 사용자 입력·외부 연동·AI 호출 | security-and-hardening | |
 | 화면·기능을 바꾼 PR 올리기 전 버전·CHANGELOG·새 소식 | version-bump | |
-| 한국어 글(README·안내·PR) 다듬기 | humanize-korean | |
+| 한국어 글(README·소개 글·포트폴리오·안내·PR) 쓰기·다듬기 | humanize-korean(내보내기 전에 한 번) | |
 | 반복 작업을 스킬로 만들기 | skill-creator | |
 | 이런 스킬 있나? | find-skills | |
 | 유니티 게임·시뮬레이션 | (유니티 꾸러미) unity-director | NPC 행동 ai-behavior-trees-utility-ai · 이동 unity-navmesh · 에디터 연결 unity-mcp-orchestrator |
@@ -65,6 +62,20 @@ metadata:
 | 완료·통과라고 말하기 전 | verification-before-completion | |
 | 일을 마침 | session-log | |
 | 노트 업데이트(낡은 '지금 상태') | session-log | 보관함 `90 대시보드/지금 상태 점검` |
+
+## 화면 디자인 스킬 나누기
+
+화면 일은 기본으로 **frontend-ui-engineering → ui-check**다(새 앱·새 화면·화면 개선은 그 전에 screen-context). 아래는 그때그때 하나만 더한다(둘 이상 겹쳐 쓰지 않는다).
+
+| 이럴 때 | 스킬 | 쓰지 않는 때 |
+|---|---|---|
+| 새 프로젝트의 디자인 기준(DESIGN.md)·분위기를 정함 | design-reference | 이미 기준이 있는 화면 고치기 |
+| 새 화면·새 페이지·랜딩을 처음 디자인함 | hallmark (방향만 빨리 잡을 때 frontend-design) | 이미 있는 화면 |
+| 이미 만든 화면이 뻔하고 AI 티가 남 → 순서대로 뜯어고침 | unslop | 새 화면, 한두 곳만 손볼 때 |
+| 다 만든 화면을 평가하고 부분부분 다듬음 | impeccable | 처음부터 다시 만들 때 |
+| 버튼·팝업·목록의 움직임·눌림·전환 | emil-design-eng | 색·배치 |
+| 색 조합·글꼴 짝·차트 종류를 고를 근거가 필요함 | ui-ux-pro-max (자료집, 다른 스킬과 같이) | 근거가 이미 정해졌을 때 |
+| 코드만 보고 접근성·화면 규칙 위반 찾기 | web-design-guidelines | 직접 열어 보기(ui-check) |
 
 ## 하지 않는 것
 

@@ -4,6 +4,7 @@ description: "브라우저 자동 조작. 웹 화면을 열어 누르기·입력
 allowed-tools: Bash(agent-browser:*)
 hidden: true
 metadata:
+  minoffia-related: ui-check, debugging-and-error-recovery
   minoffia-category: 시험·점검
   minoffia-default: "true"
 ---
