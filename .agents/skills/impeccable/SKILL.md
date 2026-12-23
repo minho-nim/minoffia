@@ -6,6 +6,7 @@ user-invocable: true
 argument-hint: "[shape · audit|critique · animate|bolder|colorize|delight|layout|overdrive|quieter|typeset · adapt|clarify|distill · harden|onboard|optimize|polish · init|document|extract|live|generate] [target]"
 license: Apache 2.0
 metadata:
+  minoffia-related: unslop, emil-design-eng, ui-check
   minoffia-category: 화면·디자인
   minoffia-default: "true"
 ---

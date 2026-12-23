@@ -12,6 +12,7 @@ allowed-tools:
   - Bash(node ${CLAUDE_SKILL_DIR}/scripts/scan.mjs *)
   - Bash(node ${CLAUDE_SKILL_DIR}/scripts/status.mjs *)
 metadata:
+  minoffia-related: repo-map, code-graph
   minoffia-category: 시작·구조
 ---
 
