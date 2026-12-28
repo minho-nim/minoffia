@@ -41,7 +41,7 @@ export function bump({ root = '.', level, title, why, news, pkg = 'package.json'
   const write = (p, t) => { out.files.push(path.relative(root, p) || p); if (!dry) fs.writeFileSync(p, t); };
   write(pkgPath, text.replace(/"version":\s*"[^"]*"/, `"version": "${next}"`));
   const lock = path.join(path.dirname(pkgPath), 'package-lock.json');
-  if (fs.existsSync(lock)) {
+  if (path.basename(pkgPath) === 'package.json' && fs.existsSync(lock)) {
     const j = JSON.parse(fs.readFileSync(lock, 'utf8'));
     j.version = next;
     if (j.packages?.['']) j.packages[''].version = next;

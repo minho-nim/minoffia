@@ -111,3 +111,22 @@ describe('버전 스킬 추천(v0.8.60)', () => {
     expect(suggestSkills('클라우드플레어로 올려', ['ui-check'])).not.toContain('cloudflare-app-deploy');
   });
 });
+
+describe('새로 들어온 스킬 추천(v0.8.72)', () => {
+  const k = ['minlab-add-app', 'apple-design', 'unity-director', 'game-bosses', 'game-action-2d', 'pixel-game', 'animated-pixel-backgrounds', 'pixelcore', 'game-design', 'ui-check'];
+  it('말에 맞는 새 스킬을 먼저', () => {
+    expect(suggestSkills('이 게임 민랩 장비실에 등록해줘', k)[0]).toBe('minlab-add-app');
+    expect(suggestSkills('설정 화면을 애플 스타일로', k)[0]).toBe('apple-design');
+    expect(suggestSkills('유니티에서 주민이 식당 찾아가게', k)[0]).toBe('unity-director');
+    expect(suggestSkills('보스 패턴 하나 더', k)[0]).toBe('game-bosses');
+    expect(suggestSkills('2D 액션 공격 모션 다듬기', k)[0]).toBe('game-action-2d');
+    expect(suggestSkills('픽셀 게임 점프', k)[0]).toBe('pixel-game');
+    expect(suggestSkills('뒤에 흐르는 배경 넣어줘', k)[0]).toBe('animated-pixel-backgrounds');
+    expect(suggestSkills('픽셀 아트에 빛 들어오게', k)[0]).toBe('pixelcore');
+  });
+  it('저장소에 없거나 상관없는 말이면 추천하지 않는다', () => {
+    expect(suggestSkills('유니티로 옮기자', ['ui-check'])).not.toContain('unity-director');
+    expect(suggestSkills('로그인 버튼 색 바꿔', k)).not.toContain('apple-design');
+    expect(suggestSkills('장비실 사진 바꿔', k)).not.toContain('minlab-add-app');
+  });
+});

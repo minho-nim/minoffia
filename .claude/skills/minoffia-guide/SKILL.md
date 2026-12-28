@@ -49,7 +49,7 @@ metadata:
 | 이런 스킬 있나? | find-skills | |
 | 유니티 게임·시뮬레이션 | (유니티 꾸러미) unity-director | NPC 행동 ai-behavior-trees-utility-ai · 이동 unity-navmesh · 에디터 연결 unity-mcp-orchestrator |
 | 공통 게임 기획·수치·플레이 기록 | (Game) game-design · game-balance · game-playtest | 저장 save-systems · 대화 dialogue-systems |
-| 브라우저 게임 | (WebGame) game-director부터 | 손맛 game-feel · 그림 create-game-assets · 가짜 3D 픽셀 sprite-stacking · 대화 dialogue-systems · 저장 save-systems |
+| 브라우저 게임 | (WebGame) game-director부터 | 손맛 game-feel · 2D 액션의 이펙트·방 game-action-2d · 보스전 game-bosses · 픽셀 액션 pixel-game · 움직이는 배경 animated-pixel-backgrounds · 빛이 든 픽셀 아트 장면·캐릭터 pixelcore · 그림 create-game-assets · 가짜 3D 픽셀 sprite-stacking · 대화 dialogue-systems · 저장 save-systems |
 | MinLab 장비실 앱 추가·등록·연결 | minlab-add-app (Deploy) | MinLab 장비실 |
 | 새 앱 올리기(Cloudflare·GitHub Pages), 미니허브 하위 앱 붙이기, 미노팩에 앱 넣기 | cloudflare-app-deploy (Deploy) | `코드 레시피` + 로그인 문지기·D1·앱 모음 |
 | 발표자료·포트폴리오·앱 소개 페이지·보안 감사·앱 지도·브라우저 자동화 | (Content) ppt·portfolio·app-intro / (Security) security-audit / (Core) floorplan / (Web) agent-browser | 포트폴리오(채용용)·소개 페이지(쓸 사람용)는 '업데이트'라고 할 때만 |

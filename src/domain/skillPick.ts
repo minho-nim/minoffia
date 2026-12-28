@@ -6,6 +6,15 @@
 export const SKILL_HINTS: [RegExp, string[]][] = [
   // v0.8.70 소유자 '앱 올리는 방법 스킬(미니허브 하위 앱·미노팩 소개)': 새 앱 올리기·하위 앱 붙이기·미노팩에 넣기면 cloudflare-app-deploy를 맨 앞에
   [/클라우드\s?플레어|cloudflare|pages\.dev|새\s?(앱|사이트)\S*\s?(배포|올려|올리)|깃허브\s?페이지\S*\s?(옮|이사)|하위\s?앱\S*\s?(붙|추가|새로|만들)|미노팩\S*\s?(에\s?)?(넣|추가|올려)/i, ['cloudflare-app-deploy']],
+  // v0.8.72 소유자 '전부(업데이트 안 된 곳 고치기)': 스킬 모음에 새로 들어온 스킬(MinLab 장비실·애플 스타일·유니티·2D 액션·보스전·픽셀)
+  [/(민랩|minlab|장비실)\S*\s?(에\s?)?(등록|넣|추가|올려|올리)/i, ['minlab-add-app']],
+  [/애플\s?(스타일|느낌|디자인)|아이폰\s?(스타일|느낌)|\bhig\b|liquid\s?glass/i, ['apple-design']],
+  [/유니티|unity|monobehaviour|프리팹|prefab|scriptableobject/i, ['unity-director']],
+  [/보스\s?(전|패턴|싸움|페이즈)|보스전/i, ['game-bosses']],
+  [/2d\s?액션|횡\s?스크롤|플랫포머|콤보|공격\s?(모션|이펙트)|타격\s?이펙트/i, ['game-action-2d']],
+  [/픽셀\s?(액션|게임)/i, ['pixel-game']],
+  [/(움직이는|흐르는)\s?배경|패럴랙스|배경\s?(애니메이션|움직)/i, ['animated-pixel-backgrounds']],
+  [/pixelcore|픽셀\s?아트\S*\s?(빛|조명|그림자)|(빛|조명|그림자)\S*\s?픽셀\s?아트/i, ['pixelcore']],
   // 게임(v0.7.46 소유자 "게임 관련으로 묶어서"): 게임 업무면 게임 스킬을 먼저(그 저장소에 들어 있을 때만 추천됨)
   [/(게임|플레이).*(느려|끊겨|프레임|fps|빈\s?화면)|(느려|끊겨|프레임|fps).*(게임|플레이)/i, ['game-debug']],
   // v0.7.48 게임 밸런스·플레이 기록: 숫자·난이도 이야기면 밸런스, 해 본 소감·플레이 테스트면 기록 정리를 먼저
