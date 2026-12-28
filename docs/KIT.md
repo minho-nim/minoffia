@@ -10,7 +10,7 @@
 | minho-nim/minoffia-notes | 옵시디언 보관함. 세션 기록·**코드 레시피**·목차·스킬 사용 통계 |
 | 개발할 저장소 | `.claude/settings.json`에 플러그인을 켜는 줄 |
 
-플러그인 꾸러미: `minoffia-core`(늘, 15개 + 훅) · `minoffia-design` · `minoffia-game` · `minoffia-extra`. 켜는 법은 스킬 저장소 README '플러그인으로 쓰기'.
+플러그인 꾸러미 10개(2026-12-19 다시 나눔, 스킬 74개): `minoffia-core`(늘, 15개 + 훅) · `minoffia-web` 5 · `minoffia-design` 10 · `minoffia-security` 3 · `minoffia-game` 10 · `minoffia-webgame` 8 · `minoffia-unity` 13 · `minoffia-deploy` 3 · `minoffia-content` 6 · `minoffia-research` 1. 예전 `minoffia-extra`는 없어지고 내용은 다른 꾸러미로 옮겨졌다. 켜는 법과 어떤 작업에 무엇을 켤지는 스킬 저장소 README '프로젝트에 맞는 꾸러미 고르기'.
 
 ## 세션에서 일어나는 순서
 
