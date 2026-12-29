@@ -25,6 +25,7 @@ describe('저장소 스킬 보기(v0.6.55)', () => {
   });
   it('라이선스·출처', () => {
     expect(skillSource('원문: vercel-labs/skills `x`', 'MIT License Copyright (c) 2026 Vercel, Inc.')).toEqual({ license: 'MIT', source: 'vercel-labs/skills' });
+    expect(skillSource('', 'MIT License\n\nCopyright (c) 2026 Meng To\n\nPermission is hereby granted, free of charge')).toEqual({ license: 'MIT', source: 'Meng To' });
     expect(skillSource('', 'Apache License Version 2.0')).toEqual({ license: 'Apache-2.0', source: '외부' });
     expect(skillSource('원문은 anthropics/skills `skills/skill-creator`', 'Apache License')).toEqual({ license: 'Apache-2.0', source: 'anthropics/skills' });
     expect(skillSource('', '')).toEqual({ license: '없음(직접 만듦)', source: '직접 만듦' });

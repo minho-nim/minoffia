@@ -111,7 +111,8 @@ export function skillRisks(text: string): SkillRisk[] {
 export function skillSource(md: string, license: string): { license: string; source: string } {
   const lic = /apache license/i.test(license) ? 'Apache-2.0' : /mit license/i.test(license) ? 'MIT' : /bsd/i.test(license) ? 'BSD' : license ? '기타' : '없음(직접 만듦)';
   const origin = md.match(/원문[은:]\s*([\w.-]+\/[\w.-]+)/)?.[1] ?? '';
-  const owner = license.match(/Copyright \(c\) \d{4}\s+([^,.]+)/i)?.[1]?.trim() ?? '';
+  // 저작권 줄 한 줄만 읽는다(줄바꿈을 넘으면 다음 문단 'Permission is hereby granted'까지 붙었다)
+  const owner = license.match(/Copyright \(c\) \d{4}[ \t]+([^,.\r\n]+)/i)?.[1]?.trim() ?? '';
   return { license: lic, source: origin || owner || (license ? '외부' : '직접 만듦') };
 }
 
