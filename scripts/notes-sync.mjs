@@ -373,6 +373,8 @@ function writeHubs(dir, project, vdir) {
 }
 /** 앱이 쓴 첫 장인가: 없거나 '- [[<프로젝트> 버전]] · 큰 버전' 줄이 있으면 앱 것(덮어도 됨). 스킬 notes-keeper의 check.mjs와 같은 규칙 */
 export const AUTO_HUB = /^- \[\[.+ 버전\]\] · 큰 버전/m;
+/** 앱 '노트 올리기'가 쓴 자세한 스킬 노트인가(본문·연결 칸이 있음). 그러면 지난 기록 채우기의 짧은 스킬 노트로 덮지 않는다 */
+export const isRichSkillNote = (text) => /^## 본문$/m.test(String(text ?? '')) && /^## 연결$/m.test(String(text ?? ''));
 export const isAutoHub = (text) => !String(text ?? '').trim() || AUTO_HUB.test(String(text));
 const AI_DESC = {
   Codex: '주 개발. Linear로 업무를 받아 Codex 클라우드에서 개발하고, 결과를 미노피아로 보낸다.',
@@ -446,7 +448,10 @@ function writeBackfill(notes, data) {
   for (const s of data.skills ?? []) {
     if (!SKILL_RE.test(s.name)) continue;
     const users = (data.projects ?? []).filter((p) => (p.skills ?? []).includes(s.name)).map((p) => canonicalProject(safeName(p.name)));
-    writeOut(path.join(SKILLS, `${s.name}.md`), skillNote(s, users));
+    const file = path.join(SKILLS, `${s.name}.md`);
+    // 앱(노트 올리기)이 쓴 자세한 스킬 노트(본문·연결)는 그대로 둔다(2027-01-02: 지난 기록 채우기가 77장을 짧은 모양으로 덮었다)
+    if (isRichSkillNote(read(file))) continue;
+    writeOut(file, skillNote(s, users));
   }
   for (const n of new Set((data.projects ?? []).flatMap((p) => (p.versions ?? []).flatMap((v) => v.mcp ?? [])))) {
     if (!MCP_RE.test(n)) continue;

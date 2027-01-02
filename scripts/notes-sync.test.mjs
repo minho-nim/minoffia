@@ -122,6 +122,26 @@ describe('손으로 쓴 첫 장 지키기(2027-01-02)', () => {
   });
 });
 
+describe('자세한 스킬 노트 지키기(2027-01-02)', () => {
+  it('지난 기록 채우기가 앱이 쓴 스킬 노트(본문·연결)는 두고 없는 것만 쓴다', async () => {
+    const fs = await import('node:fs');
+    const os = await import('node:os');
+    const path = await import('node:path');
+    const { execFileSync } = await import('node:child_process');
+    const notes = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-'));
+    const dir = path.join(notes, '40 지식', '스킬');
+    fs.mkdirSync(dir, { recursive: true });
+    const rich = '---\ntags: [minoffia/스킬]\n---\n# 화면 확인 (ui-check)\n\n## 연결\n- 분류: x\n\n## 본문\n내용\n';
+    fs.writeFileSync(path.join(dir, 'ui-check.md'), rich);
+    const hist = path.join(notes, 'h.json');
+    fs.writeFileSync(hist, JSON.stringify({ projects: [], skills: [{ name: 'ui-check', description: '화면 확인' }, { name: 'repo-map', description: '저장소 지도' }] }));
+    execFileSync('node', [path.join(process.cwd(), 'scripts/notes-sync.mjs'), 'backfill', notes, '전체', hist]);
+    expect(fs.readFileSync(path.join(dir, 'ui-check.md'), 'utf8')).toBe(rich);
+    expect(fs.existsSync(path.join(dir, 'repo-map.md'))).toBe(true);
+    fs.rmSync(notes, { recursive: true, force: true });
+  });
+});
+
 describe('지난 기록 채우기(v0.6.90)', () => {
   it('CHANGELOG 제목·버전·날짜, 제목이 버전뿐이면 첫 항목', async () => {
     const { parseChangelog } = await import('./notes-history.mjs');
