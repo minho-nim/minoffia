@@ -95,6 +95,33 @@ describe('버전 노트(v0.6.89)', () => {
   });
 });
 
+describe('손으로 쓴 첫 장 지키기(2027-01-02)', () => {
+  it('앱이 쓴 첫 장·빈 첫 장만 덮는다', async () => {
+    const { isAutoHub, hubNotes } = await import('./notes-sync.mjs');
+    expect(isAutoHub('')).toBe(true);
+    expect(isAutoHub(hubNotes('판치니', { 'v0.5': [] })['판치니.md'])).toBe(true);
+    expect(isAutoHub('---\ntags: [minoffia/프로젝트]\n---\n# Climino\n\n- [[Climino 지금 상태]]\n')).toBe(false);
+  });
+  it('지난 기록 채우기가 손으로 쓴 첫 장은 두고 버전·앱 지도만 쓴다', async () => {
+    const fs = await import('node:fs');
+    const os = await import('node:os');
+    const path = await import('node:path');
+    const { execFileSync } = await import('node:child_process');
+    const notes = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-'));
+    const dir = path.join(notes, '10 프로젝트', 'Climino');
+    fs.mkdirSync(dir, { recursive: true });
+    const hand = '---\ntags: [minoffia/프로젝트]\n---\n# Climino\n\n손으로 쓴 소개\n';
+    fs.writeFileSync(path.join(dir, 'Climino.md'), hand);
+    const hist = path.join(notes, 'h.json');
+    fs.writeFileSync(hist, JSON.stringify({ projects: [{ name: 'Climino', versions: [{ version: '0.6.1', date: '2026-12-28', task: '버전 보이기' }], skills: [], files: ['src/main.ts'] }], skills: [] }));
+    execFileSync('node', [path.join(process.cwd(), 'scripts/notes-sync.mjs'), 'backfill', notes, '전체', hist]);
+    expect(fs.readFileSync(path.join(dir, 'Climino.md'), 'utf8')).toBe(hand);
+    expect(fs.existsSync(path.join(dir, 'Climino 버전.md'))).toBe(true);
+    expect(fs.existsSync(path.join(dir, 'Climino(앱 지도).md'))).toBe(true);
+    fs.rmSync(notes, { recursive: true, force: true });
+  });
+});
+
 describe('지난 기록 채우기(v0.6.90)', () => {
   it('CHANGELOG 제목·버전·날짜, 제목이 버전뿐이면 첫 항목', async () => {
     const { parseChangelog } = await import('./notes-history.mjs');
