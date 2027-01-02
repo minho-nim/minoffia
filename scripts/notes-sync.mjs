@@ -364,8 +364,16 @@ function writeHubs(dir, project, vdir) {
     if (small || !f.startsWith(pre)) fs.rmSync(path.join(vdir, f));
   }
   for (const [g, list] of Object.entries(groups)) writeOut(path.join(vdir, `${pre}${g}.md`), versionNote(project, g, list));
-  for (const [f, text] of Object.entries(hubNotes(project, groups))) writeOut(path.join(dir, f), text);
+  for (const [f, text] of Object.entries(hubNotes(project, groups))) {
+    const file = path.join(dir, f);
+    // 손으로 쓴 첫 장은 그대로 둔다(2027-01-02 소유자 "채우기 작업 고치고 돌리기"): 앱이 쓴 모양이 아니면 버전·앱 지도만 채운다
+    if (f === `${project}.md` && !isAutoHub(read(file))) continue;
+    writeOut(file, text);
+  }
 }
+/** 앱이 쓴 첫 장인가: 없거나 '- [[<프로젝트> 버전]] · 큰 버전' 줄이 있으면 앱 것(덮어도 됨). 스킬 notes-keeper의 check.mjs와 같은 규칙 */
+export const AUTO_HUB = /^- \[\[.+ 버전\]\] · 큰 버전/m;
+export const isAutoHub = (text) => !String(text ?? '').trim() || AUTO_HUB.test(String(text));
 const AI_DESC = {
   Codex: '주 개발. Linear로 업무를 받아 Codex 클라우드에서 개발하고, 결과를 미노피아로 보낸다.',
   Claude: 'PM과 보조 개발. 요청을 기획서로 나누고, 루틴으로 받아 개발하거나 올리기 승인 뒤 PR을 연다.',
